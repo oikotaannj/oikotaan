@@ -11,8 +11,10 @@ const { data } = Astro.props;
 
 const tiers = data.tiers;
 // A tier priced with a number shows "$40" or "Free"; free text wins when set.
+// The editor saves a blank "Price as text" box as "", which is not missing, so
+// test for text rather than for undefined or the amount never shows.
 const tierPrice = (t: (typeof tiers)[number]) =>
-  t.price ?? (t.amount === undefined ? "" : t.amount === 0 ? "Free" : `$${t.amount}`);
+  t.price?.trim() || (t.amount === undefined ? "" : t.amount === 0 ? "Free" : `$${t.amount}`);
 const hasPayment = Boolean(data.qrImage || data.zelleEmail);
 ---
 
