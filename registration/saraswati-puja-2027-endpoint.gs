@@ -268,7 +268,10 @@ function doPost(e) {
       to: p.email,
       replyTo: ORG_EMAIL,
       name: "Oikotaan",
-      subject: EVENT + ": your family total is $" + total,
+      // The reference makes every subject unique. Gmail folds emails with the
+      // same subject into one conversation and hides repeated blocks, which
+      // hid the Zelle QR from anyone who registered more than once.
+      subject: EVENT + ": your family total is $" + total + " (ref " + id + ")",
       body: textBody,
       htmlBody: htmlBody,
       inlineImages: {
