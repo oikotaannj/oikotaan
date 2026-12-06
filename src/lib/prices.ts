@@ -1,6 +1,10 @@
 /**
- * Per-person prices for the family registration form, read from the event's
- * Registration section so a committee member sets them once, in the editor.
+ * Prices for the family registration form, read from the event's Registration
+ * section so a committee member sets them once, in the editor.
+ *
+ * Non-members pay per person by age group (adult, child, little). Members pay
+ * one flat price: memberFamily for a whole family of any size, memberSingle for
+ * one person.
  *
  * The form page uses these at build time to show and total prices. The Apps
  * Script reads the same numbers from /register/saraswati-puja-2027/prices.json
@@ -9,10 +13,17 @@
  */
 import { getEntry } from "astro:content";
 
-export type PriceGroup = "adult" | "child" | "little";
-export type Prices = Record<PriceGroup, number>;
+export type PriceKey = "adult" | "child" | "little" | "memberFamily" | "memberSingle";
+export type Prices = Record<PriceKey, number>;
 
-const GROUPS: PriceGroup[] = ["adult", "child", "little"];
+// The editor's `group` value for each price.
+const KEY_OF_GROUP = {
+  adult: "adult",
+  child: "child",
+  little: "little",
+  "member-family": "memberFamily",
+  "member-single": "memberSingle",
+} as const satisfies Record<string, PriceKey>;
 
 export async function getRegistrationPrices(): Promise<Prices> {
   const event = await getEntry("events", "saraswati-puja-2027");
@@ -20,15 +31,15 @@ export async function getRegistrationPrices(): Promise<Prices> {
   const found: Partial<Prices> = {};
   if (section?.type === "registration") {
     for (const t of section.tiers) {
-      if (t.group && t.amount !== undefined) found[t.group] = t.amount;
+      if (t.group && t.amount !== undefined) found[KEY_OF_GROUP[t.group]] = t.amount;
     }
   }
   // A missing price must stop the build. Quietly treating it as free would
   // charge families nothing for a group nobody remembered to price.
-  for (const g of GROUPS) {
-    if (found[g] === undefined) {
+  for (const [group, key] of Object.entries(KEY_OF_GROUP)) {
+    if (found[key] === undefined) {
       throw new Error(
-        `Saraswati Puja 2027: no price set for the "${g}" group. In the Registration and pricing section, give one price an age group and an amount.`,
+        `Saraswati Puja 2027: no price set for the "${group}" group. In the Registration and pricing section, give one price that age group or membership type and an amount.`,
       );
     }
   }

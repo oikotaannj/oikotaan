@@ -11,9 +11,22 @@ const { data } = Astro.props;
 
 const tiers = data.tiers;
 // A tier priced with a number shows "$40" or "Free"; free text wins when set.
+// The editor saves a blank "Price as text" box as "", which is not missing, so
+// test for text rather than for undefined or the amount never shows.
 const tierPrice = (t: (typeof tiers)[number]) =>
-  t.price ?? (t.amount === undefined ? "" : t.amount === 0 ? "Free" : `$${t.amount}`);
+  t.price?.trim() || (t.amount === undefined ? "" : t.amount === 0 ? "Free" : `$${t.amount}`);
 const hasPayment = Boolean(data.qrImage || data.zelleEmail);
+
+// Once any price is a member price, label the two audiences so a visitor sees
+// which row is theirs. Without member prices the list stays one unlabelled run.
+const isMember = (t: (typeof tiers)[number]) => t.group?.startsWith("member") ?? false;
+const hasMembers = tiers.some(isMember);
+const tierGroups = hasMembers
+  ? [
+      { label: "Non-members", tiers: tiers.filter((t) => !isMember(t)) },
+      { label: "Members", tiers: tiers.filter(isMember) },
+    ].filter((g) => g.tiers.length > 0)
+  : [{ label: undefined, tiers }];
 ---
 
 <SectionShell id="registration" heading={data.heading} intro={data.intro} tone="white">
@@ -32,54 +45,61 @@ const hasPayment = Boolean(data.qrImage || data.zelleEmail);
       }
 
       {
-        tiers.length > 0 && (
-          <div
-            class:list={[
-              "grid gap-4",
-              tiers.length === 2 && "sm:grid-cols-2",
-              tiers.length === 3 && "sm:grid-cols-3",
-              // Four across is cramped once a tier lists what it includes, and
-              // three across strands the fourth alone on a second row.
-              tiers.length >= 4 && "sm:grid-cols-2",
-            ]}
-          >
-            {tiers.map((tier) => (
-              <div
-                class:list={[
-                  "flex flex-col rounded-2xl border bg-cream p-5",
-                  tier.highlight
-                    ? "border-sindoor-400 ring-2 ring-sindoor-200"
-                    : "border-sindoor-100",
-                ]}
-              >
-                <h3 class="font-bold text-ink">{tier.name}</h3>
+        tierGroups.map((group) => (
+          <div class="mb-6 last:mb-0">
+            {group.label && (
+              <h3 class="mb-3 text-sm font-semibold tracking-wide text-ink-soft uppercase">
+                {group.label}
+              </h3>
+            )}
+            <div
+              class:list={[
+                "grid gap-4",
+                group.tiers.length === 2 && "sm:grid-cols-2",
+                group.tiers.length === 3 && "sm:grid-cols-3",
+                // Four across is cramped once a tier lists what it includes, and
+                // three across strands the fourth alone on a second row.
+                group.tiers.length >= 4 && "sm:grid-cols-2",
+              ]}
+            >
+              {group.tiers.map((tier) => (
+                <div
+                  class:list={[
+                    "flex flex-col rounded-2xl border bg-cream p-5",
+                    tier.highlight
+                      ? "border-sindoor-400 ring-2 ring-sindoor-200"
+                      : "border-sindoor-100",
+                  ]}
+                >
+                  <h4 class="font-bold text-ink">{tier.name}</h4>
 
-                <p class="mt-3 flex flex-wrap items-baseline gap-x-1.5">
-                  <span class="text-3xl font-bold text-sindoor-700">{tierPrice(tier)}</span>
-                  {tier.unit && <span class="text-sm text-ink-soft">{tier.unit}</span>}
-                </p>
+                  <p class="mt-3 flex flex-wrap items-baseline gap-x-1.5">
+                    <span class="text-3xl font-bold text-sindoor-700">{tierPrice(tier)}</span>
+                    {tier.unit && <span class="text-sm text-ink-soft">{tier.unit}</span>}
+                  </p>
 
-                {tier.description && (
-                  <p class="mt-3 text-sm leading-relaxed text-ink-soft">{tier.description}</p>
-                )}
+                  {tier.description && (
+                    <p class="mt-3 text-sm leading-relaxed text-ink-soft">{tier.description}</p>
+                  )}
 
-                {tier.includes.length > 0 && (
-                  <ul class="mt-4 space-y-2 text-sm text-ink-soft">
-                    {tier.includes.map((inc) => (
-                      <li class="flex items-start gap-2">
-                        <span
-                          class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-marigold-500"
-                          aria-hidden="true"
-                        />
-                        <span>{inc}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            ))}
+                  {tier.includes.length > 0 && (
+                    <ul class="mt-4 space-y-2 text-sm text-ink-soft">
+                      {tier.includes.map((inc) => (
+                        <li class="flex items-start gap-2">
+                          <span
+                            class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-marigold-500"
+                            aria-hidden="true"
+                          />
+                          <span>{inc}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
-        )
+        ))
       }
 
       {

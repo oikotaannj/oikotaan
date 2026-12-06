@@ -295,8 +295,13 @@ collections:
                           { label: "Adult (16 and over)", value: adult },
                           { label: "Child (6 to 15)", value: child },
                           { label: "Child (under 6)", value: little },
+                          {
+                            label: "Member family (flat price, any number of people)",
+                            value: member-family,
+                          },
+                          { label: "Single member (flat price, one person)", value: member-single },
                         ],
-                      hint: "Only for the three groups on the family sign-up form. Leave empty for anything else.",
+                      hint: "Only for the groups on the family sign-up form. Leave empty for anything else. The member options are flat prices, not per person.",
                     }
                   - {
                       name: price,
