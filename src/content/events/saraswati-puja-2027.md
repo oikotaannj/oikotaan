@@ -28,22 +28,22 @@ sections:
       - kicker: অঞ্জলি
         title: Pushpanjali
         description: Offer flowers to Devi Saraswati and repeat the mantra after the priest. There are two rounds, so late risers get a second chance.
-        image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1790012667/oikotaan/gallery-saraswati.jpg
+        image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1796599828/pushpanjali-abstract.png
         imageAlt: Saraswati Puja altar decorated with marigold garlands and paper flowers
       - kicker: হাতেখড়ি
         title: Hatekhori
         description: A child's very first letters, written before the Goddess. Bring your little one and a slate or notebook.
-        image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1790012667/oikotaan/gallery-stage-program.jpg
+        image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1796599824/hatekhori-abstract.png
         imageAlt: Children performing a cultural program on stage
       - kicker: সাংস্কৃতিক অনুষ্ঠান
         title: On our stage
         description: Songs, drama and dance from our own groups, with the children performing first.
-        image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1790012666/oikotaan/gallery-classical-dance.jpg
+        image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1796599828/cultural-performance-abstract.png
         imageAlt: A classical dance duo performing in blue and gold costumes
       - kicker: ভোগ
         title: Bhog and dinner
         description: Hot khichuri bhog at midday and a Bengali dinner in the evening, shared at long tables with old friends and new.
-        image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1790012668/oikotaan/gallery-volunteers.jpg
+        image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1796599823/bhog-and-dinner-abstract.png
         imageAlt: Volunteers holding handmade paper flowers used to decorate a puja stage
   - type: schedule
     heading: Schedule
