@@ -6,15 +6,16 @@ interface Props {
     import("astro:content").CollectionEntry<"events">["data"]["sections"][number],
     { type: "schedule" }
   >;
+  embedded?: boolean;
 }
-const { data } = Astro.props;
+const { data, embedded = false } = Astro.props;
 
 // A day with no items is a day the committee has not filled in yet. Dropping
 // it is better than printing a heading over empty space on a live page.
 const days = data.days.filter((d) => d.items.length > 0);
 ---
 
-<SectionShell id="schedule" heading={data.heading} intro={data.note}>
+<SectionShell id="schedule" heading={data.heading} intro={data.note} embedded={embedded}>
   {
     /* A grid built for two looks unfinished with one, and a single-day event is
       the common case, so the column count tracks what is there. */
@@ -24,8 +25,8 @@ const days = data.days.filter((d) => d.items.length > 0);
       <div
         class:list={[
           "grid gap-8",
-          days.length > 1 && "lg:grid-cols-2",
-          days.length === 1 && "max-w-2xl",
+          !embedded && days.length > 1 && "lg:grid-cols-2",
+          !embedded && days.length === 1 && "max-w-2xl",
         ]}
       >
         {days.map((day) => (

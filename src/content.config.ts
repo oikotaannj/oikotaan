@@ -8,7 +8,11 @@ import { glob } from "astro/loaders";
 // URL behaves exactly like an omitted optional field on every future save.
 const emptyToUndefined = (value: unknown) => (value === "" || value == null ? undefined : value);
 const optionalDate = z.preprocess(emptyToUndefined, z.coerce.date().optional());
-const optionalUrl = z.preprocess(emptyToUndefined, z.url().optional());
+// A full web address, or a path on this site such as /register/some-event/.
+const optionalUrl = z.preprocess(
+  emptyToUndefined,
+  z.union([z.url(), z.string().regex(/^\/(?!\/)\S*$/)]).optional(),
+);
 
 /**
  * The events collection is the site's content database. Each Markdown file in
@@ -111,6 +115,13 @@ const eventSection = z.discriminatedUnion("type", [
     deadline: z.string().optional(),
     url: optionalUrl,
     urlLabel: z.string().default("Register"),
+    // Optional Zelle block, shown under the prices so registering and paying
+    // read as one step.
+    paymentHeading: z.string().default("Pay by Zelle"),
+    zelleEmail: z.string().optional(),
+    qrImage: z.string().optional(),
+    qrAlt: z.string().optional(),
+    qrCaption: z.string().optional(),
     tiers: z.array(
       z.object({
         name: z.string(),

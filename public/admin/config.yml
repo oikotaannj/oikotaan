@@ -259,6 +259,16 @@ collections:
               - { name: deadline, label: Deadline message, widget: string, required: false }
               - { name: url, label: Registration link, widget: string, required: false }
               - { name: urlLabel, label: Button text, widget: string, default: Register }
+              - {
+                  name: paymentHeading,
+                  label: Payment heading,
+                  widget: string,
+                  default: Pay by Zelle,
+                }
+              - { name: zelleEmail, label: Zelle email address, widget: string, required: false }
+              - { name: qrImage, label: Zelle QR code, widget: image, required: false }
+              - { name: qrAlt, label: Describe the QR code, widget: string, required: false }
+              - { name: qrCaption, label: QR caption, widget: string, required: false }
               - name: tiers
                 label: Prices
                 widget: list
