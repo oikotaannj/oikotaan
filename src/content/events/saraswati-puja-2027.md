@@ -11,7 +11,7 @@ image: https://res.cloudinary.com/yxpsjuuc/image/upload/c_fill,ar_16:9,g_auto/v1
 imageAlt: A devotional portrait of Devi Saraswati holding a book and prayer beads, playing a veena
 ticketUrl: ""
 featured: true
-draft: false
+draft: true
 sections:
   - type: story
     heading: "A day for learning, music and the arts"
