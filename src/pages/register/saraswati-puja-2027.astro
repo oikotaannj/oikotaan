@@ -1,0 +1,361 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Container from "../../components/Container.astro";
+import { registration } from "../../lib/registration";
+import { site } from "../../site.config";
+
+const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py-2 text-ink";
+---
+
+<BaseLayout
+  title={`${registration.event} registration`}
+  description="Register your family for Saraswati Puja 2027."
+>
+  <Container class="py-12 sm:py-16">
+    <a
+      href="/events/saraswati-puja-2027/"
+      class="text-sm font-medium text-sindoor-700 hover:underline">← Event details</a
+    >
+    <h1 class="mt-3 text-3xl font-bold text-ink sm:text-4xl">{registration.event} registration</h1>
+    <span class="mt-4 block h-1 w-16 rounded-full bg-marigold-500" aria-hidden="true"></span>
+    <p class="mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft">
+      One registration per family. Add a row for each person attending, with their age group and
+      meal choice. Your total updates as you go, and we email it to you after you submit.
+    </p>
+
+    {
+      registration.draftPrices && (
+        <p class="mt-6 max-w-2xl rounded-xl border border-marigold-400 bg-marigold-300/30 px-5 py-3 font-medium text-ink">
+          Draft: these prices are placeholders and not yet approved.
+        </p>
+      )
+    }
+
+    <ul class="mt-6 flex flex-wrap gap-3 text-sm text-ink-soft">
+      {
+        registration.bands.map((b) => (
+          <li class="rounded-full border border-sindoor-100 bg-white px-4 py-1.5">
+            {b.label}: <strong class="text-ink">{b.price === 0 ? "Free" : `$${b.price}`}</strong>
+          </li>
+        ))
+      }
+    </ul>
+
+    <form
+      id="reg-form"
+      class="mt-10 max-w-3xl space-y-8"
+      novalidate
+      data-endpoint={registration.endpoint}
+      data-bands={JSON.stringify(registration.bands)}
+    >
+      <p class="hidden" aria-hidden="true">
+        <label>Leave empty <input name="website" tabindex="-1" autocomplete="off" /></label>
+      </p>
+
+      <fieldset class="grid gap-4 sm:grid-cols-2">
+        <legend class="mb-2 text-lg font-bold text-ink">Contact</legend>
+        <div class="sm:col-span-2">
+          <label for="contact" class="block text-sm font-medium text-ink">Family contact name</label
+          >
+          <input
+            id="contact"
+            name="contact"
+            required
+            autocomplete="name"
+            maxlength="100"
+            class={input}
+          />
+        </div>
+        <div>
+          <label for="email" class="block text-sm font-medium text-ink">Email</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            autocomplete="email"
+            maxlength="120"
+            class={input}
+          />
+        </div>
+        <div>
+          <label for="phone" class="block text-sm font-medium text-ink">Phone</label>
+          <input
+            id="phone"
+            name="phone"
+            type="tel"
+            required
+            autocomplete="tel"
+            maxlength="30"
+            class={input}
+          />
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend class="mb-2 text-lg font-bold text-ink">Who is coming</legend>
+        <div id="rows" class="space-y-3"></div>
+        <button
+          type="button"
+          id="add"
+          class="mt-4 rounded-md border border-sindoor-300 px-4 py-2 font-semibold text-sindoor-700 hover:bg-sindoor-50"
+        >
+          + Add a person
+        </button>
+      </fieldset>
+
+      <div>
+        <label for="allergies" class="block text-sm font-medium text-ink"
+          >Food allergies (optional, say who)</label
+        >
+        <textarea id="allergies" name="allergies" rows="2" maxlength="400" class={input}></textarea>
+      </div>
+
+      <div class="rounded-2xl border border-sindoor-100 bg-white p-5" aria-live="polite">
+        <p class="text-sm text-ink-soft" id="summary"></p>
+        <p class="mt-1 text-2xl font-bold text-sindoor-700">Total: <span id="total">$0</span></p>
+      </div>
+
+      <p
+        id="error"
+        class="hidden rounded-md bg-sindoor-50 px-4 py-3 font-medium text-sindoor-700"
+        role="alert"
+      >
+      </p>
+
+      <button
+        id="submit"
+        type="submit"
+        class="inline-flex items-center gap-2 rounded-md bg-sindoor-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-sindoor-700 disabled:cursor-wait disabled:opacity-80"
+      >
+        <svg
+          id="spinner"
+          class="hidden h-5 w-5 animate-spin"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.3" stroke-width="3"
+          ></circle>
+          <path
+            d="M21 12a9 9 0 0 0-9-9"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"></path>
+        </svg>
+        <span id="submit-label">Submit registration</span>
+      </button>
+    </form>
+
+    <div
+      id="done"
+      class="mt-10 hidden max-w-3xl rounded-2xl border border-sindoor-100 bg-white p-6"
+      role="status"
+    >
+      <h2 class="text-xl font-bold text-ink">Thanks for your RSVP!</h2>
+      <p class="mt-2 text-ink-soft" id="done-text"></p>
+      <div class="mt-6 inline-block rounded-2xl border border-sindoor-100 bg-cream p-5 text-center">
+        <p class="mb-3 font-semibold text-ink">Pay by Zelle</p>
+        <img
+          src={registration.zelleQr.src}
+          alt="Zelle payment QR code"
+          width="220"
+          height="220"
+          class="mx-auto h-[220px] w-[220px]"
+        />
+        <p class="mt-3 text-sm text-ink-soft">Or send to this Zelle email:</p>
+        <p class="font-medium break-all text-ink select-all">{registration.zelleEmail}</p>
+        <p class="mx-auto mt-3 max-w-xs text-sm text-ink-soft">
+          Scan with your banking app and put your family name in the memo.
+        </p>
+        {
+          registration.zelleQr.placeholder && (
+            <p class="mt-1 max-w-xs text-sm font-semibold text-sindoor-700">
+              Placeholder QR for testing. Do not use it to pay.
+            </p>
+          )
+        }
+      </div>
+    </div>
+
+    <p class="mt-10 max-w-3xl text-sm text-ink-soft">
+      Trouble registering? Write to <a
+        class="font-medium text-sindoor-700 hover:underline"
+        href={`mailto:${site.email}`}>{site.email}</a
+      >.
+    </p>
+
+    <template id="row-tpl">
+      <div
+        class="row grid gap-3 rounded-xl border border-sindoor-100 bg-white p-4 sm:grid-cols-[1fr_6rem_9rem_auto] sm:items-end"
+      >
+        <div>
+          <label class="block text-sm font-medium text-ink">Name</label>
+          <input data-f="name" required maxlength="80" class={input} />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-ink">Age group</label>
+          <select data-f="group" required class={input}>
+            <option value="">Select…</option>
+            {registration.bands.map((b) => <option value={b.id}>{b.label}</option>)}
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-ink">Meal</label>
+          <select data-f="meal" class={input}>
+            <option value="veg">Veg</option>
+            <option value="non-veg">Non-veg</option>
+          </select>
+        </div>
+        <button
+          type="button"
+          data-remove
+          class="rounded-md px-3 py-2 text-sm font-semibold text-sindoor-700 hover:bg-sindoor-50 disabled:opacity-40"
+          >Remove</button
+        >
+      </div>
+    </template>
+  </Container>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById("reg-form") as HTMLFormElement;
+  const rows = document.getElementById("rows")!;
+  const tpl = document.getElementById("row-tpl") as HTMLTemplateElement;
+  const bands: { id: string; min: number; max: number; price: number }[] = JSON.parse(
+    form.dataset.bands!,
+  );
+  const endpoint = form.dataset.endpoint ?? "";
+  const MAX = 20;
+  const contactInput = document.getElementById("contact") as HTMLInputElement;
+  let nameEdited = false;
+
+  function members() {
+    return [...rows.querySelectorAll<HTMLElement>(".row")].map((r) => ({
+      name: (r.querySelector('[data-f="name"]') as HTMLInputElement).value.trim(),
+      group: (r.querySelector('[data-f="group"]') as HTMLSelectElement).value,
+      meal: (r.querySelector('[data-f="meal"]') as HTMLSelectElement).value,
+    }));
+  }
+
+  function update() {
+    const list = members();
+    let total = 0;
+    let veg = 0;
+    let nonVeg = 0;
+    for (const m of list) {
+      const band = bands.find((b) => b.id === m.group);
+      if (band) total += band.price;
+      m.meal === "veg" ? veg++ : nonVeg++;
+    }
+    document.getElementById("total")!.textContent = `$${total}`;
+    document.getElementById("summary")!.textContent =
+      `${list.length} ${list.length === 1 ? "person" : "people"}: ${veg} veg, ${nonVeg} non-veg`;
+    rows.querySelectorAll<HTMLButtonElement>("[data-remove]").forEach((b) => {
+      b.disabled = list.length === 1;
+    });
+    (document.getElementById("add") as HTMLButtonElement).disabled = list.length >= MAX;
+  }
+
+  const nameOf = (row: Element) => row.querySelector('[data-f="name"]') as HTMLInputElement;
+
+  function addRow() {
+    const first = rows.children.length === 0;
+    rows.appendChild(tpl.content.cloneNode(true));
+    if (first) {
+      // The person filling this in is usually coming too: start them as an
+      // adult eating non-veg, and keep the name in step with the contact name
+      // until they edit it themselves.
+      const row = rows.lastElementChild!;
+      (row.querySelector('[data-f="group"]') as HTMLSelectElement).value = "adult";
+      (row.querySelector('[data-f="meal"]') as HTMLSelectElement).value = "non-veg";
+      nameOf(row).value = contactInput.value;
+    }
+    update();
+  }
+
+  rows.addEventListener("input", (e) => {
+    // Only a person typing counts as an edit, not our own mirroring below.
+    const t = e.target as HTMLElement;
+    if (e.isTrusted && t.dataset.f === "name" && t.closest(".row") === rows.firstElementChild)
+      nameEdited = true;
+    update();
+  });
+  contactInput.addEventListener("input", () => {
+    const first = rows.firstElementChild;
+    if (first && !nameEdited) {
+      nameOf(first).value = contactInput.value;
+      update();
+    }
+  });
+  rows.addEventListener("click", (e) => {
+    const btn = (e.target as HTMLElement).closest("[data-remove]");
+    if (btn && rows.children.length > 1) {
+      // A different person becomes the first row; stop overwriting their name.
+      if (btn.closest(".row") === rows.firstElementChild) nameEdited = true;
+      btn.closest(".row")!.remove();
+      update();
+    }
+  });
+  document.getElementById("add")!.addEventListener("click", addRow);
+  addRow();
+
+  const err = document.getElementById("error")!;
+  const fail = (msg: string) => {
+    err.textContent = msg;
+    err.classList.remove("hidden");
+  };
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    err.classList.add("hidden");
+    const data = new FormData(form);
+    if (data.get("website")) return; // honeypot
+    const contact = String(data.get("contact") ?? "").trim();
+    const email = String(data.get("email") ?? "").trim();
+    const phone = String(data.get("phone") ?? "").trim();
+    if (!contact || !phone || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
+      return fail("Please fill in your name, phone and a valid email address.");
+    const list = members();
+    for (const m of list) {
+      if (!m.name || !bands.some((b) => b.id === m.group))
+        return fail("Every person needs a name and an age group.");
+    }
+    const payload = {
+      contact,
+      email,
+      phone,
+      allergies: String(data.get("allergies") ?? ""),
+      members: list,
+    };
+
+    const submit = document.getElementById("submit") as HTMLButtonElement;
+    if (submit.disabled) return;
+    submit.disabled = true;
+    document.getElementById("spinner")!.classList.remove("hidden");
+    document.getElementById("submit-label")!.textContent = "Submitting…";
+    const total = document.getElementById("total")!.textContent;
+    try {
+      if (endpoint) {
+        // Apps Script web apps do not send CORS headers, so the reply is
+        // unreadable. no-cors still delivers the POST; the email is the receipt.
+        await fetch(endpoint, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify(payload),
+        });
+      }
+      form.classList.add("hidden");
+      document.getElementById("done")!.classList.remove("hidden");
+      document.getElementById("done-text")!.textContent = endpoint
+        ? `Please make the payment to confirm your registration. Your family total is ${total}. We are emailing the details to ${email}. If nothing arrives in a few minutes, check spam or write to us.`
+        : `Preview only: nothing was sent. Please make the payment to confirm your registration. Your family total would be ${total}.`;
+    } catch {
+      submit.disabled = false;
+      document.getElementById("spinner")!.classList.add("hidden");
+      document.getElementById("submit-label")!.textContent = "Submit registration";
+      fail("We could not send your registration. Please try again or write to us.");
+    }
+  });
+</script>

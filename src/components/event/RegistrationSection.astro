@@ -10,79 +10,125 @@ interface Props {
 const { data } = Astro.props;
 
 const tiers = data.tiers;
+const hasPayment = Boolean(data.qrImage || data.zelleEmail);
 ---
 
 <SectionShell id="registration" heading={data.heading} intro={data.intro} tone="white">
   {
-    data.deadline && (
-      <p class="mb-8 rounded-xl border border-marigold-400 bg-marigold-300/30 px-5 py-3 font-medium text-ink">
-        {data.deadline}
-      </p>
-    )
+    /* Prices and the Zelle card sit side by side on wide screens, so signing up
+      and paying read as one step without a second full-width section. */
   }
+  <div class:list={["grid gap-8", hasPayment && "lg:grid-cols-5 lg:items-start"]}>
+    <div class:list={[hasPayment && "lg:col-span-3"]}>
+      {
+        data.deadline && (
+          <p class="mb-6 rounded-xl border border-marigold-400 bg-marigold-300/30 px-5 py-3 font-medium text-ink">
+            {data.deadline}
+          </p>
+        )
+      }
 
-  {
-    tiers.length > 0 && (
-      <div
-        class:list={[
-          "grid gap-6",
-          tiers.length === 2 && "sm:grid-cols-2 lg:max-w-3xl",
-          tiers.length === 3 && "sm:grid-cols-2 lg:grid-cols-3",
-          // Four across is cramped once a tier lists what it includes, and
-          // three across strands the fourth alone on a second row.
-          tiers.length === 4 && "sm:grid-cols-2 lg:max-w-4xl",
-          tiers.length >= 5 && "sm:grid-cols-2 lg:grid-cols-3",
-        ]}
-      >
-        {tiers.map((tier) => (
+      {
+        tiers.length > 0 && (
           <div
             class:list={[
-              "flex flex-col rounded-2xl border bg-cream p-6",
-              tier.highlight ? "border-sindoor-400 ring-2 ring-sindoor-200" : "border-sindoor-100",
+              "grid gap-4",
+              tiers.length === 2 && "sm:grid-cols-2",
+              tiers.length === 3 && "sm:grid-cols-3",
+              // Four across is cramped once a tier lists what it includes, and
+              // three across strands the fourth alone on a second row.
+              tiers.length >= 4 && "sm:grid-cols-2",
             ]}
           >
-            <h3 class="font-bold text-ink">{tier.name}</h3>
+            {tiers.map((tier) => (
+              <div
+                class:list={[
+                  "flex flex-col rounded-2xl border bg-cream p-5",
+                  tier.highlight
+                    ? "border-sindoor-400 ring-2 ring-sindoor-200"
+                    : "border-sindoor-100",
+                ]}
+              >
+                <h3 class="font-bold text-ink">{tier.name}</h3>
 
-            <p class="mt-3 flex items-baseline gap-1.5">
-              <span class="text-3xl font-bold text-sindoor-700">{tier.price}</span>
-              {tier.unit && <span class="text-sm text-ink-soft">{tier.unit}</span>}
-            </p>
+                <p class="mt-3 flex flex-wrap items-baseline gap-x-1.5">
+                  <span class="text-3xl font-bold text-sindoor-700">{tier.price}</span>
+                  {tier.unit && <span class="text-sm text-ink-soft">{tier.unit}</span>}
+                </p>
 
-            {tier.description && (
-              <p class="mt-3 text-sm leading-relaxed text-ink-soft">{tier.description}</p>
-            )}
+                {tier.description && (
+                  <p class="mt-3 text-sm leading-relaxed text-ink-soft">{tier.description}</p>
+                )}
 
-            {tier.includes.length > 0 && (
-              <ul class="mt-4 space-y-2 text-sm text-ink-soft">
-                {tier.includes.map((inc) => (
-                  <li class="flex items-start gap-2">
-                    <span
-                      class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-marigold-500"
-                      aria-hidden="true"
-                    />
-                    <span>{inc}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
+                {tier.includes.length > 0 && (
+                  <ul class="mt-4 space-y-2 text-sm text-ink-soft">
+                    {tier.includes.map((inc) => (
+                      <li class="flex items-start gap-2">
+                        <span
+                          class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-marigold-500"
+                          aria-hidden="true"
+                        />
+                        <span>{inc}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-    )
-  }
+        )
+      }
 
-  {
-    data.url && (
-      <a
-        href={data.url}
-        target="_blank"
-        rel="noopener"
-        class="mt-8 inline-block rounded-md bg-sindoor-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-sindoor-700"
-      >
-        {data.urlLabel}
-      </a>
-    )
-  }
+      {
+        data.url && (
+          <a
+            href={data.url}
+            target={data.url.startsWith("/") ? undefined : "_blank"}
+            rel="noopener"
+            class="mt-6 inline-block rounded-md bg-sindoor-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-sindoor-700"
+          >
+            {data.urlLabel}
+          </a>
+        )
+      }
 
-  {data.note && <p class="mt-6 text-sm leading-relaxed text-ink-soft">{data.note}</p>}
+      {data.note && <p class="mt-5 text-sm leading-relaxed text-ink-soft">{data.note}</p>}
+    </div>
+
+    {
+      hasPayment && (
+        <div class="rounded-2xl border border-sindoor-100 bg-cream p-6 text-center lg:col-span-2">
+          <h3 class="text-xl font-bold text-ink">{data.paymentHeading}</h3>
+          {data.qrImage && (
+            <>
+              {/* The email below carries the same details as text, for anyone
+                  reading this on the device that would have to scan it. */}
+              <img
+                src={data.qrImage}
+                alt={data.qrAlt ?? "Zelle payment QR code"}
+                width="240"
+                height="240"
+                class="mx-auto mt-4 aspect-square w-full max-w-[200px] rounded-lg bg-white object-contain p-2"
+              />
+              {data.qrCaption && (
+                <p class="mx-auto mt-3 max-w-[240px] text-sm text-ink-soft">{data.qrCaption}</p>
+              )}
+            </>
+          )}
+          {data.zelleEmail && (
+            <div class="mt-4">
+              <p class="text-sm font-semibold tracking-wide text-ink-soft uppercase">Zelle email</p>
+              {/* select-all lets someone copy it in one gesture on a phone. */}
+              <p class="mt-1 text-base font-medium break-words text-ink select-all sm:text-lg lg:text-base">
+                {data.zelleEmail}
+              </p>
+              <p class="mx-auto mt-3 max-w-[260px] text-sm leading-relaxed text-ink-soft">
+                Scan the QR code or send to this email, and put your family name in the memo.
+              </p>
+            </div>
+          )}
+        </div>
+      )
+    }
+  </div>
 </SectionShell>

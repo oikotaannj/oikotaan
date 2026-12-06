@@ -13,7 +13,12 @@ const { data } = Astro.props;
 <SectionShell id="highlights" heading={data.heading} intro={data.intro} tone="white">
   {
     data.items.length > 0 && (
-      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div
+        class:list={[
+          "grid gap-5 sm:grid-cols-2",
+          data.items.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4",
+        ]}
+      >
         {data.items.map((item, i) => (
           <article class="flex flex-col overflow-hidden rounded-2xl border border-sindoor-100 bg-cream">
             {item.image && (
@@ -24,13 +29,13 @@ const { data } = Astro.props;
                 height="450"
                 loading="lazy"
                 decoding="async"
-                class="aspect-[16/9] w-full object-cover"
+                class="aspect-[16/10] w-full object-cover"
               />
             )}
-            <div class="flex flex-1 flex-col p-6">
+            <div class="flex flex-1 flex-col p-5">
               {/* The number is decoration, not content: a screen reader
                   announcing "zero one" before every heading is noise. */}
-              <span class="font-serif text-2xl text-marigold-600" aria-hidden="true">
+              <span class="font-serif text-xl text-marigold-600" aria-hidden="true">
                 {String(i + 1).padStart(2, "0")}
               </span>
               {item.kicker && (
