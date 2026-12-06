@@ -176,6 +176,7 @@ collections:
               - name: days
                 label: Days
                 widget: list
+                required: false
                 summary: "{{fields.label}}"
                 fields:
                   - { name: label, label: Day label, widget: string }
@@ -183,6 +184,7 @@ collections:
                   - name: items
                     label: Schedule items
                     widget: list
+                    required: false
                     summary: "{{fields.time}} — {{fields.title}}"
                     fields:
                       - { name: time, label: Time, widget: string }
@@ -199,6 +201,7 @@ collections:
               - name: groups
                 label: Groups
                 widget: list
+                required: false
                 summary: "{{fields.label}}"
                 fields:
                   - { name: label, label: Group label, widget: string, required: false }
@@ -206,6 +209,7 @@ collections:
                   - name: items
                     label: Performances
                     widget: list
+                    required: false
                     summary: "{{fields.title}}"
                     fields:
                       - { name: time, label: Time, widget: string, required: false }
@@ -230,6 +234,7 @@ collections:
               - name: meals
                 label: Meals
                 widget: list
+                required: false
                 summary: "{{fields.name}}"
                 fields:
                   - { name: name, label: Meal, widget: string }
@@ -238,6 +243,7 @@ collections:
                   - name: items
                     label: Dishes
                     widget: list
+                    required: false
                     summary: "{{fields.name}}"
                     fields:
                       - { name: name, label: Dish, widget: string }

@@ -75,38 +75,44 @@ const eventSection = z.discriminatedUnion("type", [
     type: z.literal("schedule"),
     heading: z.string().default("Schedule"),
     note: z.string().optional(),
-    days: z.array(
-      z.object({
-        label: z.string(),
-        note: z.string().optional(),
-        items: z.array(scheduleItem),
-      }),
-    ),
+    days: z
+      .array(
+        z.object({
+          label: z.string(),
+          note: z.string().optional(),
+          items: z.array(scheduleItem).default([]),
+        }),
+      )
+      .default([]),
   }),
   z.object({
     type: z.literal("programs"),
     heading: z.string().default("Cultural programs"),
     intro: z.string().optional(),
-    groups: z.array(
-      z.object({
-        label: z.string().optional(),
-        note: z.string().optional(),
-        items: z.array(programItem),
-      }),
-    ),
+    groups: z
+      .array(
+        z.object({
+          label: z.string().optional(),
+          note: z.string().optional(),
+          items: z.array(programItem).default([]),
+        }),
+      )
+      .default([]),
   }),
   z.object({
     type: z.literal("menu"),
     heading: z.string().default("Food"),
     note: z.string().optional(),
-    meals: z.array(
-      z.object({
-        name: z.string(),
-        time: z.string().optional(),
-        note: z.string().optional(),
-        items: z.array(menuItem),
-      }),
-    ),
+    meals: z
+      .array(
+        z.object({
+          name: z.string(),
+          time: z.string().optional(),
+          note: z.string().optional(),
+          items: z.array(menuItem).default([]),
+        }),
+      )
+      .default([]),
   }),
   z.object({
     type: z.literal("registration"),
