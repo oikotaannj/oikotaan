@@ -158,13 +158,16 @@ sections:
     qrCaption: "Placeholder QR for testing. Do not use it to pay."
     tiers:
       - name: "Adults"
-        price: "$40"
+        amount: 40
+        group: adult
         unit: "per person, 16 and over"
       - name: "Children 6 to 15"
-        price: "$30"
+        amount: 30
+        group: child
         unit: "per child"
       - name: "Under 6"
-        price: "Free"
+        amount: 0
+        group: little
         unit: "per child"
     note: "Nobody is turned away for not being able to contribute. Write to us quietly and we will sort it out."
   - type: gallery

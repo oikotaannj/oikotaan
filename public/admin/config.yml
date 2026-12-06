@@ -273,10 +273,38 @@ collections:
                 label: Prices
                 widget: list
                 required: false
-                summary: "{{fields.name}} — {{fields.price}}"
+                summary: "{{fields.name}} — {{fields.amount}}{{fields.price}}"
                 fields:
                   - { name: name, label: Name, widget: string }
-                  - { name: price, label: Price, widget: string }
+                  - {
+                      name: amount,
+                      label: Price per person in dollars,
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      required: false,
+                      hint: "Type 40 for $40, or 0 for free. If this tier is one of the family registration age groups, this also sets what the sign-up form charges.",
+                    }
+                  - {
+                      name: group,
+                      label: Age group on the sign-up form,
+                      widget: select,
+                      required: false,
+                      options:
+                        [
+                          { label: "Adult (16 and over)", value: adult },
+                          { label: "Child (6 to 15)", value: child },
+                          { label: "Child (under 6)", value: little },
+                        ],
+                      hint: "Only for the three groups on the family sign-up form. Leave empty for anything else.",
+                    }
+                  - {
+                      name: price,
+                      label: Price as text,
+                      widget: string,
+                      required: false,
+                      hint: "Leave empty to show the dollar amount above. Use this for things like '$60 per family'.",
+                    }
                   - { name: unit, label: Unit, widget: string, required: false }
                   - { name: description, label: Description, widget: text, required: false }
                   - { name: includes, label: What it includes, widget: list, required: false }

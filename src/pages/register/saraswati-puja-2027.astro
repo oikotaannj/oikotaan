@@ -3,6 +3,10 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import Container from "../../components/Container.astro";
 import { registration } from "../../lib/registration";
 import { site } from "../../site.config";
+import { getRegistrationPrices } from "../../lib/prices";
+
+const prices = await getRegistrationPrices();
+const bands = registration.bands.map((b) => ({ ...b, price: prices[b.id] }));
 
 const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py-2 text-ink";
 ---
@@ -33,7 +37,7 @@ const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py
 
     <ul class="mt-6 flex flex-wrap gap-3 text-sm text-ink-soft">
       {
-        registration.bands.map((b) => (
+        bands.map((b) => (
           <li class="rounded-full border border-sindoor-100 bg-white px-4 py-1.5">
             {b.label}: <strong class="text-ink">{b.price === 0 ? "Free" : `$${b.price}`}</strong>
           </li>
@@ -46,7 +50,7 @@ const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py
       class="mt-10 max-w-3xl space-y-8"
       novalidate
       data-endpoint={registration.endpoint}
-      data-bands={JSON.stringify(registration.bands)}
+      data-bands={JSON.stringify(bands)}
     >
       <p class="hidden" aria-hidden="true">
         <label>Leave empty <input name="website" tabindex="-1" autocomplete="off" /></label>
