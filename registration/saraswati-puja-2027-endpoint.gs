@@ -16,7 +16,16 @@
 const EVENT = "Saraswati Puja 2027";
 const ORG_EMAIL = "oikotaanassociationofusa@gmail.com";
 const PRICES_URL = "https://www.oikotaannj.org/register/saraswati-puja-2027/prices.json";
-const GROUPS = ["adult", "child", "little"];
+const GROUPS = ["adult", "child", "little"]; // per-person age groups (non-members)
+// Non-members pay per person by age group. Members pay one flat price: the
+// family price however many are coming, or the single price for one person.
+const MEMBERSHIPS = ["non-member", "member-family", "member-single"];
+const PRICE_KEYS = ["adult", "child", "little", "memberFamily", "memberSingle"];
+const MEMBERSHIP_LABELS = {
+  "non-member": "Not a member",
+  "member-family": "Member family",
+  "member-single": "Single member",
+};
 const LABELS = { adult: "adult, 16 and over", child: "child, 6 to 15", little: "child, under 6" };
 const ZELLE_EMAIL = ORG_EMAIL; // the address registered with Zelle
 const MAX_MEMBERS = 20;
@@ -28,7 +37,7 @@ const QR_IS_PLACEHOLDER = true;
 const QR_PNG_BASE64 =
   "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";
 
-function buildHtml(members, total, id, placeholderNote, prices) {
+function buildHtml(members, total, id, placeholderNote, prices, membership) {
   const cell = "padding:8px 12px;border-bottom:1px solid #eadfd6;";
   const rows = members
     .map(
@@ -50,8 +59,8 @@ function buildHtml(members, total, id, placeholderNote, prices) {
         "</td>" +
         "<td style='" +
         cell +
-        "text-align:right;'>$" +
-        prices[m.group] +
+        "text-align:right;'>" +
+        (membership === "non-member" ? "$" + prices[m.group] : "included") +
         "</td></tr>",
     )
     .join("");
@@ -61,6 +70,9 @@ function buildHtml(members, total, id, placeholderNote, prices) {
     "<p style='margin:0 0 16px;'>Please make the payment to confirm your registration for <strong>" +
     escapeHtml(EVENT) +
     "</strong>.</p>" +
+    "<p style='margin:0 0 16px;font-size:14px;'>Membership: <strong>" +
+    escapeHtml(MEMBERSHIP_LABELS[membership]) +
+    "</strong></p>" +
     "<table style='width:100%;border-collapse:collapse;font-size:14px;'>" +
     "<tr style='background:#f7efe7;text-align:left;'><th style='padding:8px 12px;'>Name</th>" +
     "<th style='padding:8px 12px;'>Age group</th><th style='padding:8px 12px;'>Meal</th>" +
@@ -113,6 +125,7 @@ function setup() {
       "Group",
       "Meal",
       "Allergies",
+      "Membership",
     ]);
   ss.insertSheet("Families").appendRow([
     "Submitted",
@@ -125,6 +138,7 @@ function setup() {
     "Non-veg",
     "Total ($)",
     "Paid?",
+    "Membership",
   ]);
   PropertiesService.getScriptProperties().setProperty("SHEET_ID", ss.getId());
   Logger.log("Sheet: " + ss.getUrl());
@@ -155,10 +169,23 @@ function validate(p) {
     if (m.meal !== "veg" && m.meal !== "non-veg") throw new Error("meal");
     return { name, group: m.group, meal: m.meal };
   });
-  return { contact, email, phone, allergies: String(p.allergies || "").slice(0, 400), members };
+  // A form page cached from before memberships existed sends none: non-member.
+  const membership = p.membership === undefined ? "non-member" : String(p.membership);
+  if (MEMBERSHIPS.indexOf(membership) === -1) throw new Error("membership");
+  if (membership === "member-single" && members.length !== 1) throw new Error("single");
+  return {
+    contact,
+    email,
+    phone,
+    allergies: String(p.allergies || "").slice(0, 400),
+    members,
+    membership,
+  };
 }
 
-function totalOf(members, prices) {
+function totalOf(members, membership, prices) {
+  if (membership === "member-family") return prices.memberFamily;
+  if (membership === "member-single") return prices.memberSingle;
   return members.reduce((sum, m) => sum + prices[m.group], 0);
 }
 
@@ -184,7 +211,7 @@ function loadPrices() {
   } catch (err) {
     return null;
   }
-  const ok = GROUPS.every(
+  const ok = PRICE_KEYS.every(
     (g) => typeof prices[g] === "number" && isFinite(prices[g]) && prices[g] >= 0,
   );
   if (!ok) return null;
@@ -206,7 +233,7 @@ function doPost(e) {
     if (cache.get(key)) return reply("slow down");
     cache.put(key, "1", 60);
 
-    const total = totalOf(p.members, prices);
+    const total = totalOf(p.members, p.membership, prices);
     const id = Utilities.getUuid().slice(0, 8);
     const now = new Date();
     const veg = p.members.filter((m) => m.meal === "veg").length;
@@ -225,6 +252,7 @@ function doPost(e) {
         m.group,
         m.meal,
         safe(p.allergies),
+        p.membership,
       ]),
     );
     ss.getSheetByName("Families").appendRow([
@@ -238,6 +266,7 @@ function doPost(e) {
       p.members.length - veg,
       total,
       "",
+      p.membership,
     ]);
 
     const placeholderNote = QR_IS_PLACEHOLDER
@@ -246,9 +275,18 @@ function doPost(e) {
     const textBody = [
       "Thanks for your RSVP for " + EVENT + "!",
       "Please make the payment to confirm your registration.",
+      "Membership: " + MEMBERSHIP_LABELS[p.membership],
       "",
       ...p.members.map(
-        (m) => "  " + m.name + " (" + LABELS[m.group] + ", " + m.meal + "): $" + prices[m.group],
+        (m) =>
+          "  " +
+          m.name +
+          " (" +
+          LABELS[m.group] +
+          ", " +
+          m.meal +
+          "): " +
+          (p.membership === "non-member" ? "$" + prices[m.group] : "included"),
       ),
       "",
       "Total to pay: $" + total,
@@ -259,7 +297,7 @@ function doPost(e) {
         " (or scan the attached QR code) and put your family name in the memo.",
       placeholderNote,
     ].join("\n");
-    const htmlBody = buildHtml(p.members, total, id, placeholderNote, prices);
+    const htmlBody = buildHtml(p.members, total, id, placeholderNote, prices, p.membership);
     MailApp.sendEmail({
       to: p.email,
       replyTo: ORG_EMAIL,

@@ -7,6 +7,7 @@ import { getRegistrationPrices } from "../../lib/prices";
 
 const prices = await getRegistrationPrices();
 const bands = registration.bands.map((b) => ({ ...b, price: prices[b.id] }));
+const money = (n: number) => (n === 0 ? "Free" : `$${n}`);
 
 const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py-2 text-ink";
 ---
@@ -35,14 +36,24 @@ const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py
       )
     }
 
-    <ul class="mt-6 flex flex-wrap gap-3 text-sm text-ink-soft">
+    <p class="mt-6 text-sm font-semibold tracking-wide text-ink-soft uppercase">Non-members</p>
+    <ul class="mt-2 flex flex-wrap gap-3 text-sm text-ink-soft">
       {
         bands.map((b) => (
           <li class="rounded-full border border-sindoor-100 bg-white px-4 py-1.5">
-            {b.label}: <strong class="text-ink">{b.price === 0 ? "Free" : `$${b.price}`}</strong>
+            {b.label}: <strong class="text-ink">{money(b.price)}</strong>
           </li>
         ))
       }
+    </ul>
+    <p class="mt-4 text-sm font-semibold tracking-wide text-ink-soft uppercase">Members</p>
+    <ul class="mt-2 flex flex-wrap gap-3 text-sm text-ink-soft">
+      <li class="rounded-full border border-sindoor-100 bg-white px-4 py-1.5">
+        Family, any number of people: <strong class="text-ink">{money(prices.memberFamily)}</strong>
+      </li>
+      <li class="rounded-full border border-sindoor-100 bg-white px-4 py-1.5">
+        Single, one person: <strong class="text-ink">{money(prices.memberSingle)}</strong>
+      </li>
     </ul>
 
     <form
@@ -51,6 +62,10 @@ const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py
       novalidate
       data-endpoint={registration.endpoint}
       data-bands={JSON.stringify(bands)}
+      data-member-prices={JSON.stringify({
+        "member-family": prices.memberFamily,
+        "member-single": prices.memberSingle,
+      })}
     >
       <p class="hidden" aria-hidden="true">
         <label>Leave empty <input name="website" tabindex="-1" autocomplete="off" /></label>
@@ -93,6 +108,44 @@ const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py
             maxlength="30"
             class={input}
           />
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend class="mb-2 text-lg font-bold text-ink">Membership</legend>
+        <div class="space-y-2">
+          <label
+            class="flex cursor-pointer items-start gap-3 rounded-xl border border-sindoor-100 bg-white p-4"
+          >
+            <input type="radio" name="membership" value="non-member" checked class="mt-1" />
+            <span class="text-ink"
+              ><strong>Not a member</strong>
+              <span class="block text-sm text-ink-soft">Priced per person, by age group.</span
+              ></span
+            >
+          </label>
+          <label
+            class="flex cursor-pointer items-start gap-3 rounded-xl border border-sindoor-100 bg-white p-4"
+          >
+            <input type="radio" name="membership" value="member-family" class="mt-1" />
+            <span class="text-ink"
+              ><strong>Member family</strong>
+              <span class="block text-sm text-ink-soft"
+                >{money(prices.memberFamily)} for the whole family, however many are coming.</span
+              ></span
+            >
+          </label>
+          <label
+            class="flex cursor-pointer items-start gap-3 rounded-xl border border-sindoor-100 bg-white p-4"
+          >
+            <input type="radio" name="membership" value="member-single" class="mt-1" />
+            <span class="text-ink"
+              ><strong>Single member</strong>
+              <span class="block text-sm text-ink-soft"
+                >{money(prices.memberSingle)} for one person.</span
+              ></span
+            >
+          </label>
         </div>
       </fieldset>
 
@@ -229,6 +282,7 @@ const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py
   const bands: { id: string; min: number; max: number; price: number }[] = JSON.parse(
     form.dataset.bands!,
   );
+  const memberPrices: Record<string, number> = JSON.parse(form.dataset.memberPrices!);
   const endpoint = form.dataset.endpoint ?? "";
   const MAX = 20;
   const contactInput = document.getElementById("contact") as HTMLInputElement;
@@ -242,24 +296,39 @@ const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py
     }));
   }
 
+  const membership = () =>
+    (form.querySelector('input[name="membership"]:checked') as HTMLInputElement).value;
+
   function update() {
     const list = members();
+    const kind = membership();
     let total = 0;
     let veg = 0;
     let nonVeg = 0;
     for (const m of list) {
+      // Members pay one flat price for everyone, so a row adds nothing.
       const band = bands.find((b) => b.id === m.group);
-      if (band) total += band.price;
+      if (kind === "non-member" && band) total += band.price;
       m.meal === "veg" ? veg++ : nonVeg++;
     }
+    if (kind !== "non-member") total = memberPrices[kind];
+    const single = kind === "member-single";
+    const summary = document.getElementById("summary")!;
+    summary.textContent =
+      `${list.length} ${list.length === 1 ? "person" : "people"}: ${veg} veg, ${nonVeg} non-veg` +
+      (single && list.length > 1
+        ? ". A single membership covers one person: remove the others, or choose Member family."
+        : "");
     document.getElementById("total")!.textContent = `$${total}`;
-    document.getElementById("summary")!.textContent =
-      `${list.length} ${list.length === 1 ? "person" : "people"}: ${veg} veg, ${nonVeg} non-veg`;
     rows.querySelectorAll<HTMLButtonElement>("[data-remove]").forEach((b) => {
       b.disabled = list.length === 1;
     });
-    (document.getElementById("add") as HTMLButtonElement).disabled = list.length >= MAX;
+    (document.getElementById("add") as HTMLButtonElement).disabled =
+      list.length >= MAX || (single && list.length >= 1);
   }
+  form.addEventListener("change", (e) => {
+    if ((e.target as HTMLElement).getAttribute("name") === "membership") update();
+  });
 
   const nameOf = (row: Element) => row.querySelector('[data-f="name"]') as HTMLInputElement;
 
@@ -325,10 +394,15 @@ const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py
       if (!m.name || !bands.some((b) => b.id === m.group))
         return fail("Every person needs a name and an age group.");
     }
+    if (membership() === "member-single" && list.length !== 1)
+      return fail(
+        "A single membership covers one person. Remove the others, or choose Member family.",
+      );
     const payload = {
       contact,
       email,
       phone,
+      membership: membership(),
       allergies: String(data.get("allergies") ?? ""),
       members: list,
     };

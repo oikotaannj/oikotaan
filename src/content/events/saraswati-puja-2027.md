@@ -148,7 +148,7 @@ sections:
           - { name: "Mishti doi" }
   - type: registration
     heading: "Registration"
-    intro: "Register once per family and list everyone attending, then pay by Zelle to confirm your registration. Pricing is per person, by age."
+    intro: "Register once per family and list everyone attending, then pay by Zelle to confirm your registration. Non-members pay per person, by age. Members pay one flat price for the family or for a single person."
     url: "/register/saraswati-puja-2027/"
     urlLabel: "Register your family"
     paymentHeading: "Pay by Zelle"
@@ -169,6 +169,14 @@ sections:
         amount: 0
         group: little
         unit: "per child"
+      - name: "Member family"
+        amount: 250
+        group: member-family
+        unit: "per family, any number of people"
+      - name: "Single member"
+        amount: 100
+        group: member-single
+        unit: "per person"
     note: "Nobody is turned away for not being able to contribute. Write to us quietly and we will sort it out."
   - type: gallery
     heading: "Moments from our celebrations"

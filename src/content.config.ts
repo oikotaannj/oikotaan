@@ -132,7 +132,10 @@ const eventSection = z.discriminatedUnion("type", [
         // registration form and its confirmation email charge, so changing it
         // here changes the price everywhere (see src/lib/prices.ts).
         amount: z.number().min(0).optional(),
-        group: z.enum(["adult", "child", "little"]).optional(),
+        // adult, child and little are per-person prices for non-members.
+        // member-family is one flat price for a whole family, and member-single
+        // one flat price for one person; they are what members pay.
+        group: z.enum(["adult", "child", "little", "member-family", "member-single"]).optional(),
         unit: z.string().optional(),
         description: z.string().optional(),
         includes: z.array(z.string()).default([]),
