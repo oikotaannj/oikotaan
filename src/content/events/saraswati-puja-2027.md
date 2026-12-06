@@ -7,7 +7,7 @@ time: 9:00 AM to 9:00 PM
 venue: Auten Road Intermediate School
 address: 281 Auten Rd, Hillsborough Township, NJ 08844
 summary: 'Welcome spring with Oikotaan: Saraswati Puja, pushpanjali, hatekhori, bhog, and an afternoon of song, dance, drama and many other cultural performances by our own families.'
-image: https://res.cloudinary.com/yxpsjuuc/image/upload/c_fill,ar_16:9,g_auto/v1790024893/oikotaan/saraswati-puja-2027.png
+image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1796600291/saraswati-hero-panel-abstract.png
 imageAlt: Devi Saraswati in white and gold, holding a book and prayer beads and playing the veena
 ticketUrl: ''
 featured: true
@@ -19,7 +19,7 @@ sections:
       Saraswati Puja is the day Bengalis remember most fondly from childhood. Books and instruments rest at the Goddess's feet, so for once nobody is asked to study. There is the dowat and kolom beside the idol, palash and marigold in the offerings, and everyone dressed in basanti yellow. Many of us would not touch a kul until the puja was done.
 
       Far from Bengal, we keep that morning alive for our children and for ourselves. Whether you grew up with this festival or are meeting it for the first time, there is a place for you beside us.
-    image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1790012667/oikotaan/gallery-saraswati.jpg
+    image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1796600612/our-story-minimal.png
     imageAlt: Saraswati Puja altar decorated with marigold garlands and paper flowers
   - type: highlights
     heading: What to expect
