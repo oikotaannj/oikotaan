@@ -4,8 +4,9 @@
  *
  * Setup (signed in as the organisation account):
  *  1. script.google.com > New project, paste this file.
- *  2. Set PRICES to match src/lib/registration.ts. This script recalculates
- *     the total itself and never trusts the browser's number.
+ *  2. Prices are not set here. They come from the event's Registration section
+ *     in the site editor, published at PRICES_URL. This script recalculates
+ *     the total itself from those and never trusts the browser's number.
  *  3. Run setup() once and approve the permissions.
  *  4. Deploy > New deployment > Web app. Execute as: Me. Who has access:
  *     Anyone. Copy the /exec URL into src/lib/registration.ts as `endpoint`.
@@ -14,7 +15,8 @@
 
 const EVENT = "Saraswati Puja 2027";
 const ORG_EMAIL = "oikotaanassociationofusa@gmail.com";
-const PRICES = { adult: 40, child: 30, little: 0 }; // dollars; keep in step with src/lib/registration.ts
+const PRICES_URL = "https://www.oikotaannj.org/register/saraswati-puja-2027/prices.json";
+const GROUPS = ["adult", "child", "little"];
 const LABELS = { adult: "adult, 16 and over", child: "child, 6 to 15", little: "child, under 6" };
 const ZELLE_EMAIL = ORG_EMAIL; // the address registered with Zelle
 const MAX_MEMBERS = 20;
@@ -30,7 +32,7 @@ function qrBlob() {
   return Utilities.newBlob(Utilities.base64Decode(QR_PNG_BASE64), "image/png", "zelle-qr.png");
 }
 
-function buildHtml(members, total, id, placeholderNote) {
+function buildHtml(members, total, id, placeholderNote, prices) {
   const cell = "padding:8px 12px;border-bottom:1px solid #eadfd6;";
   const rows = members
     .map(
@@ -53,7 +55,7 @@ function buildHtml(members, total, id, placeholderNote) {
         "<td style='" +
         cell +
         "text-align:right;'>$" +
-        PRICES[m.group] +
+        prices[m.group] +
         "</td></tr>",
     )
     .join("");
@@ -153,19 +155,50 @@ function validate(p) {
   const members = p.members.map((m) => {
     const name = String(m.name || "").trim();
     if (!name || name.length > 80) throw new Error("member");
-    if (!Object.prototype.hasOwnProperty.call(PRICES, m.group)) throw new Error("group");
+    if (GROUPS.indexOf(m.group) === -1) throw new Error("group");
     if (m.meal !== "veg" && m.meal !== "non-veg") throw new Error("meal");
     return { name, group: m.group, meal: m.meal };
   });
   return { contact, email, phone, allergies: String(p.allergies || "").slice(0, 400), members };
 }
 
-function totalOf(members) {
-  return members.reduce((sum, m) => sum + PRICES[m.group], 0);
+function totalOf(members, prices) {
+  return members.reduce((sum, m) => sum + prices[m.group], 0);
+}
+
+// Reads the published prices, cached for 5 minutes so a busy signup day does
+// not fetch the site on every submission. Returns null if they cannot be read
+// or are not whole, sane numbers. The caller then refuses the registration:
+// guessing a price, or treating a missing one as free, would mis-bill a family.
+function loadPrices() {
+  const cache = CacheService.getScriptCache();
+  let raw = cache.get("prices");
+  if (!raw) {
+    try {
+      const res = UrlFetchApp.fetch(PRICES_URL, { muteHttpExceptions: true });
+      if (res.getResponseCode() !== 200) return null;
+      raw = res.getContentText();
+    } catch (err) {
+      return null;
+    }
+  }
+  let prices;
+  try {
+    prices = JSON.parse(raw);
+  } catch (err) {
+    return null;
+  }
+  const ok = GROUPS.every(
+    (g) => typeof prices[g] === "number" && isFinite(prices[g]) && prices[g] >= 0,
+  );
+  if (!ok) return null;
+  cache.put("prices", raw, 300);
+  return prices;
 }
 
 function doPost(e) {
-  if (Object.values(PRICES).some((v) => v === null)) return reply("prices not set");
+  const prices = loadPrices();
+  if (!prices) return reply("prices unavailable");
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -177,7 +210,7 @@ function doPost(e) {
     if (cache.get(key)) return reply("slow down");
     cache.put(key, "1", 60);
 
-    const total = totalOf(p.members);
+    const total = totalOf(p.members, prices);
     const id = Utilities.getUuid().slice(0, 8);
     const now = new Date();
     const veg = p.members.filter((m) => m.meal === "veg").length;
@@ -219,7 +252,7 @@ function doPost(e) {
       "Please make the payment to confirm your registration.",
       "",
       ...p.members.map(
-        (m) => "  " + m.name + " (" + LABELS[m.group] + ", " + m.meal + "): $" + PRICES[m.group],
+        (m) => "  " + m.name + " (" + LABELS[m.group] + ", " + m.meal + "): $" + prices[m.group],
       ),
       "",
       "Total to pay: $" + total,
@@ -230,7 +263,7 @@ function doPost(e) {
         " (or scan the attached QR code) and put your family name in the memo.",
       placeholderNote,
     ].join("\n");
-    const htmlBody = buildHtml(p.members, total, id, placeholderNote);
+    const htmlBody = buildHtml(p.members, total, id, placeholderNote, prices);
     MailApp.sendEmail({
       to: p.email,
       replyTo: ORG_EMAIL,

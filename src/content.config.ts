@@ -125,7 +125,14 @@ const eventSection = z.discriminatedUnion("type", [
     tiers: z.array(
       z.object({
         name: z.string(),
-        price: z.string(),
+        // Free text for tiers nobody registers online ("$60 per family"). Leave
+        // it out when `amount` is set and the page shows the amount instead.
+        price: z.string().optional(),
+        // Dollars charged per person. With `group`, this is what the family
+        // registration form and its confirmation email charge, so changing it
+        // here changes the price everywhere (see src/lib/prices.ts).
+        amount: z.number().min(0).optional(),
+        group: z.enum(["adult", "child", "little"]).optional(),
         unit: z.string().optional(),
         description: z.string().optional(),
         includes: z.array(z.string()).default([]),
