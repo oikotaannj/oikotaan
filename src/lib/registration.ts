@@ -17,8 +17,8 @@ export const registration = {
   // placeholder: true labels it as a test image. Replace the PNG in public/images
   // with the real QR and set this to false, then update the script too.
   zelleQr: {
-    src: "/images/zelle-qr-placeholder.png",
-    placeholder: true,
+    src: "/images/zelle-qr.png",
+    placeholder: false,
   },
   endpoint:
     "https://script.google.com/macros/s/AKfycbxbO-vu31NH2uOvo90GrcBqWObBvDKJRdjhJiV5iBQwqHP4iF9cDoGjGe3yguu_tdGfRQ/exec",
