@@ -66,9 +66,9 @@ sections:
     urlLabel: Register your family
     paymentHeading: Pay by Zelle
     zelleEmail: oikotaanassociationofusa@gmail.com
-    qrImage: /images/zelle-qr-placeholder.png
-    qrAlt: Placeholder Zelle QR code, not a real payment code
-    qrCaption: Placeholder QR for testing. Do not use it to pay.
+    qrImage: /images/zelle-qr.png
+    qrAlt: Zelle QR code for Oikotaan Association of USA
+    qrCaption: Check that the name shown is Oikotaan before you send.
     tiers:
       - name: Adults
         amount: 40
