@@ -79,7 +79,7 @@ sections:
         includes: []
         highlight: false
       - name: Children 6 to 15
-        amount: 30
+        amount: 20
         group: child
         price: ''
         unit: per child
