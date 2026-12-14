@@ -23,7 +23,7 @@ sections:
     imageAlt: Saraswati Puja altar decorated with marigold garlands and paper flowers
   - type: highlights
     heading: What to expect
-    intro: A day of devotion, culture and good food. Everyone is welcome, member or not.
+    intro: Devotion, culture, and seriously good food—everyone is welcome, member or not!
     items:
       - kicker: অঞ্জলি
         title: Pushpanjali
