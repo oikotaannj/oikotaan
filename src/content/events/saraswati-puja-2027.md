@@ -55,7 +55,7 @@ sections:
     groups: []
   - type: menu
     heading: Food
-    note: Menu coming soon. Please tell us about any allergies when you register.
+    note: Full menu coming soon! Have food allergies or dietary restrictions? Let us know when you register so we can plan accordingly.
     meals: []
   - type: registration
     heading: Registration
