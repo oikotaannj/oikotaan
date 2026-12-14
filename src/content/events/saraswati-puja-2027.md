@@ -16,9 +16,9 @@ sections:
   - type: story
     heading: A day for learning, music and the arts
     body: |-
-      Saraswati Puja is the day Bengalis remember most fondly from childhood. Books and instruments rest at the Goddess's feet, so for once nobody is asked to study. There is the dowat and kolom beside the idol, palash and marigold in the offerings, and everyone dressed in basanti yellow. Many of us would not touch a kul until the puja was done.
+      Saraswati Puja is the morning we remember most fondly from childhood- books and instruments laid at the Goddess’s feet for a guilt-free pause from study, the dowat and kolom placed carefully beside the idol, vibrant palash and marigolds in the offerings, everyone draped in basanti yellow, and the playful restraint of waiting until after puja to taste the season's first kul (Indian jujube).
 
-      Far from Bengal, we keep that morning alive for our children and for ourselves. Whether you grew up with this festival or are meeting it for the first time, there is a place for you beside us.
+      Thousands of miles away, we recreate that magic for our children and for ourselves. Cherished across Bengal, Eastern India, and all of India, Vasant Panchami is a celebration meant to be shared. Whether you grew up with these traditions or are experiencing them for the very first time, there is a place for you beside us.
     image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1796600612/our-story-minimal.png
     imageAlt: Saraswati Puja altar decorated with marigold garlands and paper flowers
   - type: highlights
