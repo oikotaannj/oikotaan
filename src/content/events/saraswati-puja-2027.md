@@ -51,7 +51,11 @@ sections:
     days: []
   - type: programs
     heading: Cultural programs
-    intro: Coming soon. Our families are getting ready to take the stage. Want to perform? Write to oikotaanassociationofusa@gmail.com.
+    intro: |-
+      Program Lineup Dropping Soon!
+      Behind the scenes, our community is gearing up for a show-stopping evening-from adorable kids’ drama and witty adult plays to high-energy dances, singing, and much more. 
+
+      Got talent to share? Email oikotaanassociationofusa@gmail.com and claim your spot on stage!
     groups: []
   - type: menu
     heading: Food
