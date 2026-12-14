@@ -37,12 +37,12 @@ sections:
         imageAlt: Children performing a cultural program on stage
       - kicker: সাংস্কৃতিক অনুষ্ঠান
         title: On our stage
-        description: Songs, drama and dance from our own groups, with the children performing first.
+        description: A lively showcase of songs, dance, and drama by our own groups—opening with our children taking center stage!
         image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1796599828/cultural-performance-abstract.png
         imageAlt: A classical dance duo performing in blue and gold costumes
       - kicker: ভোগ
         title: Bhog and dinner
-        description: Hot khichuri bhog at midday and a Bengali dinner in the evening, shared at long tables with old friends and new.
+        description: Gather around tables with old and new friends for comforting khichuri bhog at midday and a generous evening spread of Eastern Indian delicacies.
         image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1796599823/bhog-and-dinner-abstract.png
         imageAlt: Volunteers holding handmade paper flowers used to decorate a puja stage
   - type: schedule
