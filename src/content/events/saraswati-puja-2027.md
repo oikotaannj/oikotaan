@@ -59,8 +59,45 @@ sections:
     groups: []
   - type: menu
     heading: Food
-    note: Full menu coming soon! Have food allergies or dietary restrictions? Let us know when you register so we can plan accordingly.
-    meals: []
+    note: Have food allergies or dietary restrictions? Let us know when you register so we can plan accordingly.
+    meals:
+      - name: Lunch
+        note: Anjali Hok Bhaktibhore, Petpujo Hok Monbhore!
+        items:
+          - name: Khichurir Khichirmichir - Khichudi
+            note: Adults
+          - name: Phulko Sukh - Luchi
+            note: Kids
+          - name: Panchmishali Panchali - Labda
+          - name: Bhajabhujir Bhelkibaji - Mixed Veg Bhaja
+          - name: Shesh Pater Tok-Jhal-Mishti Prem - Chutney
+          - name: Paporer Pyanchal - Papad
+          - name: Mayer Ashirbader Jhuli - Prasad
+      - name: Dinner for adults
+        note: Diet Shuru Hobe Agamikal, Aaj Shudhu Khaowar Halchal!
+        items:
+          - name: Kashmir Ki Kali - Kashmiri Pulao
+          - name: Sheeter Sera Juti - Alu Fulkopi
+          - name: Jamai Adorer Kaliya - Fish Kaliya
+            nonVeg: true
+          - name: Chanar Chholakola - Chanar Dalna
+            note: vegetarian choice instead of the fish
+          - name: Pathar Pyanche Peter Nachon - Mutton Curry
+            nonVeg: true
+          - name: Murgir Koshakoshi - Chicken Kosha
+            note: if there is no mutton
+            nonVeg: true
+          - name: Gachh-Pathar Rajkahini - Echor er Dalna
+            note: vegetarian choice instead of the meat
+          - name: Gollay Gelo Diet - Sweet
+      - name: Dinner for kids
+        items:
+          - name: Tangra'r Jadu - Chicken Hakka Noodles
+            nonVeg: true
+          - name: Sobjir Chine Pari - Veg Hakka Noodles
+          - name: Chinepara'r Dushtu Murgi - Chicken Manchurian
+            nonVeg: true
+          - name: Paneerbabur Chine Biye - Paneer Manchurian
   - type: registration
     heading: Registration
     intro: Register once per family and list everyone attending, then pay by Zelle to confirm your registration. Non-members pay per person, by age. Members pay one flat price for the family or for a single person.
@@ -138,7 +175,7 @@ sections:
       - question: What should my child bring for Hatekhori?
         answer: A slate or notebook and something to write with. Please let a volunteer know when you arrive.
       - question: Is there vegetarian food?
-        answer: Yes. The proposed menu is vegetarian except the items marked non-veg.
+        answer: Yes. Lunch is fully vegetarian. At dinner, every non-veg dish has a vegetarian choice next to it.
       - question: I have a food allergy. What should I do?
         answer: Speak to a volunteer at the food counter before you eat. We cannot guarantee an allergen-free kitchen.
       - question: Where do I park?
