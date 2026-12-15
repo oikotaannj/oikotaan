@@ -21,8 +21,10 @@ sections:
       Thousands of miles away, we recreate that magic for our children and for ourselves. Cherished across Bengal, Eastern India, and all of India, Vasant Panchami is a celebration meant to be shared. Whether you grew up with these traditions or are experiencing them for the very first time, there is a place for you beside us.
     image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1796600612/our-story-minimal.png
     imageAlt: Saraswati Puja altar decorated with marigold garlands and paper flowers
+    hidden: false
   - type: highlights
     heading: What to expect
+    hidden: false
     intro: Devotion, culture, and seriously good food—everyone is welcome, member or not!
     items:
       - kicker: অঞ্জলি
@@ -30,27 +32,33 @@ sections:
         description: Offer flowers to Devi Saraswati and repeat the mantra after the priest. There are two rounds, so late risers get a second chance.
         image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1796599828/pushpanjali-abstract.png
         imageAlt: Saraswati Puja altar decorated with marigold garlands and paper flowers
+        hidden: false
       - kicker: হাতেখড়ি
         title: Hatekhori
         description: A child's very first letters, written before the Goddess. Bring your little one and a slate or notebook.
         image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1796599824/hatekhori-abstract.png
         imageAlt: Children performing a cultural program on stage
+        hidden: false
       - kicker: সাংস্কৃতিক অনুষ্ঠান
         title: On our stage
         description: A lively showcase of songs, dance, and drama by our own groups—opening with our children taking center stage!
         image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1796599828/cultural-performance-abstract.png
         imageAlt: A classical dance duo performing in blue and gold costumes
+        hidden: false
       - kicker: ভোগ
         title: Bhog and dinner
         description: Gather around tables with old and new friends for comforting khichuri bhog at midday and a generous evening spread of Eastern Indian delicacies.
         image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1796599823/bhog-and-dinner-abstract.png
         imageAlt: Volunteers holding handmade paper flowers used to decorate a puja stage
+        hidden: false
   - type: schedule
     heading: Schedule
+    hidden: false
     note: Coming soon. We are putting the day together and will share timings here.
     days: []
   - type: programs
     heading: Cultural programs
+    hidden: false
     intro: |-
       Program Lineup Dropping Soon!
       Behind the scenes, our community is gearing up for a show-stopping evening-from adorable kids’ drama and witty adult plays to high-energy dances, singing, and much more. 
@@ -59,6 +67,7 @@ sections:
     groups: []
   - type: menu
     heading: Food
+    hidden: false
     note: Have food allergies or dietary restrictions? Let us know when you register so we can plan accordingly.
     meals:
       - name: Lunch
@@ -68,24 +77,32 @@ sections:
           - name: খিচুড়ির খিচিরমিচির - Khichudi
             note: Adults
             nonVeg: false
+            hidden: false
           - name: ফুলকো সুখ - Luchi
             note: Kids
             nonVeg: false
+            hidden: false
           - name: পাঁচমিশালি পাঁচলি - Labda
             note: ''
             nonVeg: false
+            hidden: false
           - name: ভাজাভুজির ভেলকিবাজি - Mixed Veg Bhaja
             note: ''
             nonVeg: false
+            hidden: false
           - name: শেষ পাতের টক-ঝাল-মিষ্টি প্রেম - Chutney
             note: ''
             nonVeg: false
+            hidden: false
           - name: পাপড়ের প্যাঁচাল - Papad
             note: ''
             nonVeg: false
+            hidden: false
           - name: মায়ের আশীর্বাদের ঝুলি- Prasad
             note: ''
             nonVeg: false
+            hidden: false
+        hidden: true
       - name: Dinner for adults
         time: ''
         note: '**_ডায়েট শুরু হবে আগামীকাল, আজ শুধু খাওয়ার হালচাল!_**'
@@ -93,27 +110,36 @@ sections:
           - name: কাশ্মীর কি কলি - Kashmiri Pulao
             note: ''
             nonVeg: false
+            hidden: false
           - name: শীতের সেরা জুটি - Alu Fulkopi
             note: ''
             nonVeg: false
+            hidden: false
           - name: জামাই আদরের কালিয়া - Fish Kaliya
             note: ''
             nonVeg: true
+            hidden: false
           - name: ছানার ছলাকলা - Chanar Dalna
             note: vegetarian choice instead of the fish
             nonVeg: false
+            hidden: false
           - name: পাঁঠার প্যাঁচে পেটের নাচন - Mutton Curry
             note: ''
             nonVeg: true
+            hidden: false
           - name: মুরগির কষাকষি - Chicken Kosha
             note: if there is no mutton
             nonVeg: true
+            hidden: false
           - name: গাছ-পাঁঠার রাজকাহিনী - Echor er Dalna
             note: vegetarian choice instead of the meat
             nonVeg: false
+            hidden: false
           - name: গোল্লায় গেল ডায়েট - Sweet
             note: ''
             nonVeg: false
+            hidden: false
+        hidden: true
       - name: Dinner for kids
         time: ''
         note: '**_ছোটদের জন্য আজ চিনে পাড়ার ডাক, প্লেট খালি করে সবাই দিয়ো হাঁক!_**'
@@ -121,17 +147,23 @@ sections:
           - name: ট্যাংরার জাদু - Chicken Hakka Noodles
             note: ''
             nonVeg: true
+            hidden: false
           - name: সবজির চিনে পাড়ি - Veg Hakka Noodles
             note: ''
             nonVeg: false
+            hidden: false
           - name: চিনেপাড়ার দুষ্টু মুরগি - Chicken Manchurian
             note: ''
             nonVeg: true
+            hidden: false
           - name: পনিরবাবুর চিনে বিয়ে - Paneer Manchurian
             note: ''
             nonVeg: false
+            hidden: false
+        hidden: true
   - type: registration
     heading: Registration
+    hidden: false
     intro: Register once per family and list everyone attending, then pay by Zelle to confirm your registration. Non-members pay per person, by age. Members pay one flat price for the family or for a single person.
     note: Nobody is turned away for not being able to contribute. Write to us quietly and we will sort it out.
     deadline: ''
@@ -151,6 +183,7 @@ sections:
         description: ''
         includes: []
         highlight: false
+        hidden: false
       - name: Children 6 to 15
         amount: 20
         group: child
@@ -159,6 +192,7 @@ sections:
         description: ''
         includes: []
         highlight: false
+        hidden: false
       - name: Under 6
         amount: 0
         group: little
@@ -167,6 +201,7 @@ sections:
         description: ''
         includes: []
         highlight: false
+        hidden: false
       - name: Member family
         amount: 250
         group: member-family
@@ -175,6 +210,7 @@ sections:
         description: ''
         includes: []
         highlight: false
+        hidden: false
       - name: Single member
         amount: 100
         group: member-single
@@ -183,36 +219,51 @@ sections:
         description: ''
         includes: []
         highlight: false
+        hidden: false
   - type: gallery
     heading: Moments from our celebrations
+    hidden: false
     intro: A look at past Oikotaan gatherings.
     photos:
       - image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1790012667/oikotaan/gallery-saraswati.jpg
         alt: Saraswati Puja altar decorated with marigold garlands and paper flowers
+        hidden: false
       - image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1790012667/oikotaan/gallery-stage-program.jpg
         alt: Children performing a cultural program on stage
+        hidden: false
       - image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1790012666/oikotaan/gallery-classical-dance.jpg
         alt: A classical dance duo performing in blue and gold costumes
+        hidden: false
       - image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1790012668/oikotaan/gallery-volunteers.jpg
         alt: Volunteers holding handmade paper flowers used to decorate a puja stage
+        hidden: false
       - image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1790012666/oikotaan/gallery-music-night.jpg
         alt: Two members sharing a moment at a live music performance
+        hidden: false
   - type: faq
     heading: Good to know
+    hidden: false
     items:
-      - question: Do I need to be a member to attend?
+      - hidden: false
+        question: Do I need to be a member to attend?
         answer: No. The celebration is open to everyone.
-      - question: What should I wear?
+      - hidden: false
+        question: What should I wear?
         answer: Anything comfortable. Many people wear yellow or traditional Bengali clothes for Saraswati Puja.
-      - question: What should my child bring for Hatekhori?
+      - hidden: false
+        question: What should my child bring for Hatekhori?
         answer: A slate or notebook and something to write with. Please let a volunteer know when you arrive.
-      - question: Is there vegetarian food?
+      - hidden: false
+        question: Is there vegetarian food?
         answer: Yes. Lunch is fully vegetarian. At dinner, every non-veg dish has a vegetarian choice next to it.
-      - question: I have a food allergy. What should I do?
+      - hidden: false
+        question: I have a food allergy. What should I do?
         answer: Speak to a volunteer at the food counter before you eat. We cannot guarantee an allergen-free kitchen.
-      - question: Where do I park?
+      - hidden: false
+        question: Where do I park?
         answer: Parking details are to be confirmed.
-      - question: Can I volunteer or perform?
+      - hidden: false
+        question: Can I volunteer or perform?
         answer: We would love the help. Write to oikotaanassociationofusa@gmail.com.
 ---
 
