@@ -75,9 +75,10 @@ collections:
     label: Events
     label_singular: Event
     description: >-
-      Type on the left; the page on the right updates as you type, and clicking
-      any text on it jumps to its box. Save makes a draft with a preview link.
-      Nothing is public until you click Publish.
+      Click any text on the page to type right there. For pictures, dates,
+      prices and adding or moving sections, click "Open the full form". Save
+      makes a draft with a preview link. Nothing is public until you click
+      Publish.
     folder: src/content/events
     create: true
     duplicate: true
