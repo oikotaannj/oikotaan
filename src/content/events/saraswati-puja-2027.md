@@ -218,4 +218,4 @@ sections:
 
 এসো মা সরস্বতী। Winter's chill is packing its bags, the _basanti_ yellow sarees and panjabis are stepping out of the closet, and its officially time to park our books and instruments at the Goddess's feet- zero homework excuses required!
 
-Join **Oikotaan** on **Saturday, February 20**, at **Auten Road Intermediate School** for a full day of puja, great food, and lively performances. Come for the _anjali_, stay for the _adda_—and bring the whole crew!
+Join **Oikotaan** on **Saturday, February 20**, at **Auten Road Intermediate School, Hillsborough** for a full day of puja, great food, and lively performances. Come for the _anjali_, stay for the _adda_—and bring the whole crew!
