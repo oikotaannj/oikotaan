@@ -47,6 +47,15 @@
       ".oik-sbar button:hover:not(:disabled),.oik-panel button:hover{background:rgba(255,255,255,.3)}",
       ".oik-sbar button:disabled{opacity:.3;cursor:default}",
       ".oik-sbar .oik-danger{background:#b91c1c}",
+      ".oik-row{position:relative}",
+      ".oik-rowbar{position:absolute;top:4px;right:4px;z-index:20;display:none;align-items:center;gap:3px;padding:3px;border-radius:8px;background:#2a1a12;color:#fff;font:600 11px Manrope,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3)}",
+      ".oik-row:hover:not(:has(.oik-row:hover))>.oik-rowbar,.oik-rowbar.open{display:flex}",
+      ".oik-rowbar button{cursor:pointer;min-width:24px;height:24px;padding:0 6px;border:0;border-radius:6px;background:rgba(255,255,255,.14);color:#fff;font:700 12px Manrope,system-ui,sans-serif}",
+      ".oik-rowbar button:hover:not(:disabled){background:rgba(255,255,255,.3)}",
+      ".oik-rowbar button:disabled{opacity:.3;cursor:default}",
+      ".oik-rowbar .oik-danger{background:#b91c1c}",
+      ".oik-addrow{cursor:pointer;align-self:flex-start;margin-top:10px;border:1.5px dashed #c2410c;border-radius:10px;background:transparent;color:#9a3412;padding:6px 14px;font:700 12px Manrope,system-ui,sans-serif;opacity:.65}",
+      ".oik-addrow:hover{opacity:1;background:rgba(194,65,12,.08)}",
       ".oik-add{position:relative;height:28px;margin:-14px 0;z-index:25;display:flex;justify-content:center;align-items:center}",
       ".oik-add>button{cursor:pointer;opacity:0;transition:opacity .15s;border:0;border-radius:999px;padding:5px 14px;background:#2a1a12;color:#fff;font:700 12px Manrope,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25)}",
       ".oik-add:hover>button,.oik-add.open>button{opacity:1}",
@@ -255,30 +264,32 @@
     for (var i = 0; i < SECTION_TYPES.length; i++) if (SECTION_TYPES[i][0] === type) return SECTION_TYPES[i][1];
     return "Section";
   }
-  function sectionsList() {
-    var f = findField("sections");
+  // Sections, and every other list in the form (dishes, schedule times,
+  // questions and so on), have the same rows with the same buttons.
+  function listOf(path) {
+    var f = findField(path);
     return f && f.querySelector(".item-list");
   }
-  // The row of the form's section list, once the editor has drawn it.
-  function sectionItem(doc, i) {
+  // The row of a list in the form, once the editor has drawn it.
+  function listItem(doc, path, i) {
     return until(
       doc,
       function () {
-        var l = sectionsList();
+        var l = listOf(path);
         var w = l && l.children[i];
         return w && w.querySelector(":scope > .item > .header") ? w : null;
       },
       function () {
-        reveal(doc, "sections." + i);
+        reveal(doc, path + "." + i);
       },
       function () {
-        var l = sectionsList();
-        return (l && l.children[i]) || findField("sections");
+        var l = listOf(path);
+        return (l && l.children[i]) || findField(path);
       },
     );
   }
-  async function pressItem(doc, i, selector) {
-    var w = await sectionItem(doc, i);
+  async function pressItem(doc, path, i, selector) {
+    var w = await listItem(doc, path, i);
     var b = w && w.querySelector(":scope > .item > .header " + selector);
     if (b && !b.disabled) b.click();
     await sleep(250);
@@ -296,8 +307,8 @@
     }
     return false;
   }
-  async function removeSection(doc, i) {
-    await pressItem(doc, i, "[aria-label=Remove]");
+  async function removeItem(doc, path, i) {
+    await pressItem(doc, path, i, "[aria-label=Remove]");
     // The editor may ask whether to remove it.
     for (var n = 0; n < 8; n++) {
       var ok = Array.prototype.slice.call(document.querySelectorAll("[role=dialog] button, [role=alertdialog] button, dialog[open] button")).filter(function (b) {
@@ -318,7 +329,7 @@
     var add = await until(
       doc,
       function () {
-        var l = sectionsList();
+        var l = listOf("sections");
         return l && l.parentElement.querySelector(":scope > .toolbar button[data-label^=Add]");
       },
       function () {},
@@ -330,9 +341,30 @@
     add.click();
     if (!(await pickMenu(typeLabel(type)))) return;
     await sleep(400);
-    for (var k = count; k > at; k--) await pressItem(doc, k, "[data-action=move-up]");
+    for (var k = count; k > at; k--) await pressItem(doc, "sections", k, "[data-action=move-up]");
     var el = doc.querySelector('[data-oik-section="' + at + '"]');
     if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+
+  // A new row goes at the end of its list. A list that offers several kinds of
+  // row (sections) asks which; every other list just adds one.
+  async function addRow(doc, path) {
+    var add = await until(
+      doc,
+      function () {
+        var l = listOf(path);
+        return l && l.parentElement.querySelector(":scope > .toolbar button[data-label^=Add]");
+      },
+      function () {
+        reveal(doc, path);
+      },
+      function () {
+        return findField(path);
+      },
+    );
+    if (!add) return;
+    add.click();
+    await sleep(500);
   }
 
   // Whatever the browser's editing left behind, reduce it to the tags the rich
@@ -679,9 +711,16 @@
     }
     // A picture. Its description is typed right under it; choosing a different
     // file is done in the form (the Cloudinary picker lives there).
-    function pic(path, src, altPath, alt, cls, key, wrapCls) {
+    function pic(path, src, altPath, alt, cls, key, wrapCls, bar) {
+      // A row just added to the gallery has no picture yet; show where it goes.
+      if (!src && bar)
+        return html`<div key=${key} class="oik-row flex aspect-[4/3] w-full items-center justify-center rounded-2xl border-2 border-dashed border-sindoor-200 bg-cream">
+          ${bar}
+          <button type="button" class="oik-addrow" onClick=${function (e) { openField(e, path); }}>Choose a picture</button>
+        </div>`;
       if (!src) return null;
-      return html`<div key=${key} class=${"oik-pic " + (wrapCls || "")}>
+      return html`<div key=${key} class=${"oik-pic " + (bar ? "oik-row " : "") + (wrapCls || "")}>
+        ${bar}
         <img src=${img(src)} alt=${alt || ""} class=${cls} />
         <div class="oik-picbar">
           <button type="button" onClick=${function (e) { openField(e, path); }}>Replace picture</button>
@@ -746,12 +785,45 @@
         <span>${typeLabel(s.type)}</span>
         ${asking
           ? html`<span>Remove this section?</span>
-              <button type="button" class="oik-danger" onClick=${run(function (doc) { return removeSection(doc, i); })}>Yes, remove</button>
+              <button type="button" class="oik-danger" onClick=${run(function (doc) { return removeItem(doc, "sections", i); })}>Yes, remove</button>
               <button type="button" onClick=${function () { delAt[1](null); }}>Keep</button>`
-          : html`<button type="button" title="Move up" disabled=${i === 0} onClick=${run(function (doc) { return pressItem(doc, i, "[data-action=move-up]"); })}>↑</button>
-              <button type="button" title="Move down" disabled=${i === sections.length - 1} onClick=${run(function (doc) { return pressItem(doc, i, "[data-action=move-down]"); })}>↓</button>
+          : html`<button type="button" title="Move up" disabled=${i === 0} onClick=${run(function (doc) { return pressItem(doc, "sections", i, "[data-action=move-up]"); })}>↑</button>
+              <button type="button" title="Move down" disabled=${i === sections.length - 1} onClick=${run(function (doc) { return pressItem(doc, "sections", i, "[data-action=move-down]"); })}>↓</button>
               <button type="button" title="Remove this section" onClick=${function () { delAt[1](i); }}>✕</button>`}
       </div>`;
+    }
+
+    // The small bar on a row of a list (a dish, a time, a question): move it up
+    // or down, or remove it. A row is removed only after a second click.
+    function rowBar(path, i, count) {
+      var key = path + "#" + i;
+      var asking = delAt[0] === key;
+      function run(fn) {
+        return function (e) {
+          var doc = e.currentTarget.ownerDocument;
+          delAt[1](null);
+          enqueue(function () {
+            return fn(doc);
+          }, doc);
+        };
+      }
+      return html`<div class=${"oik-rowbar" + (asking ? " open" : "")}>
+        ${asking
+          ? html`<span>Remove?</span>
+              <button type="button" class="oik-danger" onClick=${run(function (doc) { return removeItem(doc, path, i); })}>Yes</button>
+              <button type="button" onClick=${function () { delAt[1](null); }}>No</button>`
+          : html`<button type="button" title="Move up" disabled=${i === 0} onClick=${run(function (doc) { return pressItem(doc, path, i, "[data-action=move-up]"); })}>↑</button>
+              <button type="button" title="Move down" disabled=${i === count - 1} onClick=${run(function (doc) { return pressItem(doc, path, i, "[data-action=move-down]"); })}>↓</button>
+              <button type="button" title="Remove" onClick=${function () { delAt[1](key); addAt[1](null); }}>✕</button>`}
+      </div>`;
+    }
+    function addBtn(path, label) {
+      return html`<button type="button" class="oik-addrow" onClick=${function (e) {
+        var doc = e.currentTarget.ownerDocument;
+        enqueue(function () {
+          return addRow(doc, path);
+        }, doc);
+      }}>+ ${label}</button>`;
     }
 
     function renderSection(s, i) {
@@ -778,8 +850,9 @@
               ${(s.items || []).map(
                 (it, j) => html`<article
                   key=${j}
-                  class="flex flex-col overflow-hidden rounded-2xl border border-sindoor-100 bg-cream"
+                  class="oik-row flex flex-col overflow-hidden rounded-2xl border border-sindoor-100 bg-cream"
                 >
+                  ${rowBar(p + ".items", j, (s.items || []).length)}
                   ${pic(p + ".items." + j + ".image", it.image, p + ".items." + j + ".imageAlt", it.imageAlt, "aspect-[16/10] w-full object-cover")}
                   <div class="p-5">
                     <span class="font-serif text-xl text-marigold-600">${String(j + 1).padStart(2, "0")}</span>
@@ -789,6 +862,7 @@
                   </div>
                 </article>`,
               )}
+              ${addBtn(p + ".items", "Add a highlight")}
             </div>`,
           )}
         </div>`;
@@ -802,12 +876,14 @@
             "cream",
             html`<div class="grid gap-6">
               ${(s.days || []).map(
-                (day, j) => html`<div key=${j} class="rounded-2xl border border-sindoor-100 bg-white p-6">
+                (day, j) => html`<div key=${j} class="oik-row rounded-2xl border border-sindoor-100 bg-white p-6">
+                  ${rowBar(p + ".days", j, (s.days || []).length)}
                   ${line("h3", "text-lg font-bold text-ink", day.label, p + ".days." + j + ".label", "Day")}
                   ${line("p", "mt-1 text-sm text-ink-soft", day.note, p + ".days." + j + ".note")}
                   <ol class="mt-5 space-y-4">
                     ${(day.items || []).map(
-                      (it, k) => html`<li key=${k} class="grid grid-cols-[auto_1fr] gap-x-4 border-t border-sindoor-50 pt-4 first:border-0 first:pt-0">
+                      (it, k) => html`<li key=${k} class="oik-row grid grid-cols-[auto_1fr] gap-x-4 border-t border-sindoor-50 pt-4 first:border-0 first:pt-0">
+                        ${rowBar(p + ".days." + j + ".items", k, (day.items || []).length)}
                         ${t("span", "text-sm font-semibold tabular-nums text-sindoor-600", it.time, p + ".days." + j + ".items." + k + ".time", "Time")}
                         <div>
                           ${line("p", "font-medium text-ink", it.title, p + ".days." + j + ".items." + k + ".title", "What happens")}
@@ -815,9 +891,11 @@
                         </div>
                       </li>`,
                     )}
+                    ${addBtn(p + ".days." + j + ".items", "Add a time")}
                   </ol>
                 </div>`,
               )}
+              ${addBtn(p + ".days", "Add a day")}
             </div>`,
           )}
         </div>`;
@@ -831,12 +909,14 @@
             "cream",
             html`<div class="space-y-8">
               ${(s.groups || []).map(
-                (g, j) => html`<div key=${j}>
+                (g, j) => html`<div key=${j} class="oik-row">
+                  ${rowBar(p + ".groups", j, (s.groups || []).length)}
                   ${line("h3", "text-lg font-bold text-sindoor-700", g.label, p + ".groups." + j + ".label", "Group name")}
                   ${line("p", "mt-1 text-sm text-ink-soft", g.note, p + ".groups." + j + ".note")}
                   <div class="mt-4 grid gap-3">
                     ${(g.items || []).map(
-                      (it, k) => html`<article key=${k} class="flex items-start gap-4 rounded-xl border border-sindoor-100 bg-white p-4">
+                      (it, k) => html`<article key=${k} class="oik-row flex items-start gap-4 rounded-xl border border-sindoor-100 bg-white p-4">
+                        ${rowBar(p + ".groups." + j + ".items", k, (g.items || []).length)}
                         ${t("p", "w-[4.5rem] shrink-0 text-sm font-semibold tabular-nums text-sindoor-600", it.time, p + ".groups." + j + ".items." + k + ".time")}
                         <div class="min-w-0 flex-1">
                           ${line("h4", "font-semibold text-ink", it.title, p + ".groups." + j + ".items." + k + ".title", "Title")}
@@ -848,9 +928,11 @@
                           : null}
                       </article>`,
                     )}
+                    ${addBtn(p + ".groups." + j + ".items", "Add a performance")}
                   </div>
                 </div>`,
               )}
+              ${addBtn(p + ".groups", "Add a group")}
             </div>`,
           )}
         </div>`;
@@ -864,13 +946,15 @@
             "white",
             html`<div class="grid gap-6 sm:grid-cols-2">
               ${(s.meals || []).map(
-                (m, j) => html`<div key=${j} class="flex flex-col rounded-2xl border border-sindoor-100 bg-cream p-6">
+                (m, j) => html`<div key=${j} class="oik-row flex flex-col rounded-2xl border border-sindoor-100 bg-cream p-6">
+                  ${rowBar(p + ".meals", j, (s.meals || []).length)}
                   ${line("h3", "text-lg font-bold text-ink", m.name, p + ".meals." + j + ".name", "Meal name")}
                   ${t("p", "mt-1 text-sm font-medium text-sindoor-600", m.time, p + ".meals." + j + ".time")}
                   ${rich(m.note, "mt-2 text-sm leading-relaxed text-ink-soft", p + ".meals." + j + ".note")}
                   <ul class="mt-4 space-y-2 text-ink-soft">
                     ${(m.items || []).map(
-                      (it, k) => html`<li key=${k} class="flex items-start gap-2">
+                      (it, k) => html`<li key=${k} class="oik-row flex items-start gap-2">
+                        ${rowBar(p + ".meals." + j + ".items", k, (m.items || []).length)}
                         <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-marigold-500" />
                         <span>
                           ${line("span", "", it.name, p + ".meals." + j + ".items." + k + ".name", "Dish")}${it.note ? html`<span class="text-sm"> (${it.note})</span>` : null}
@@ -881,8 +965,10 @@
                       </li>`,
                     )}
                   </ul>
+                  ${addBtn(p + ".meals." + j + ".items", "Add a dish")}
                 </div>`,
               )}
+              ${addBtn(p + ".meals", "Add a meal")}
             </div>`,
           )}
         </div>`;
@@ -901,7 +987,8 @@
               ${line("p", "mb-6 rounded-xl border border-marigold-400 bg-marigold-300/30 px-5 py-3 font-medium text-ink", s.deadline, p + ".deadline")}
               <div class="grid gap-4 sm:grid-cols-2">
                 ${(s.tiers || []).map(
-                  (x, j) => html`<div key=${j} class=${"flex flex-col rounded-2xl border bg-cream p-5 " + (x.highlight ? "border-sindoor-400 ring-2 ring-sindoor-200" : "border-sindoor-100")}>
+                  (x, j) => html`<div key=${j} class=${"oik-row flex flex-col rounded-2xl border bg-cream p-5 " + (x.highlight ? "border-sindoor-400 ring-2 ring-sindoor-200" : "border-sindoor-100")}>
+                    ${rowBar(p + ".tiers", j, (s.tiers || []).length)}
                     ${line("h4", "font-bold text-ink", x.name, p + ".tiers." + j + ".name", "Ticket name")}
                     <p class="mt-3 flex flex-wrap items-baseline gap-x-1.5">
                       ${x.price && x.price.trim() ? money(price(x), p + ".tiers." + j + ".price", "text") : money(price(x), p + ".tiers." + j + ".amount", "amount")}
@@ -910,6 +997,7 @@
                     ${rich(x.description, "mt-3 text-sm leading-relaxed text-ink-soft", p + ".tiers." + j + ".description")}
                   </div>`,
                 )}
+                ${addBtn(p + ".tiers", "Add a ticket")}
               </div>
               ${s.url
                 ? html`<div class="mt-6">${t("span", "inline-block rounded-md bg-sindoor-600 px-6 py-3 font-semibold text-white", s.urlLabel, p + ".urlLabel", "Button text")}</div>`
@@ -937,12 +1025,14 @@
               ${pic(p + ".qrImage", s.qrImage, p + ".qrAlt", s.qrAlt, "aspect-square w-full rounded-lg object-contain", null, "mx-auto mb-4 max-w-[220px]")}
               <dl class="divide-y divide-sindoor-100 overflow-hidden rounded-2xl border border-sindoor-100 bg-white">
                 ${(s.methods || []).map(
-                  (m, j) => html`<div key=${j} class="grid gap-1 p-5">
+                  (m, j) => html`<div key=${j} class="oik-row grid gap-1 p-5">
+                    ${rowBar(p + ".methods", j, (s.methods || []).length)}
                     ${line("dt", "text-sm font-semibold tracking-wide text-ink-soft uppercase", m.label, p + ".methods." + j + ".label")}
                     ${t("dd", "font-medium break-words text-ink", m.value, p + ".methods." + j + ".value")}
                   </div>`,
                 )}
               </dl>
+              ${addBtn(p + ".methods", "Add a payment method")}
               ${rich(s.note, "mt-4 text-sm leading-relaxed text-ink-soft", p + ".note")}
             </div>`,
           )}
@@ -957,8 +1047,9 @@
             "white",
             html`<div class="grid grid-cols-2 gap-3">
               ${(s.photos || []).map(
-                (ph, j) => pic(p + ".photos." + j + ".image", ph.image, p + ".photos." + j + ".alt", ph.alt, "aspect-[4/3] w-full rounded-2xl object-cover", j),
+                (ph, j) => pic(p + ".photos." + j + ".image", ph.image, p + ".photos." + j + ".alt", ph.alt, "aspect-[4/3] w-full rounded-2xl object-cover", j, "", rowBar(p + ".photos", j, (s.photos || []).length)),
               )}
+              ${addBtn(p + ".photos", "Add a photo")}
             </div>`,
           )}
         </div>`;
@@ -972,11 +1063,13 @@
             "cream",
             html`<div class="divide-y divide-sindoor-100 border-y border-sindoor-100">
               ${(s.items || []).map(
-                (q, j) => html`<div key=${j} class="py-4">
+                (q, j) => html`<div key=${j} class="oik-row py-4">
+                  ${rowBar(p + ".items", j, (s.items || []).length)}
                   ${line("p", "font-semibold text-ink", q.question, p + ".items." + j + ".question", "Question")}
                   ${rich(q.answer, "mt-2 leading-relaxed text-ink-soft", p + ".items." + j + ".answer", "Answer")}
                 </div>`,
               )}
+              ${addBtn(p + ".items", "Add a question")}
             </div>`,
           )}
         </div>`;
