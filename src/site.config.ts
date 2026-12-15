@@ -24,7 +24,7 @@ export const site = {
    * stored or emailed, which is worse than offering no form at all.
    *
    * Netlify Forms exists only on Netlify. If hosting moves to Cloudflare Pages
-   * (docs/CLOUDFLARE_PAGES_MOVE.md) this form must be replaced before it is
+   * (docs/CLOUDFLARE_MOVE.md) this form must be replaced before it is
    * enabled, for example by posting to an Apps Script as registration does.
    *
    * This is unrelated to the zeffy flags below. Enabling Zeffy does not enable
