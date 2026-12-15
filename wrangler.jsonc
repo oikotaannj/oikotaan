@@ -1,0 +1,11 @@
+{
+  // Cloudflare hosting: serves the built site in dist/ as static assets.
+  // No Worker code. public/_headers is applied automatically.
+  "name": "oikotaan",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Astro writes dist/404.html; serve it for unknown addresses.
+    "not_found_handling": "404-page"
+  }
+}

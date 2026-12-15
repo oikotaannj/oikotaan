@@ -1,4 +1,4 @@
-# Netlify reads this file verbatim. Security headers cost nothing on a static
+# Netlify and Cloudflare Pages both read this file verbatim. Security headers cost nothing on a static
 # site and stop the page being framed by someone else's domain.
 /*
   X-Frame-Options: SAMEORIGIN

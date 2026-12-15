@@ -23,6 +23,10 @@ export const site = {
    * submission returns 404: the sender sees an error page and nothing is
    * stored or emailed, which is worse than offering no form at all.
    *
+   * Netlify Forms exists only on Netlify. If hosting moves to Cloudflare Pages
+   * (docs/CLOUDFLARE_MOVE.md) this form must be replaced before it is
+   * enabled, for example by posting to an Apps Script as registration does.
+   *
    * This is unrelated to the zeffy flags below. Enabling Zeffy does not enable
    * this, and vice versa. Turn it on once a test submission reaches the inbox.
    */
