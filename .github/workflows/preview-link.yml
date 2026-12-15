@@ -9,7 +9,6 @@ on:
   push:
     branches:
       - "cms/**"
-      - "fix/cloudflare-previews" # TEMPORARY: lets this workflow be tested before merge
 
 permissions:
   contents: read
