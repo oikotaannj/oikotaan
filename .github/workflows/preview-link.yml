@@ -1,0 +1,71 @@
+name: preview-link
+
+# The CMS finds a draft's "View Preview" link from GitHub deployment records.
+# Cloudflare builds each draft branch but only posts its address in a PR
+# comment, which the CMS does not read. This job waits for that build to pass,
+# then records the draft's address as a deployment so the CMS can link to it.
+# It checks out and runs no code from the branch.
+on:
+  push:
+    branches:
+      - "cms/**"
+
+permissions:
+  contents: read
+  deployments: write
+  checks: read
+
+# A newer save on the same branch supersedes the one still being waited on.
+concurrency:
+  group: preview-link-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CHECK_NAME: "Workers Builds: oikotaan"
+  PREVIEW_HOST_SUFFIX: "-oikotaan.oikotaanassociationofusa.workers.dev"
+
+jobs:
+  link:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Record the preview address for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # Cloudflare names the preview after the branch: lowercase, anything
+          # that is not a letter or digit becomes a dash.
+          alias=$(printf '%s' "$BRANCH" | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//')
+          url="https://${alias}${PREVIEW_HOST_SUFFIX}"
+
+          dep=$(jq -n --arg ref "$SHA" '{ref: $ref, environment: "Cloudflare preview", auto_merge: false, required_contexts: [], transient_environment: true}' \
+            | gh api "repos/$REPO/deployments" --input - --jq .id)
+          status() {
+            gh api "repos/$REPO/deployments/$dep/statuses" -f state="$1" -f description="$2" \
+              ${3:+-f environment_url="$3"} >/dev/null
+          }
+          status in_progress "Cloudflare is building this draft"
+
+          # Wait for Cloudflare's own check on this exact commit to finish.
+          conclusion=""
+          for _ in $(seq 1 90); do
+            conclusion=$(gh api "repos/$REPO/commits/$SHA/check-runs" \
+              --jq "[.check_runs[] | select(.name == env.CHECK_NAME and .status == \"completed\")][0].conclusion // \"\"")
+            [ -n "$conclusion" ] && break
+            sleep 10
+          done
+
+          if [ "$conclusion" != "success" ]; then
+            status failure "The Cloudflare build did not pass (${conclusion:-timed out})"
+            exit 1
+          fi
+          if ! curl -fsS -o /dev/null --retry 6 --retry-delay 5 --retry-all-errors "$url/"; then
+            status failure "The build passed but $url did not answer"
+            exit 1
+          fi
+          status success "Draft preview is ready" "$url"
+          echo "Preview: $url"
