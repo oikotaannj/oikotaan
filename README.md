@@ -1,7 +1,7 @@
 # Oikotaan — website
 
 A static site built with [Astro](https://astro.build) and [Tailwind CSS](https://tailwindcss.com),
-hosted free on Netlify. There is no server and no database: pages are generated
+hosted free on Cloudflare. There is no server and no database: pages are generated
 at build time from Markdown files, and anything that needs to accept money or
 store submissions is handed to a service that does it for free.
 
@@ -9,15 +9,15 @@ store submissions is handed to a service that does it for free.
 GitHub (source of truth)
    │  merge to main
    ▼
-Netlify  ──► www.oikotaannj.org  (live)
+Cloudflare ──► www.oikotaannj.org  (live)
    │
-   ├── Netlify Forms  → general enquiries (~100/month on the free tier)
+   ├── (contact form: switched off; needs a replacement before it can return)
    ├── Zeffy          → donations, tickets, membership (no fees to us)
    ├── Cloudinary     → every photo and video, not committed to this repo
    └── Google Calendar→ rehearsals, classes, committee meetings
 
 /admin (Sveltia CMS) ──► GitHub OAuth via a Cloudflare Worker ──► preview branch
-   └── Netlify deploy preview ──► editor checks it ──► publish to main
+   └── Cloudflare draft preview ──► editor checks it ──► publish to main
 ```
 
 ## Running it locally
@@ -47,8 +47,8 @@ server in the background and opens the site. Edits reload as you save.
 | `./run.sh status`  | Pid, port, and a request against each route so you see what is answering |
 | `./run.sh logs`    | Follows the dev server log                                               |
 | `./run.sh admin`   | Opens the content editor at /admin                                       |
-| `./run.sh build`   | Type-checks and builds into `dist/`. This is what Netlify runs.          |
-| `./run.sh preview` | Builds, then serves `dist/` on :4322 the way Netlify will                |
+| `./run.sh build`   | Type-checks and builds into `dist/`. This is what Cloudflare runs.       |
+| `./run.sh preview` | Builds, then serves `dist/` on :4322 the way Cloudflare will             |
 | `./run.sh check`   | What CI runs, plus formatting. Run it before opening a pull request.     |
 | `./run.sh clean`   | Drops `dist/`, `.astro/` and the Vite cache                              |
 
@@ -91,7 +91,7 @@ public/
 Two ways, and they produce the same commit.
 
 **In the browser:** go to `/admin`, sign in with GitHub, then create a blank
-event or duplicate a past event/template. Save to build a private Netlify
+event or duplicate a past event/template. Save to build a Cloudflare
 preview; publish from the editor once the page looks right.
 
 **In code:** create `src/content/events/your-event.md`, copy the frontmatter from
@@ -104,10 +104,12 @@ missing date on your laptop rather than on the live site.
 
 ## If a merge breaks the live site
 
-Netlify keeps every previous deploy. In the Netlify dashboard: **Deploys** →
-find the last good deploy → **Publish deploy**. The site is back within a
-minute. Fix the actual problem afterward, in a normal branch and pull request
-— do not skip review just because the live site is already fixed.
+Roll back with a git revert, through the same door as any other change: on
+GitHub, open the merged pull request and click **Revert**, then merge the
+pull request it creates. Cloudflare rebuilds `main` and the site is back
+within a couple of minutes. Fix the actual problem afterward, in a normal
+branch and pull request — do not skip review just because the live site is
+already fixed.
 
 ## One-time setup
 
@@ -122,39 +124,34 @@ them two years later.
 - [x] GitHub **Organization** account (`oikotaannj`) — the repo lives there,
       not in a personal account. Still worth adding a second adult as owner;
       only one is confirmed as of this writing.
-- [x] Netlify, under the organisation's shared email
-      (`oikotaanassociationofusa@gmail.com`), not a personal account
+- [x] Cloudflare (hosting, DNS and the domain), under the organisation's shared
+      email (`oikotaanassociationofusa@gmail.com`), not a personal account
 - [x] Domain (`oikotaannj.org`) registered under that same shared email, via
       Cloudflare
 - [ ] Zeffy account in the organisation's legal name — still pending; the
       hosted page URLs in `src/site.config.ts` are still placeholders
 
-### 2. Netlify — done
+### 2. Cloudflare hosting — done
 
-1. Site imported from `oikotaannj/oikotaan`. `netlify.toml`'s build command
-   (`npm run build`) and publish directory (`dist`) were picked up
-   automatically.
-2. Custom domain added, with `www.oikotaannj.org` set as the **primary**
-   domain (the bare `oikotaannj.org` redirects to it) — matches the canonical
-   URL `astro.config.mjs`/`site.config.ts` already assume.
-3. DNS lives in Cloudflare, not Netlify DNS, so it stays in one place
-   alongside whatever Google Workspace's MX records need later: a flattened
-   `CNAME` at the apex to `apex-loadbalancer.netlify.com`, and a `CNAME` for
-   `www` to the site's `*.netlify.app` subdomain, both set to **DNS only**
-   (grey cloud) — proxying either one through Cloudflare breaks Netlify's
-   certificate issuance.
-4. HTTPS is live (Netlify's automatic Let's Encrypt certificate).
-5. Netlify's site-wide visitor-access gate (shown as "Private" in the
-   dashboard on a fresh site) has been switched to public — worth knowing
-   this exists, since a new site defaults to gated and looks broken to an
-   anonymous visitor until someone clicks "Make public."
+The site was on Netlify until December 2026 and moved to Cloudflare because
+Netlify's free plan is credit-based and ran out. The runbook is
+`docs/CLOUDFLARE_MOVE.md`.
 
-**Still to verify**: that the `contact` Netlify Form is actually being
-detected (**Forms** tab in the dashboard) and has an email notification
-wired up so submissions reach a real inbox, not just Netlify's dashboard.
+1. A Cloudflare Worker named `oikotaan`, connected to `oikotaannj/oikotaan`
+   under **Workers & Pages**. It serves the built `dist/` folder as static
+   assets; `wrangler.jsonc` says so. There is no Worker code.
+2. `main` is the production branch. Every merge to `main` builds and publishes
+   the site (`npm run build`, then `npx wrangler deploy`).
+3. Other branches, including editor drafts, get a preview build
+   (`npx wrangler preview`). The preview address for an editor draft is
+   recorded by `.github/workflows/preview-link.yml` so the editor's
+   **View Preview** button can open it.
+4. `www.oikotaannj.org` is attached to the Worker under **Domains**; the bare
+   `oikotaannj.org` redirects to it with a Cloudflare redirect rule. DNS and the
+   domain registration are in the same Cloudflare account. HTTPS is automatic.
+5. `public/_headers` supplies the security headers.
 
-Every pull request now gets its own live preview URL. That is the best part of
-this setup: a change can be looked at on a phone before anyone merges it.
+Preview addresses are public to anyone who has the link.
 
 ### 3. Wiring up the content editor — done
 
@@ -194,8 +191,8 @@ Requires 501(c)(3) verification. Paste the hosted page URLs into
 - Make the calendar public (Calendar settings → **Make available to public**) or
   the embed on the events page renders an empty box with no error.
 - Put its calendar ID in `src/site.config.ts`.
-- Use **Google Forms** for event registration. Netlify Forms caps out around 100
-  submissions a month on the free tier, and one popular event clears that.
+- Use **Google Forms** for event registration. Free form services cap
+  submissions on their free tiers, and one popular event clears that.
 
 ## Photographs and video
 
@@ -215,10 +212,10 @@ and resizes on its own, so there is no manual "resize to 1600px" step anymore.
 
 ## What this costs
 
-|                                                                 |                   |
-| --------------------------------------------------------------- | ----------------- |
-| Domain                                                          | ~$12/year         |
-| Everything else (Netlify, Cloudflare Worker, Cloudinary, Zeffy) | $0, on free tiers |
+|                                                                    |                   |
+| ------------------------------------------------------------------ | ----------------- |
+| Domain                                                             | ~$12/year         |
+| Everything else (Cloudflare hosting and Worker, Cloudinary, Zeffy) | $0, on free tiers |
 
 Cloudinary's free tier is generous for a site this size, but it is shared
 across storage, bandwidth and transformations — worth an occasional glance at
