@@ -1,4 +1,5 @@
 ---
+import { withoutHidden } from "../../lib/visibility";
 import Inline from "../../components/Inline.astro";
 import { plainText } from "../../lib/markdown";
 import type { GetStaticPaths } from "astro";
@@ -37,8 +38,8 @@ const {
   image,
   imageAlt,
   ticketUrl,
-  sections,
 } = event.data;
+const sections = withoutHidden(event.data.sections);
 const { Content } = await render(event);
 
 const mapUrl = address

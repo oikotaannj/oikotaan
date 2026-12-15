@@ -54,6 +54,9 @@
       ".oik-rowbar button:hover:not(:disabled){background:rgba(255,255,255,.3)}",
       ".oik-rowbar button:disabled{opacity:.3;cursor:default}",
       ".oik-rowbar .oik-danger{background:#b91c1c}",
+      ".oik-rowbar[data-hid],.oik-sbar[data-hid]{display:flex}",
+      ".oik-row:has(>.oik-rowbar[data-hid])>*:not(.oik-rowbar),.oik-sec:has(>.oik-sbar[data-hid])>*:not(.oik-sbar){opacity:.35;filter:grayscale(1)}",
+      ".oik-hidtag{padding:0 6px;font:700 11px Manrope,system-ui,sans-serif;color:#fbbf24}",
       ".oik-addrow{cursor:pointer;align-self:flex-start;margin-top:10px;border:1.5px dashed #c2410c;border-radius:10px;background:transparent;color:#9a3412;padding:6px 14px;font:700 12px Manrope,system-ui,sans-serif;opacity:.65}",
       ".oik-addrow:hover{opacity:1;background:rgba(194,65,12,.08)}",
       ".oik-add{position:relative;height:28px;margin:-14px 0;z-index:25;display:flex;justify-content:center;align-items:center}",
@@ -728,6 +731,14 @@
         </div>
       </div>`;
     }
+    function toggleHidden(path, want) {
+      return function (e) {
+        var doc = e.currentTarget.ownerDocument;
+        enqueue(function () {
+          return commitToggle(doc, null, path, want);
+        }, doc);
+      };
+    }
     function toggleVeg(path, want) {
       return function (e) {
         var doc = e.currentTarget.ownerDocument;
@@ -781,21 +792,25 @@
           }, doc);
         };
       }
-      return html`<div class=${"oik-sbar" + (asking ? " open" : "")}>
+      return html`<div class=${"oik-sbar" + (asking ? " open" : "")} data-hid=${s.hidden ? "1" : null}>
         <span>${typeLabel(s.type)}</span>
+        ${s.hidden ? html`<span class="oik-hidtag">Hidden</span>` : null}
         ${asking
           ? html`<span>Remove this section?</span>
               <button type="button" class="oik-danger" onClick=${run(function (doc) { return removeItem(doc, "sections", i); })}>Yes, remove</button>
               <button type="button" onClick=${function () { delAt[1](null); }}>Keep</button>`
           : html`<button type="button" title="Move up" disabled=${i === 0} onClick=${run(function (doc) { return pressItem(doc, "sections", i, "[data-action=move-up]"); })}>↑</button>
               <button type="button" title="Move down" disabled=${i === sections.length - 1} onClick=${run(function (doc) { return pressItem(doc, "sections", i, "[data-action=move-down]"); })}>↓</button>
+              <button type="button" title=${s.hidden ? "Show on the website" : "Hide from the website"} onClick=${toggleHidden("sections." + i + ".hidden", !s.hidden)}>${s.hidden ? "Show" : "Hide"}</button>
               <button type="button" title="Remove this section" onClick=${function () { delAt[1](i); }}>✕</button>`}
       </div>`;
     }
 
     // The small bar on a row of a list (a dish, a time, a question): move it up
     // or down, or remove it. A row is removed only after a second click.
-    function rowBar(path, i, count) {
+    function rowBar(path, i, list) {
+      var count = (list || []).length;
+      var hid = !!(list && list[i] && list[i].hidden);
       var key = path + "#" + i;
       var asking = delAt[0] === key;
       function run(fn) {
@@ -807,13 +822,15 @@
           }, doc);
         };
       }
-      return html`<div class=${"oik-rowbar" + (asking ? " open" : "")}>
+      return html`<div class=${"oik-rowbar" + (asking ? " open" : "")} data-hid=${hid ? "1" : null}>
+        ${hid ? html`<span class="oik-hidtag">Hidden</span>` : null}
         ${asking
           ? html`<span>Remove?</span>
               <button type="button" class="oik-danger" onClick=${run(function (doc) { return removeItem(doc, path, i); })}>Yes</button>
               <button type="button" onClick=${function () { delAt[1](null); }}>No</button>`
           : html`<button type="button" title="Move up" disabled=${i === 0} onClick=${run(function (doc) { return pressItem(doc, path, i, "[data-action=move-up]"); })}>↑</button>
               <button type="button" title="Move down" disabled=${i === count - 1} onClick=${run(function (doc) { return pressItem(doc, path, i, "[data-action=move-down]"); })}>↓</button>
+              <button type="button" title=${hid ? "Show on the website" : "Hide from the website"} onClick=${toggleHidden(path + "." + i + ".hidden", !hid)}>${hid ? "Show" : "Hide"}</button>
               <button type="button" title="Remove" onClick=${function () { delAt[1](key); addAt[1](null); }}>✕</button>`}
       </div>`;
     }
@@ -852,7 +869,7 @@
                   key=${j}
                   class="oik-row flex flex-col overflow-hidden rounded-2xl border border-sindoor-100 bg-cream"
                 >
-                  ${rowBar(p + ".items", j, (s.items || []).length)}
+                  ${rowBar(p + ".items", j, s.items)}
                   ${pic(p + ".items." + j + ".image", it.image, p + ".items." + j + ".imageAlt", it.imageAlt, "aspect-[16/10] w-full object-cover")}
                   <div class="p-5">
                     <span class="font-serif text-xl text-marigold-600">${String(j + 1).padStart(2, "0")}</span>
@@ -877,13 +894,13 @@
             html`<div class="grid gap-6">
               ${(s.days || []).map(
                 (day, j) => html`<div key=${j} class="oik-row rounded-2xl border border-sindoor-100 bg-white p-6">
-                  ${rowBar(p + ".days", j, (s.days || []).length)}
+                  ${rowBar(p + ".days", j, s.days)}
                   ${line("h3", "text-lg font-bold text-ink", day.label, p + ".days." + j + ".label", "Day")}
                   ${line("p", "mt-1 text-sm text-ink-soft", day.note, p + ".days." + j + ".note")}
                   <ol class="mt-5 space-y-4">
                     ${(day.items || []).map(
                       (it, k) => html`<li key=${k} class="oik-row grid grid-cols-[auto_1fr] gap-x-4 border-t border-sindoor-50 pt-4 first:border-0 first:pt-0">
-                        ${rowBar(p + ".days." + j + ".items", k, (day.items || []).length)}
+                        ${rowBar(p + ".days." + j + ".items", k, day.items)}
                         ${t("span", "text-sm font-semibold tabular-nums text-sindoor-600", it.time, p + ".days." + j + ".items." + k + ".time", "Time")}
                         <div>
                           ${line("p", "font-medium text-ink", it.title, p + ".days." + j + ".items." + k + ".title", "What happens")}
@@ -910,13 +927,13 @@
             html`<div class="space-y-8">
               ${(s.groups || []).map(
                 (g, j) => html`<div key=${j} class="oik-row">
-                  ${rowBar(p + ".groups", j, (s.groups || []).length)}
+                  ${rowBar(p + ".groups", j, s.groups)}
                   ${line("h3", "text-lg font-bold text-sindoor-700", g.label, p + ".groups." + j + ".label", "Group name")}
                   ${line("p", "mt-1 text-sm text-ink-soft", g.note, p + ".groups." + j + ".note")}
                   <div class="mt-4 grid gap-3">
                     ${(g.items || []).map(
                       (it, k) => html`<article key=${k} class="oik-row flex items-start gap-4 rounded-xl border border-sindoor-100 bg-white p-4">
-                        ${rowBar(p + ".groups." + j + ".items", k, (g.items || []).length)}
+                        ${rowBar(p + ".groups." + j + ".items", k, g.items)}
                         ${t("p", "w-[4.5rem] shrink-0 text-sm font-semibold tabular-nums text-sindoor-600", it.time, p + ".groups." + j + ".items." + k + ".time")}
                         <div class="min-w-0 flex-1">
                           ${line("h4", "font-semibold text-ink", it.title, p + ".groups." + j + ".items." + k + ".title", "Title")}
@@ -947,14 +964,14 @@
             html`<div class="grid gap-6 sm:grid-cols-2">
               ${(s.meals || []).map(
                 (m, j) => html`<div key=${j} class="oik-row flex flex-col rounded-2xl border border-sindoor-100 bg-cream p-6">
-                  ${rowBar(p + ".meals", j, (s.meals || []).length)}
+                  ${rowBar(p + ".meals", j, s.meals)}
                   ${line("h3", "text-lg font-bold text-ink", m.name, p + ".meals." + j + ".name", "Meal name")}
                   ${t("p", "mt-1 text-sm font-medium text-sindoor-600", m.time, p + ".meals." + j + ".time")}
                   ${rich(m.note, "mt-2 text-sm leading-relaxed text-ink-soft", p + ".meals." + j + ".note")}
                   <ul class="mt-4 space-y-2 text-ink-soft">
                     ${(m.items || []).map(
                       (it, k) => html`<li key=${k} class="oik-row flex items-start gap-2">
-                        ${rowBar(p + ".meals." + j + ".items", k, (m.items || []).length)}
+                        ${rowBar(p + ".meals." + j + ".items", k, m.items)}
                         <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-marigold-500" />
                         <span>
                           ${line("span", "", it.name, p + ".meals." + j + ".items." + k + ".name", "Dish")}${it.note ? html`<span class="text-sm"> (${it.note})</span>` : null}
@@ -988,7 +1005,7 @@
               <div class="grid gap-4 sm:grid-cols-2">
                 ${(s.tiers || []).map(
                   (x, j) => html`<div key=${j} class=${"oik-row flex flex-col rounded-2xl border bg-cream p-5 " + (x.highlight ? "border-sindoor-400 ring-2 ring-sindoor-200" : "border-sindoor-100")}>
-                    ${rowBar(p + ".tiers", j, (s.tiers || []).length)}
+                    ${rowBar(p + ".tiers", j, s.tiers)}
                     ${line("h4", "font-bold text-ink", x.name, p + ".tiers." + j + ".name", "Ticket name")}
                     <p class="mt-3 flex flex-wrap items-baseline gap-x-1.5">
                       ${x.price && x.price.trim() ? money(price(x), p + ".tiers." + j + ".price", "text") : money(price(x), p + ".tiers." + j + ".amount", "amount")}
@@ -1026,7 +1043,7 @@
               <dl class="divide-y divide-sindoor-100 overflow-hidden rounded-2xl border border-sindoor-100 bg-white">
                 ${(s.methods || []).map(
                   (m, j) => html`<div key=${j} class="oik-row grid gap-1 p-5">
-                    ${rowBar(p + ".methods", j, (s.methods || []).length)}
+                    ${rowBar(p + ".methods", j, s.methods)}
                     ${line("dt", "text-sm font-semibold tracking-wide text-ink-soft uppercase", m.label, p + ".methods." + j + ".label")}
                     ${t("dd", "font-medium break-words text-ink", m.value, p + ".methods." + j + ".value")}
                   </div>`,
@@ -1047,7 +1064,7 @@
             "white",
             html`<div class="grid grid-cols-2 gap-3">
               ${(s.photos || []).map(
-                (ph, j) => pic(p + ".photos." + j + ".image", ph.image, p + ".photos." + j + ".alt", ph.alt, "aspect-[4/3] w-full rounded-2xl object-cover", j, "", rowBar(p + ".photos", j, (s.photos || []).length)),
+                (ph, j) => pic(p + ".photos." + j + ".image", ph.image, p + ".photos." + j + ".alt", ph.alt, "aspect-[4/3] w-full rounded-2xl object-cover", j, "", rowBar(p + ".photos", j, s.photos)),
               )}
               ${addBtn(p + ".photos", "Add a photo")}
             </div>`,
@@ -1064,7 +1081,7 @@
             html`<div class="divide-y divide-sindoor-100 border-y border-sindoor-100">
               ${(s.items || []).map(
                 (q, j) => html`<div key=${j} class="oik-row py-4">
-                  ${rowBar(p + ".items", j, (s.items || []).length)}
+                  ${rowBar(p + ".items", j, s.items)}
                   ${line("p", "font-semibold text-ink", q.question, p + ".items." + j + ".question", "Question")}
                   ${rich(q.answer, "mt-2 leading-relaxed text-ink-soft", p + ".items." + j + ".answer", "Answer")}
                 </div>`,

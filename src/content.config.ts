@@ -26,13 +26,21 @@ const optionalUrl = z.preprocess(
 /** Reusable event-page building blocks. Editors add only the sections they
  * need and drag them into order; the presence of a block is what makes it
  * visible, so there is no second layer of "enabled" switches to manage. */
+// Every section and every row inside one can be hidden. The block stays in the
+// file and on the form; the published page leaves it out (see src/lib/visibility.ts).
+const hide = {
+  hidden: z.boolean().default(false),
+};
+
 const scheduleItem = z.object({
+  ...hide,
   time: z.string(),
   title: z.string(),
   description: z.string().optional(),
 });
 
 const menuItem = z.object({
+  ...hide,
   name: z.string(),
   note: z.string().optional(),
   // Shown as a marker next to the item. Bengali menus are mostly vegetarian
@@ -41,6 +49,7 @@ const menuItem = z.object({
 });
 
 const programItem = z.object({
+  ...hide,
   time: z.string().optional(),
   title: z.string(),
   performer: z.string().optional(),
@@ -51,6 +60,7 @@ const programItem = z.object({
 
 const eventSection = z.discriminatedUnion("type", [
   z.object({
+    ...hide,
     type: z.literal("story"),
     heading: z.string(),
     body: z.string(),
@@ -58,11 +68,13 @@ const eventSection = z.discriminatedUnion("type", [
     imageAlt: z.string().optional(),
   }),
   z.object({
+    ...hide,
     type: z.literal("highlights"),
     heading: z.string().default("What to expect"),
     intro: z.string().optional(),
     items: z.array(
       z.object({
+        ...hide,
         kicker: z.string().optional(),
         title: z.string(),
         description: z.string().optional(),
@@ -72,12 +84,14 @@ const eventSection = z.discriminatedUnion("type", [
     ),
   }),
   z.object({
+    ...hide,
     type: z.literal("schedule"),
     heading: z.string().default("Schedule"),
     note: z.string().optional(),
     days: z
       .array(
         z.object({
+          ...hide,
           label: z.string(),
           note: z.string().optional(),
           items: z.array(scheduleItem).default([]),
@@ -86,12 +100,14 @@ const eventSection = z.discriminatedUnion("type", [
       .default([]),
   }),
   z.object({
+    ...hide,
     type: z.literal("programs"),
     heading: z.string().default("Cultural programs"),
     intro: z.string().optional(),
     groups: z
       .array(
         z.object({
+          ...hide,
           label: z.string().optional(),
           note: z.string().optional(),
           items: z.array(programItem).default([]),
@@ -100,12 +116,14 @@ const eventSection = z.discriminatedUnion("type", [
       .default([]),
   }),
   z.object({
+    ...hide,
     type: z.literal("menu"),
     heading: z.string().default("Food"),
     note: z.string().optional(),
     meals: z
       .array(
         z.object({
+          ...hide,
           name: z.string(),
           time: z.string().optional(),
           note: z.string().optional(),
@@ -115,6 +133,7 @@ const eventSection = z.discriminatedUnion("type", [
       .default([]),
   }),
   z.object({
+    ...hide,
     type: z.literal("registration"),
     heading: z.string().default("Registration"),
     intro: z.string().optional(),
@@ -130,6 +149,7 @@ const eventSection = z.discriminatedUnion("type", [
     qrCaption: z.string().optional(),
     tiers: z.array(
       z.object({
+        ...hide,
         name: z.string(),
         // Free text for tiers nobody registers online ("$60 per family"). Leave
         // it out when `amount` is set and the page shows the amount instead.
@@ -151,6 +171,7 @@ const eventSection = z.discriminatedUnion("type", [
     note: z.string().optional(),
   }),
   z.object({
+    ...hide,
     type: z.literal("payment"),
     heading: z.string().default("How to pay"),
     intro: z.string().optional(),
@@ -159,6 +180,7 @@ const eventSection = z.discriminatedUnion("type", [
     qrCaption: z.string().optional(),
     methods: z.array(
       z.object({
+        ...hide,
         label: z.string(),
         value: z.string(),
         note: z.string().optional(),
@@ -167,16 +189,19 @@ const eventSection = z.discriminatedUnion("type", [
     note: z.string().optional(),
   }),
   z.object({
+    ...hide,
     type: z.literal("gallery"),
     heading: z.string().default("Gallery"),
     intro: z.string().optional(),
-    photos: z.array(z.object({ image: z.string(), alt: z.string() })),
+    photos: z.array(z.object({ ...hide, image: z.string(), alt: z.string() })),
   }),
   z.object({
+    ...hide,
     type: z.literal("faq"),
     heading: z.string().default("Good to know"),
     items: z.array(
       z.object({
+        ...hide,
         question: z.string(),
         answer: z.string(),
       }),

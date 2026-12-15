@@ -160,6 +160,7 @@ collections:
               - { name: body, label: Text, widget: markdown, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [] }
               - { name: image, label: Photo, widget: image, required: false }
               - { name: imageAlt, label: Describe the photo, widget: string, required: false }
+              - { name: hidden, label: Hide on the website, widget: boolean, default: false, hint: "Keeps it on the form but off the published page. Turn it off to show it again." }
 
           - name: highlights
             label: Highlights
@@ -178,6 +179,8 @@ collections:
                   - { name: description, label: Description, widget: markdown, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [], required: false }
                   - { name: image, label: Image, widget: image, required: false }
                   - { name: imageAlt, label: Describe the image, widget: string, required: false }
+                  - { name: hidden, label: Hide on the website, widget: boolean, default: false, hint: "Takes this box off the event page. The registration form still charges this price." }
+              - { name: hidden, label: Hide on the website, widget: boolean, default: false, hint: "Keeps it on the form but off the published page. Turn it off to show it again." }
 
           - name: schedule
             label: Schedule
@@ -203,6 +206,9 @@ collections:
                       - { name: time, label: Time, widget: string }
                       - { name: title, label: What happens, widget: markdown, buttons: [bold, italic], editor_components: [] }
                       - { name: description, label: Detail, widget: markdown, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [], required: false }
+                      - { name: hidden, label: Hide on the website, widget: boolean, default: false, hint: "Keeps it on the form but off the published page. Turn it off to show it again." }
+                  - { name: hidden, label: Hide on the website, widget: boolean, default: false, hint: "Keeps it on the form but off the published page. Turn it off to show it again." }
+              - { name: hidden, label: Hide on the website, widget: boolean, default: false, hint: "Keeps it on the form but off the published page. Turn it off to show it again." }
 
           - name: programs
             label: Performers and programs
@@ -236,6 +242,9 @@ collections:
                           widget: string,
                           required: false,
                         }
+                      - { name: hidden, label: Hide on the website, widget: boolean, default: false, hint: "Keeps it on the form but off the published page. Turn it off to show it again." }
+                  - { name: hidden, label: Hide on the website, widget: boolean, default: false, hint: "Keeps it on the form but off the published page. Turn it off to show it again." }
+              - { name: hidden, label: Hide on the website, widget: boolean, default: false, hint: "Keeps it on the form but off the published page. Turn it off to show it again." }
 
           - name: menu
             label: Food and menu
@@ -267,6 +276,9 @@ collections:
                           widget: boolean,
                           default: false,
                         }
+                      - { name: hidden, label: Hide on the website, widget: boolean, default: false, hint: "Keeps it on the form but off the published page. Turn it off to show it again." }
+                  - { name: hidden, label: Hide on the website, widget: boolean, default: false, hint: "Keeps it on the form but off the published page. Turn it off to show it again." }
+              - { name: hidden, label: Hide on the website, widget: boolean, default: false, hint: "Keeps it on the form but off the published page. Turn it off to show it again." }
 
           - name: registration
             label: Registration and pricing
@@ -340,7 +352,9 @@ collections:
                       widget: boolean,
                       default: false,
                     }
+                  - { name: hidden, label: Hide on the website, widget: boolean, default: false, hint: "Keeps it on the form but off the published page. Turn it off to show it again." }
               - { name: note, label: Additional note, widget: markdown, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [], required: false }
+              - { name: hidden, label: Hide on the website, widget: boolean, default: false, hint: "Keeps it on the form but off the published page. Turn it off to show it again." }
 
           - name: payment
             label: Payment details
@@ -361,7 +375,9 @@ collections:
                   - { name: label, label: Method, widget: markdown, buttons: [bold, italic], editor_components: [] }
                   - { name: value, label: Account or payee, widget: string }
                   - { name: note, label: Note, widget: markdown, buttons: [bold, italic], editor_components: [], required: false }
+                  - { name: hidden, label: Hide on the website, widget: boolean, default: false, hint: "Keeps it on the form but off the published page. Turn it off to show it again." }
               - { name: note, label: Additional note, widget: markdown, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [], required: false }
+              - { name: hidden, label: Hide on the website, widget: boolean, default: false, hint: "Keeps it on the form but off the published page. Turn it off to show it again." }
 
           - name: gallery
             label: Photo gallery
@@ -376,6 +392,8 @@ collections:
                 fields:
                   - { name: image, label: Photo, widget: image }
                   - { name: alt, label: Describe the photo, widget: string }
+                  - { name: hidden, label: Hide on the website, widget: boolean, default: false, hint: "Keeps it on the form but off the published page. Turn it off to show it again." }
+              - { name: hidden, label: Hide on the website, widget: boolean, default: false, hint: "Keeps it on the form but off the published page. Turn it off to show it again." }
 
           - name: faq
             label: Questions and answers
@@ -390,6 +408,8 @@ collections:
                 fields:
                   - { name: question, label: Question, widget: markdown, buttons: [bold, italic], editor_components: [] }
                   - { name: answer, label: Answer, widget: markdown, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [] }
+                  - { name: hidden, label: Hide on the website, widget: boolean, default: false, hint: "Keeps it on the form but off the published page. Turn it off to show it again." }
+              - { name: hidden, label: Hide on the website, widget: boolean, default: false, hint: "Keeps it on the form but off the published page. Turn it off to show it again." }
 
   - name: impact
     label: Community Impact
