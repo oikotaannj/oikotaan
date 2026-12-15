@@ -7,7 +7,7 @@ import { site } from "../../site.config";
 /**
  * The "say hello" block, shared by both homepage variants so the
  * contactFormEnabled branch lives in one place. The form is hidden until
- * Netlify Forms detection is switched on; until then email carries the weight.
+ * it is rewired for the current host; until then email carries the weight.
  */
 interface Props {
   heading: string;

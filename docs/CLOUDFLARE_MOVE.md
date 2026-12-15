@@ -1,3 +1,7 @@
+> **Done in December 2026.** The site runs on Cloudflare and the Netlify site and
+> account were deleted, so there is no Netlify fallback. This page is kept as
+> the record of how the move went and why.
+
 # Moving hosting from Netlify to Cloudflare
 
 Why: Netlify's free plan is credit-based (300 a month). Every merge to `main`
