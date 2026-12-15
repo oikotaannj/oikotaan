@@ -1,0 +1,14 @@
+---
+import { renderInlineMarkdown } from "../lib/markdown";
+
+/**
+ * One line of text written in a CMS rich text box (bold and italic only),
+ * with no element of its own, so it takes the styling of where it sits.
+ */
+interface Props {
+  text?: string;
+}
+const { text } = Astro.props;
+---
+
+<Fragment set:html={renderInlineMarkdown(text)} />

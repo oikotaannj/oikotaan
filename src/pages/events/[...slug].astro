@@ -1,4 +1,6 @@
 ---
+import Inline from "../../components/Inline.astro";
+import { plainText } from "../../lib/markdown";
 import type { GetStaticPaths } from "astro";
 import type { CollectionEntry } from "astro:content";
 import { getCollection, render } from "astro:content";
@@ -44,7 +46,7 @@ const mapUrl = address
   : null;
 ---
 
-<BaseLayout title={title} description={summary} image={image}>
+<BaseLayout title={plainText(title)} description={plainText(summary)} image={image}>
   <article>
     <header class="alpona-wash overflow-hidden border-b border-sindoor-100 bg-cream">
       <Container
@@ -55,15 +57,15 @@ const mapUrl = address
       >
         <div>
           <a href="/events/" class="eyebrow hover:underline"> &larr; All events </a>
-          <h1 class="display-heading mt-6 text-5xl text-ink sm:text-6xl">{title}</h1>
+          <h1 class="display-heading mt-6 text-5xl text-ink sm:text-6xl"><Inline text={title} /></h1>
           {
             titleBengali && (
               <p lang="bn" class="mt-2 text-2xl text-sindoor-700">
-                {titleBengali}
+                <Inline text={titleBengali} />
               </p>
             )
           }
-          <p class="mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft">{summary}</p>
+          <p class="mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft"><Inline text={summary} /></p>
 
           <dl class="mt-8 grid gap-6 sm:grid-cols-3">
             <div>
@@ -76,7 +78,7 @@ const mapUrl = address
             <div class="sm:col-span-2">
               <dt class="text-xs font-semibold tracking-wide text-ink-soft uppercase">Where</dt>
               <dd class="mt-1 font-medium text-ink">
-                {venue}
+                <Inline text={venue} />
                 {
                   address && (
                     <a

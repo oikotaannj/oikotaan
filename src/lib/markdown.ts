@@ -38,3 +38,21 @@ export function renderMarkdown(text: string | undefined): string {
   if (!text) return "";
   return md.parse(text, { async: false }) as string;
 }
+
+/** One line of the same Markdown (bold, italic), with no paragraph around it. */
+export function renderInlineMarkdown(text: string | undefined): string {
+  if (!text) return "";
+  return md.parseInline(text, { async: false }) as string;
+}
+
+/** The words only, with the bold and italic marks taken off, for the browser tab, search results and the like. */
+export function plainText(text: string | undefined): string {
+  if (!text) return "";
+  return renderInlineMarkdown(text)
+    .replace(/<[^>]+>/g, "")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}

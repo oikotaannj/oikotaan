@@ -1,4 +1,5 @@
 ---
+import Inline from "../Inline.astro";
 import Rich from "../Rich.astro";
 import SectionShell from "./SectionShell.astro";
 
@@ -32,8 +33,8 @@ const days = data.days.filter((d) => d.items.length > 0);
       >
         {days.map((day) => (
           <div class="rounded-2xl border border-sindoor-100 bg-white p-6 sm:p-8">
-            <h3 class="text-lg font-bold text-ink">{day.label}</h3>
-            {day.note && <p class="mt-1 text-sm text-ink-soft">{day.note}</p>}
+            <h3 class="text-lg font-bold text-ink"><Inline text={day.label} /></h3>
+            {day.note && <p class="mt-1 text-sm text-ink-soft"><Inline text={day.note} /></p>}
 
             <ol class="mt-5 space-y-4">
               {day.items.map((item) => (
@@ -44,7 +45,7 @@ const days = data.days.filter((d) => d.items.length > 0);
                     {item.time}
                   </span>
                   <div>
-                    <p class="font-medium text-ink">{item.title}</p>
+                    <p class="font-medium text-ink"><Inline text={item.title} /></p>
                     {item.description && (
                       <Rich text={item.description} class="mt-1 text-sm leading-relaxed text-ink-soft" />
                     )}

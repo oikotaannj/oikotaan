@@ -1,4 +1,5 @@
 ---
+import Inline from "../Inline.astro";
 import Rich from "../Rich.astro";
 import SectionShell from "./SectionShell.astro";
 
@@ -28,7 +29,7 @@ const { data } = Astro.props;
               height="320"
               class="mx-auto aspect-square w-full max-w-[260px] rounded-lg object-contain"
             />
-            {data.qrCaption && <p class="mt-3 text-sm text-ink-soft">{data.qrCaption}</p>}
+            {data.qrCaption && <p class="mt-3 text-sm text-ink-soft"><Inline text={data.qrCaption} /></p>}
           </div>
         </div>
       )
@@ -41,13 +42,13 @@ const { data } = Astro.props;
             {data.methods.map((m) => (
               <div class="grid gap-1 p-5 sm:grid-cols-3 sm:gap-4">
                 <dt class="text-sm font-semibold tracking-wide text-ink-soft uppercase">
-                  {m.label}
+                  <Inline text={m.label} />
                 </dt>
                 <dd class="sm:col-span-2">
                   {/* select-all so someone can copy a handle in one gesture
                         on a phone rather than fighting a text selection. */}
                   <span class="font-medium break-words text-ink select-all">{m.value}</span>
-                  {m.note && <span class="mt-1 block text-sm text-ink-soft">{m.note}</span>}
+                  {m.note && <span class="mt-1 block text-sm text-ink-soft"><Inline text={m.note} /></span>}
                 </dd>
               </div>
             ))}

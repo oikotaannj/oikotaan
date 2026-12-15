@@ -5,9 +5,10 @@
  * that page the editor: click a heading, a line or a paragraph and type right
  * there. The form is still the source of truth. What is typed on the page is
  * copied into the matching box of the form when you click away, so saving,
- * drafts, previews and publishing work exactly as before, and the form stays one
- * click away for the things the page cannot do (pictures, dates, prices,
- * adding and moving sections).
+ * drafts, previews and publishing work exactly as before. Prices, dates, a
+ * picture's description, the meat-or-fish mark and whole sections (add, move,
+ * remove) are changed on the page too, by driving the form's own controls. The
+ * form stays one click away for choosing a different picture and anything else.
  *
  * It is a plain-script rewrite of src/components/event/*.astro, because the
  * Astro components cannot run in the browser. When a section's layout changes
@@ -39,6 +40,33 @@
       ".oik-tools{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:70;display:none;align-items:center;gap:4px;padding:6px;border-radius:10px;background:#2a1a12;box-shadow:0 6px 20px rgba(0,0,0,.3)}",
       ".oik-tools button{cursor:pointer;min-width:34px;height:32px;border:0;border-radius:7px;background:transparent;color:#fff;font:700 14px Manrope,system-ui,sans-serif}",
       ".oik-tools button:hover{background:rgba(255,255,255,.18)}",
+      ".oik-sec{position:relative}",
+      ".oik-sbar{position:absolute;top:10px;right:12px;z-index:30;display:none;align-items:center;gap:4px;padding:4px 4px 4px 12px;border-radius:10px;background:#2a1a12;color:#fff;font:600 12px Manrope,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)}",
+      ".oik-sec:hover>.oik-sbar,.oik-sbar.open{display:flex}",
+      ".oik-sbar button,.oik-panel button{cursor:pointer;min-width:30px;height:28px;padding:0 8px;border:0;border-radius:7px;background:rgba(255,255,255,.14);color:#fff;font:700 13px Manrope,system-ui,sans-serif}",
+      ".oik-sbar button:hover:not(:disabled),.oik-panel button:hover{background:rgba(255,255,255,.3)}",
+      ".oik-sbar button:disabled{opacity:.3;cursor:default}",
+      ".oik-sbar .oik-danger{background:#b91c1c}",
+      ".oik-add{position:relative;height:28px;margin:-14px 0;z-index:25;display:flex;justify-content:center;align-items:center}",
+      ".oik-add>button{cursor:pointer;opacity:0;transition:opacity .15s;border:0;border-radius:999px;padding:5px 14px;background:#2a1a12;color:#fff;font:700 12px Manrope,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25)}",
+      ".oik-add:hover>button,.oik-add.open>button{opacity:1}",
+      ".oik-panel{position:absolute;top:26px;left:50%;transform:translateX(-50%);z-index:40;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:min(560px,92vw);padding:10px;border-radius:12px;background:#2a1a12;box-shadow:0 10px 30px rgba(0,0,0,.35)}",
+      ".oik-panel button{height:32px;padding:0 12px;font-weight:600}",
+      ".oik-busy:after{content:'Working on it…';position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:90;padding:8px 16px;border-radius:999px;background:#f59e0b;color:#2a1a12;font:700 13px Manrope,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)}",
+      ".oik-pic{position:relative}",
+      ".oik-picbar{position:absolute;left:10px;right:10px;bottom:10px;z-index:20;display:none;align-items:center;gap:8px;padding:6px;border-radius:12px;background:rgba(42,26,18,.93);color:#fff;font:600 12px Manrope,system-ui,sans-serif}",
+      ".oik-pic:hover>.oik-picbar,.oik-picbar:focus-within{display:flex}",
+      ".oik-picbar button{cursor:pointer;flex:none;height:28px;padding:0 12px;border:0;border-radius:8px;background:#f59e0b;color:#2a1a12;font:700 12px Manrope,system-ui,sans-serif}",
+      ".oik-picbar label{flex:none;opacity:.75}",
+      ".oik-alt{flex:1;min-width:0;padding:5px 8px;border-radius:6px;background:rgba(255,255,255,.14);color:#fff;font:500 12px Manrope,system-ui,sans-serif;white-space:nowrap;overflow:hidden}",
+      ".oik-alt:focus{background:#fff;color:#2a1a12;white-space:normal}",
+      ".oik-chip{cursor:pointer;border:0;font:inherit}",
+      ".oik-vegbtn{cursor:pointer;margin-left:6px;border:1px dashed #c2410c;border-radius:6px;background:transparent;color:#9a3412;padding:0 6px;font:600 11px Manrope,system-ui,sans-serif;opacity:0}",
+      "li:hover>span>.oik-vegbtn{opacity:1}",
+      ".oik-datebox{position:absolute;z-index:40;margin-top:8px;padding:12px;border-radius:12px;background:#2a1a12;color:#fff;font:600 12px Manrope,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);display:grid;gap:8px}",
+      ".oik-datebox input{height:32px;border-radius:7px;border:0;padding:0 8px;font:500 13px Manrope,system-ui,sans-serif}",
+      ".oik-datebox button{cursor:pointer;height:30px;border:0;border-radius:8px;background:#f59e0b;color:#2a1a12;font:700 12px Manrope,system-ui,sans-serif}",
+      ".oik-tools[data-inline] button:nth-child(n+3){display:none}",
       ".oik-tools input{width:220px;height:32px;border-radius:7px;border:0;padding:0 10px;font:500 13px Manrope,system-ui,sans-serif}",
     ].join(""),
     { raw: true },
@@ -74,10 +102,17 @@
   }
   // One at a time, so two quick edits do not fight over focus.
   var queue = Promise.resolve();
-  function enqueue(fn) {
-    queue = queue.then(fn).catch(function (e) {
-      console.error("[oikotaan editor]", e);
-    });
+  function enqueue(fn, doc) {
+    // Section changes take a moment, so say so on the page while they run.
+    if (doc) doc.body.classList.add("oik-busy");
+    queue = queue
+      .then(fn)
+      .catch(function (e) {
+        console.error("[oikotaan editor]", e);
+      })
+      .then(function () {
+        if (doc) doc.body.classList.remove("oik-busy");
+      });
   }
   function findField(path) {
     return document.querySelector(
@@ -95,25 +130,42 @@
   }
   // The editor draws a list item's boxes only once they are scrolled into view,
   // so after asking for the item to open, scroll the form until the box shows.
-  async function control(doc, path, selector) {
+  // `find` returns what is wanted, `ask` opens it on the page's behalf, `near`
+  // returns the element to scroll to once the editor has started drawing it.
+  async function until(doc, find, ask, near) {
     var lastAsk = 0;
     var end = Date.now() + 15000;
     while (Date.now() < end) {
-      var f = findField(path);
-      var c = f && f.querySelector(selector);
-      if (c) return c;
+      var found = find();
+      if (found) return found;
       // Asking again is harmless and needed: the first ask can come before the
       // list the item lives in has been drawn, and the editor then gives up.
       if (Date.now() - lastAsk > 1500) {
         lastAsk = Date.now();
-        reveal(doc, path);
+        ask();
       }
+      var n = near && near();
       var sc = document.querySelector('.content-editor .pane[data-mode="edit"] .content');
-      if (f) f.scrollIntoView({ block: "center" });
+      if (n) n.scrollIntoView({ block: "center" });
       else if (sc) sc.scrollTop = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2 ? 0 : sc.scrollTop + sc.clientHeight * 0.7;
       await sleep(150);
     }
     return null;
+  }
+  function control(doc, path, selector) {
+    return until(
+      doc,
+      function () {
+        var f = findField(path);
+        return f && f.querySelector(selector);
+      },
+      function () {
+        reveal(doc, path);
+      },
+      function () {
+        return findField(path);
+      },
+    );
   }
   // Typing goes to the page, then to the form, and the form takes the focus
   // when it draws a box. Hand the focus back to whatever the person clicked
@@ -165,6 +217,122 @@
       box.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
       await sleep(150);
     });
+  }
+
+  function commitDate(doc, keep, path, value) {
+    return keepFocus(doc, keep, async function () {
+      var input = await control(doc, path, "input[type=date]");
+      if (!input) return;
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, value);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  }
+  // The yes/no switch of a box in the form is clicked, not typed into.
+  function commitToggle(doc, keep, path, want) {
+    return keepFocus(doc, keep, async function () {
+      var sw = await control(doc, path, "[role=switch], input[type=checkbox]");
+      if (!sw) return;
+      var on = sw.getAttribute("aria-checked") === "true" || sw.checked === true;
+      if (on !== want) sw.click();
+    });
+  }
+
+  /* ---- adding, moving and removing whole sections ---- */
+
+  var SECTION_TYPES = [
+    ["story", "Text and image"],
+    ["highlights", "Highlights"],
+    ["schedule", "Schedule"],
+    ["programs", "Performers and programs"],
+    ["menu", "Food and menu"],
+    ["registration", "Registration and pricing"],
+    ["payment", "Payment details"],
+    ["gallery", "Photo gallery"],
+    ["faq", "Questions and answers"],
+  ];
+  function typeLabel(type) {
+    for (var i = 0; i < SECTION_TYPES.length; i++) if (SECTION_TYPES[i][0] === type) return SECTION_TYPES[i][1];
+    return "Section";
+  }
+  function sectionsList() {
+    var f = findField("sections");
+    return f && f.querySelector(".item-list");
+  }
+  // The row of the form's section list, once the editor has drawn it.
+  function sectionItem(doc, i) {
+    return until(
+      doc,
+      function () {
+        var l = sectionsList();
+        var w = l && l.children[i];
+        return w && w.querySelector(":scope > .item > .header") ? w : null;
+      },
+      function () {
+        reveal(doc, "sections." + i);
+      },
+      function () {
+        var l = sectionsList();
+        return (l && l.children[i]) || findField("sections");
+      },
+    );
+  }
+  async function pressItem(doc, i, selector) {
+    var w = await sectionItem(doc, i);
+    var b = w && w.querySelector(":scope > .item > .header " + selector);
+    if (b && !b.disabled) b.click();
+    await sleep(250);
+  }
+  async function pickMenu(label) {
+    for (var n = 0; n < 30; n++) {
+      var it = Array.prototype.slice.call(document.querySelectorAll("[role=menuitem]")).filter(function (e) {
+        return e.textContent.trim().replace(/\s+/g, " ") === label;
+      })[0];
+      if (it) {
+        it.click();
+        return true;
+      }
+      await sleep(100);
+    }
+    return false;
+  }
+  async function removeSection(doc, i) {
+    await pressItem(doc, i, "[aria-label=Remove]");
+    // The editor may ask whether to remove it.
+    for (var n = 0; n < 8; n++) {
+      var ok = Array.prototype.slice.call(document.querySelectorAll("[role=dialog] button, [role=alertdialog] button, dialog[open] button")).filter(function (b) {
+        return b.offsetParent !== null && /^(remove|delete|ok|confirm|yes)/i.test(b.textContent.trim());
+      })[0];
+      if (ok) {
+        ok.click();
+        return;
+      }
+      await sleep(100);
+    }
+  }
+  // New sections can only be added at the end of the list, so add one there
+  // and move it up to where it was asked for.
+  async function addSection(doc, at, type, count) {
+    // The Add button sits in the toolbar above the rows, or below them once
+    // the rows are open, so look at both.
+    var add = await until(
+      doc,
+      function () {
+        var l = sectionsList();
+        return l && l.parentElement.querySelector(":scope > .toolbar button[data-label^=Add]");
+      },
+      function () {},
+      function () {
+        return findField("sections");
+      },
+    );
+    if (!add) return;
+    add.click();
+    if (!(await pickMenu(typeLabel(type)))) return;
+    await sleep(400);
+    for (var k = count; k > at; k--) await pressItem(doc, k, "[data-action=move-up]");
+    var el = doc.querySelector('[data-oik-section="' + at + '"]');
+    if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
   }
 
   // Whatever the browser's editing left behind, reduce it to the tags the rich
@@ -253,6 +421,44 @@
     );
   }
 
+  // A price is typed as people say it: $40, 40 or Free. It goes to the form as
+  // a plain number, or to the text override when the ticket has one.
+  function moneyBlur(e) {
+    var el = e.currentTarget;
+    var v = el.textContent.replace(/\s+/g, " ").trim();
+    var orig = el.getAttribute("data-orig") || "";
+    if (v === orig) return;
+    var num = /^free$/i.test(v) ? "0" : v.replace(/[$,\s]/g, "");
+    if (el.getAttribute("data-mode") === "amount" && !/^\d+(\.\d+)?$/.test(num)) {
+      el.textContent = orig;
+      return;
+    }
+    var doc = el.ownerDocument;
+    var path = el.getAttribute("data-key-path");
+    var keep = e.relatedTarget;
+    var value = el.getAttribute("data-mode") === "amount" ? num : v;
+    enqueue(function () {
+      return commitText(doc, keep, path, value);
+    });
+  }
+  function money(text, path, mode) {
+    return React().createElement(
+      "span",
+      {
+        className: "text-3xl font-bold text-sindoor-700",
+        "data-key-path": path,
+        "data-mode": mode,
+        "data-orig": text,
+        "data-ph": text ? undefined : "Price",
+        contentEditable: "plaintext-only",
+        suppressContentEditableWarning: true,
+        tabIndex: 0,
+        onKeyDown: textKey,
+        onBlur: moneyBlur,
+      },
+      text || undefined,
+    );
+  }
   var tools = {};
   function ensureTools(doc) {
     if (tools.doc === doc && tools.el.isConnected) return tools;
@@ -321,6 +527,9 @@
     var doc = e.currentTarget.ownerDocument;
     var tl = ensureTools(doc);
     tl.target = e.currentTarget;
+    // A one-line piece of text only gets bold and italic.
+    if (e.currentTarget.hasAttribute("data-inline")) tl.el.setAttribute("data-inline", "1");
+    else tl.el.removeAttribute("data-inline");
     tl.el.style.display = "flex";
     doc.execCommand("defaultParagraphSeparator", false, "p");
   }
@@ -340,7 +549,13 @@
     });
   }
   function richKey(e) {
-    if (e.key === "Enter") e.stopPropagation();
+    if (e.key === "Enter") {
+      e.stopPropagation();
+      if (e.currentTarget.hasAttribute("data-inline")) {
+        e.preventDefault();
+        e.currentTarget.blur();
+      }
+    }
   }
   function richPaste(e) {
     // Pasted web pages carry their own fonts and colours; keep only the words.
@@ -374,6 +589,30 @@
     });
   }
 
+  // One line with bold and italic, for headings, names and the like. Same
+  // editing as rich(), but without the paragraph around it and with Enter
+  // ending the edit. Times, addresses, prices and links stay plain (t()).
+  function line(tag, cls, text, path, ph) {
+    if (!text && !ph) return null;
+    return React().createElement(tag, {
+      className: cls,
+      "data-key-path": path,
+      "data-rich": "1",
+      "data-inline": "1",
+      "data-ph": text ? undefined : ph,
+      contentEditable: true,
+      suppressContentEditableWarning: true,
+      spellCheck: true,
+      tabIndex: 0,
+      onFocus: richFocus,
+      onBlur: richBlur,
+      onKeyDown: richKey,
+      onPaste: richPaste,
+      onInput: richInput,
+      dangerouslySetInnerHTML: { __html: text ? DOMPurify.sanitize(marked.parseInline(String(text))) : "" },
+    });
+  }
+
   function dateText(date, endDate) {
     if (!date) return "";
     function parse(d) {
@@ -389,7 +628,7 @@
   function shell(heading, intro, p, tone, body) {
     return html`<section class=${"border-t border-sindoor-100 py-10 " + (tone === "white" ? "bg-paper" : "")}>
       <div class="mx-auto w-full max-w-5xl px-5">
-        ${t("h2", "display-heading text-3xl text-ink", heading, p + ".heading", "Section heading")}
+        ${line("h2", "display-heading text-3xl text-ink", heading, p + ".heading", "Section heading")}
         ${intro === "" ? null : rich(intro, "mt-4 text-lg leading-relaxed text-ink-soft", p + (p.indexOf("note") < 0 ? ".intro" : ".note"), "Add a short introduction")}
         <div class="mt-6">${body}</div>
       </div>
@@ -399,6 +638,9 @@
   function EventPreview(props) {
     var R = React();
     var formOpen = R.useState(false);
+    var addAt = R.useState(null);
+    var delAt = R.useState(null);
+    var dateOpen = R.useState(false);
     // Page mode: the form is a drawer until it is asked for.
     R.useEffect(function () {
       document.body.classList.add("oik-page-mode");
@@ -430,6 +672,88 @@
     };
     var sections = d.sections || [];
 
+    // Open the form at one box. Used where a thing cannot be typed on the page.
+    function openField(e, path) {
+      formOpen[1](true);
+      reveal(e.currentTarget.ownerDocument, path);
+    }
+    // A picture. Its description is typed right under it; choosing a different
+    // file is done in the form (the Cloudinary picker lives there).
+    function pic(path, src, altPath, alt, cls, key, wrapCls) {
+      if (!src) return null;
+      return html`<div key=${key} class=${"oik-pic " + (wrapCls || "")}>
+        <img src=${img(src)} alt=${alt || ""} class=${cls} />
+        <div class="oik-picbar">
+          <button type="button" onClick=${function (e) { openField(e, path); }}>Replace picture</button>
+          ${t("span", "oik-alt", alt, altPath, "Describe the picture for people who cannot see it")}
+        </div>
+      </div>`;
+    }
+    function toggleVeg(path, want) {
+      return function (e) {
+        var doc = e.currentTarget.ownerDocument;
+        enqueue(function () {
+          return commitToggle(doc, null, path, want);
+        });
+      };
+    }
+    function dateField(path, label, value, allowEmpty) {
+      return html`<label class="grid gap-1">${label}
+        <input type="date" defaultValue=${value ? String(value).slice(0, 10) : ""} onChange=${function (e) {
+          var v = e.target.value;
+          var doc = e.target.ownerDocument;
+          var keep = e.target;
+          if (!v && !allowEmpty) return;
+          enqueue(function () {
+            return commitDate(doc, keep, path, v);
+          });
+        }} />
+      </label>`;
+    }
+    var SECTION_CHIPS = SECTION_TYPES;
+    function addStrip(i) {
+      var open = addAt[0] === i;
+      return html`<div key=${"a" + i} class=${"oik-add" + (open ? " open" : "")}>
+        <button type="button" onClick=${function () { addAt[1](open ? null : i); delAt[1](null); }}>+ Add a section here</button>
+        ${open
+          ? html`<div class="oik-panel">
+              ${SECTION_CHIPS.map(
+                (c) => html`<button key=${c[0]} type="button" onClick=${function (e) {
+                  var doc = e.currentTarget.ownerDocument;
+                  var count = sections.length;
+                  addAt[1](null);
+                  enqueue(function () {
+                    return addSection(doc, i, c[0], count);
+                  }, doc);
+                }}>${c[1]}</button>`,
+              )}
+            </div>`
+          : null}
+      </div>`;
+    }
+    function sectionBar(s, i) {
+      var asking = delAt[0] === i;
+      function run(fn) {
+        return function (e) {
+          var doc = e.currentTarget.ownerDocument;
+          delAt[1](null);
+          enqueue(function () {
+            return fn(doc);
+          }, doc);
+        };
+      }
+      return html`<div class=${"oik-sbar" + (asking ? " open" : "")}>
+        <span>${typeLabel(s.type)}</span>
+        ${asking
+          ? html`<span>Remove this section?</span>
+              <button type="button" class="oik-danger" onClick=${run(function (doc) { return removeSection(doc, i); })}>Yes, remove</button>
+              <button type="button" onClick=${function () { delAt[1](null); }}>Keep</button>`
+          : html`<button type="button" title="Move up" disabled=${i === 0} onClick=${run(function (doc) { return pressItem(doc, i, "[data-action=move-up]"); })}>↑</button>
+              <button type="button" title="Move down" disabled=${i === sections.length - 1} onClick=${run(function (doc) { return pressItem(doc, i, "[data-action=move-down]"); })}>↓</button>
+              <button type="button" title="Remove this section" onClick=${function () { delAt[1](i); }}>✕</button>`}
+      </div>`;
+    }
+
     function renderSection(s, i) {
       var p = "sections." + i;
       var key = "s" + i;
@@ -437,16 +761,9 @@
         return html`<section key=${key} class="border-t border-sindoor-100 bg-white py-10">
           <div class="mx-auto w-full max-w-5xl px-5">
             <p class="eyebrow">Our story</p>
-            ${t("h2", "display-heading mt-3 text-3xl text-ink", s.heading, p + ".heading", "Section heading")}
+            ${line("h2", "display-heading mt-3 text-3xl text-ink", s.heading, p + ".heading", "Section heading")}
             ${rich(s.body, "mt-5 text-lg leading-relaxed text-ink-soft", p + ".body", "Write the story here")}
-            ${s.image
-              ? html`<img
-                  data-key-path=${p + ".image"}
-                  src=${img(s.image)}
-                  alt=${s.imageAlt || ""}
-                  class="mt-6 aspect-[4/3] w-full rounded-[2rem] object-cover shadow-card"
-                />`
-              : null}
+            ${pic(p + ".image", s.image, p + ".imageAlt", s.imageAlt, "aspect-[4/3] w-full rounded-[2rem] object-cover shadow-card", null, "mt-6")}
           </div>
         </section>`;
       }
@@ -463,18 +780,11 @@
                   key=${j}
                   class="flex flex-col overflow-hidden rounded-2xl border border-sindoor-100 bg-cream"
                 >
-                  ${it.image
-                    ? html`<img
-                        data-key-path=${p + ".items." + j + ".image"}
-                        src=${img(it.image)}
-                        alt=${it.imageAlt || ""}
-                        class="aspect-[16/10] w-full object-cover"
-                      />`
-                    : null}
+                  ${pic(p + ".items." + j + ".image", it.image, p + ".items." + j + ".imageAlt", it.imageAlt, "aspect-[16/10] w-full object-cover")}
                   <div class="p-5">
                     <span class="font-serif text-xl text-marigold-600">${String(j + 1).padStart(2, "0")}</span>
-                    ${t("p", "mt-2 text-xs font-semibold tracking-wide text-sindoor-600 uppercase", it.kicker, p + ".items." + j + ".kicker")}
-                    ${t("h3", "mt-1 text-lg font-semibold text-ink", it.title, p + ".items." + j + ".title", "Title")}
+                    ${line("p", "mt-2 text-xs font-semibold tracking-wide text-sindoor-600 uppercase", it.kicker, p + ".items." + j + ".kicker")}
+                    ${line("h3", "mt-1 text-lg font-semibold text-ink", it.title, p + ".items." + j + ".title", "Title")}
                     ${rich(it.description, "mt-2 text-sm leading-relaxed text-ink-soft", p + ".items." + j + ".description", "Add a description")}
                   </div>
                 </article>`,
@@ -493,14 +803,14 @@
             html`<div class="grid gap-6">
               ${(s.days || []).map(
                 (day, j) => html`<div key=${j} class="rounded-2xl border border-sindoor-100 bg-white p-6">
-                  ${t("h3", "text-lg font-bold text-ink", day.label, p + ".days." + j + ".label", "Day")}
-                  ${t("p", "mt-1 text-sm text-ink-soft", day.note, p + ".days." + j + ".note")}
+                  ${line("h3", "text-lg font-bold text-ink", day.label, p + ".days." + j + ".label", "Day")}
+                  ${line("p", "mt-1 text-sm text-ink-soft", day.note, p + ".days." + j + ".note")}
                   <ol class="mt-5 space-y-4">
                     ${(day.items || []).map(
                       (it, k) => html`<li key=${k} class="grid grid-cols-[auto_1fr] gap-x-4 border-t border-sindoor-50 pt-4 first:border-0 first:pt-0">
                         ${t("span", "text-sm font-semibold tabular-nums text-sindoor-600", it.time, p + ".days." + j + ".items." + k + ".time", "Time")}
                         <div>
-                          ${t("p", "font-medium text-ink", it.title, p + ".days." + j + ".items." + k + ".title", "What happens")}
+                          ${line("p", "font-medium text-ink", it.title, p + ".days." + j + ".items." + k + ".title", "What happens")}
                           ${rich(it.description, "mt-1 text-sm leading-relaxed text-ink-soft", p + ".days." + j + ".items." + k + ".description")}
                         </div>
                       </li>`,
@@ -522,15 +832,15 @@
             html`<div class="space-y-8">
               ${(s.groups || []).map(
                 (g, j) => html`<div key=${j}>
-                  ${t("h3", "text-lg font-bold text-sindoor-700", g.label, p + ".groups." + j + ".label", "Group name")}
-                  ${t("p", "mt-1 text-sm text-ink-soft", g.note, p + ".groups." + j + ".note")}
+                  ${line("h3", "text-lg font-bold text-sindoor-700", g.label, p + ".groups." + j + ".label", "Group name")}
+                  ${line("p", "mt-1 text-sm text-ink-soft", g.note, p + ".groups." + j + ".note")}
                   <div class="mt-4 grid gap-3">
                     ${(g.items || []).map(
                       (it, k) => html`<article key=${k} class="flex items-start gap-4 rounded-xl border border-sindoor-100 bg-white p-4">
                         ${t("p", "w-[4.5rem] shrink-0 text-sm font-semibold tabular-nums text-sindoor-600", it.time, p + ".groups." + j + ".items." + k + ".time")}
                         <div class="min-w-0 flex-1">
-                          ${t("h4", "font-semibold text-ink", it.title, p + ".groups." + j + ".items." + k + ".title", "Title")}
-                          ${t("p", "mt-0.5 text-sm font-medium text-ink-soft", it.performer, p + ".groups." + j + ".items." + k + ".performer")}
+                          ${line("h4", "font-semibold text-ink", it.title, p + ".groups." + j + ".items." + k + ".title", "Title")}
+                          ${line("p", "mt-0.5 text-sm font-medium text-ink-soft", it.performer, p + ".groups." + j + ".items." + k + ".performer")}
                           ${rich(it.description, "mt-1 text-sm leading-relaxed text-ink-soft", p + ".groups." + j + ".items." + k + ".description")}
                         </div>
                         ${it.image
@@ -555,7 +865,7 @@
             html`<div class="grid gap-6 sm:grid-cols-2">
               ${(s.meals || []).map(
                 (m, j) => html`<div key=${j} class="flex flex-col rounded-2xl border border-sindoor-100 bg-cream p-6">
-                  ${t("h3", "text-lg font-bold text-ink", m.name, p + ".meals." + j + ".name", "Meal name")}
+                  ${line("h3", "text-lg font-bold text-ink", m.name, p + ".meals." + j + ".name", "Meal name")}
                   ${t("p", "mt-1 text-sm font-medium text-sindoor-600", m.time, p + ".meals." + j + ".time")}
                   ${rich(m.note, "mt-2 text-sm leading-relaxed text-ink-soft", p + ".meals." + j + ".note")}
                   <ul class="mt-4 space-y-2 text-ink-soft">
@@ -563,10 +873,10 @@
                       (it, k) => html`<li key=${k} class="flex items-start gap-2">
                         <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-marigold-500" />
                         <span>
-                          ${t("span", "", it.name, p + ".meals." + j + ".items." + k + ".name", "Dish")}${it.note ? html`<span class="text-sm"> (${it.note})</span>` : null}
+                          ${line("span", "", it.name, p + ".meals." + j + ".items." + k + ".name", "Dish")}${it.note ? html`<span class="text-sm"> (${it.note})</span>` : null}
                           ${it.nonVeg
-                            ? html`<span class="ml-1.5 rounded bg-sindoor-50 px-1.5 py-0.5 text-xs font-semibold text-sindoor-700">non-veg</span>`
-                            : null}
+                            ? html`<button type="button" class="oik-chip ml-1.5 rounded bg-sindoor-50 px-1.5 py-0.5 text-xs font-semibold text-sindoor-700" title="Click to mark as vegetarian" onClick=${toggleVeg(p + ".meals." + j + ".items." + k + ".nonVeg", false)}>non-veg</button>`
+                            : html`<button type="button" class="oik-vegbtn" title="Mark as meat or fish" onClick=${toggleVeg(p + ".meals." + j + ".items." + k + ".nonVeg", true)}>+ non-veg</button>`}
                         </span>
                       </li>`,
                     )}
@@ -588,28 +898,28 @@
             p,
             "white",
             html`<div>
-              ${t("p", "mb-6 rounded-xl border border-marigold-400 bg-marigold-300/30 px-5 py-3 font-medium text-ink", s.deadline, p + ".deadline")}
+              ${line("p", "mb-6 rounded-xl border border-marigold-400 bg-marigold-300/30 px-5 py-3 font-medium text-ink", s.deadline, p + ".deadline")}
               <div class="grid gap-4 sm:grid-cols-2">
                 ${(s.tiers || []).map(
                   (x, j) => html`<div key=${j} class=${"flex flex-col rounded-2xl border bg-cream p-5 " + (x.highlight ? "border-sindoor-400 ring-2 ring-sindoor-200" : "border-sindoor-100")}>
-                    ${t("h4", "font-bold text-ink", x.name, p + ".tiers." + j + ".name", "Ticket name")}
+                    ${line("h4", "font-bold text-ink", x.name, p + ".tiers." + j + ".name", "Ticket name")}
                     <p class="mt-3 flex flex-wrap items-baseline gap-x-1.5">
-                      <span class="text-3xl font-bold text-sindoor-700" data-key-path=${p + ".tiers." + j + ".amount"} tabindex="0">${price(x)}</span>
-                      ${t("span", "text-sm text-ink-soft", x.unit, p + ".tiers." + j + ".unit")}
+                      ${x.price && x.price.trim() ? money(price(x), p + ".tiers." + j + ".price", "text") : money(price(x), p + ".tiers." + j + ".amount", "amount")}
+                      ${line("span", "text-sm text-ink-soft", x.unit, p + ".tiers." + j + ".unit")}
                     </p>
                     ${rich(x.description, "mt-3 text-sm leading-relaxed text-ink-soft", p + ".tiers." + j + ".description")}
                   </div>`,
                 )}
               </div>
               ${s.url
-                ? html`<a class="mt-6 inline-block rounded-md bg-sindoor-600 px-6 py-3 font-semibold text-white" data-key-path=${p + ".urlLabel"}>${s.urlLabel || "Register"}</a>`
+                ? html`<div class="mt-6">${t("span", "inline-block rounded-md bg-sindoor-600 px-6 py-3 font-semibold text-white", s.urlLabel, p + ".urlLabel", "Button text")}</div>`
                 : null}
               ${rich(s.note, "mt-5 text-sm leading-relaxed text-ink-soft", p + ".note")}
               ${s.qrImage || s.zelleEmail
                 ? html`<div class="mt-6 rounded-2xl border border-sindoor-100 bg-cream p-6 text-center">
-                    ${t("h3", "text-xl font-bold text-ink", s.paymentHeading, p + ".paymentHeading")}
-                    ${s.qrImage ? html`<img src=${img(s.qrImage)} alt=${s.qrAlt || ""} class="mx-auto mt-3 aspect-square w-full max-w-[220px] rounded-lg object-contain" />` : null}
-                    ${t("p", "mt-3 text-sm text-ink-soft", s.qrCaption, p + ".qrCaption")}
+                    ${line("h3", "text-xl font-bold text-ink", s.paymentHeading, p + ".paymentHeading")}
+                    ${pic(p + ".qrImage", s.qrImage, p + ".qrAlt", s.qrAlt, "aspect-square w-full rounded-lg object-contain", null, "mx-auto mt-3 max-w-[220px]")}
+                    ${line("p", "mt-3 text-sm text-ink-soft", s.qrCaption, p + ".qrCaption")}
                   </div>`
                 : null}
             </div>`,
@@ -624,11 +934,11 @@
             p,
             "cream",
             html`<div>
-              ${s.qrImage ? html`<img src=${img(s.qrImage)} alt=${s.qrAlt || ""} class="mx-auto mb-4 aspect-square w-full max-w-[220px] rounded-lg object-contain" />` : null}
+              ${pic(p + ".qrImage", s.qrImage, p + ".qrAlt", s.qrAlt, "aspect-square w-full rounded-lg object-contain", null, "mx-auto mb-4 max-w-[220px]")}
               <dl class="divide-y divide-sindoor-100 overflow-hidden rounded-2xl border border-sindoor-100 bg-white">
                 ${(s.methods || []).map(
                   (m, j) => html`<div key=${j} class="grid gap-1 p-5">
-                    ${t("dt", "text-sm font-semibold tracking-wide text-ink-soft uppercase", m.label, p + ".methods." + j + ".label")}
+                    ${line("dt", "text-sm font-semibold tracking-wide text-ink-soft uppercase", m.label, p + ".methods." + j + ".label")}
                     ${t("dd", "font-medium break-words text-ink", m.value, p + ".methods." + j + ".value")}
                   </div>`,
                 )}
@@ -647,7 +957,7 @@
             "white",
             html`<div class="grid grid-cols-2 gap-3">
               ${(s.photos || []).map(
-                (ph, j) => html`<img key=${j} data-key-path=${p + ".photos." + j + ".image"} src=${img(ph.image)} alt=${ph.alt || ""} class="aspect-[4/3] w-full rounded-2xl object-cover" />`,
+                (ph, j) => pic(p + ".photos." + j + ".image", ph.image, p + ".photos." + j + ".alt", ph.alt, "aspect-[4/3] w-full rounded-2xl object-cover", j),
               )}
             </div>`,
           )}
@@ -663,7 +973,7 @@
             html`<div class="divide-y divide-sindoor-100 border-y border-sindoor-100">
               ${(s.items || []).map(
                 (q, j) => html`<div key=${j} class="py-4">
-                  ${t("p", "font-semibold text-ink", q.question, p + ".items." + j + ".question", "Question")}
+                  ${line("p", "font-semibold text-ink", q.question, p + ".items." + j + ".question", "Question")}
                   ${rich(q.answer, "mt-2 leading-relaxed text-ink-soft", p + ".items." + j + ".answer", "Answer")}
                 </div>`,
               )}
@@ -677,34 +987,47 @@
     return html`<article onClickCapture=${onPageClick}>
       <header class="alpona-wash overflow-hidden border-b border-sindoor-100 bg-cream">
         <div class="mx-auto w-full max-w-5xl px-5 py-10">
-          ${t("h1", "display-heading text-5xl text-ink", d.title, "title", "Event title")}
-          ${t("p", "mt-2 text-2xl text-sindoor-700", d.titleBengali, "titleBengali", "Bengali title (optional)")}
-          ${t("p", "mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft", d.summary, "summary", "A short introduction")}
+          ${line("h1", "display-heading text-5xl text-ink", d.title, "title", "Event title")}
+          ${line("p", "mt-2 text-2xl text-sindoor-700", d.titleBengali, "titleBengali", "Bengali title (optional)")}
+          ${line("p", "mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft", d.summary, "summary", "A short introduction")}
           <dl class="mt-8 grid gap-6 sm:grid-cols-3">
             <div>
               <dt class="text-xs font-semibold tracking-wide text-ink-soft uppercase">When</dt>
-              <dd class="mt-1 font-medium text-ink" data-key-path="date" tabindex="0">
-                ${dateText(d.date, d.endDate)}
+              <dd class="relative mt-1 font-medium text-ink">
+                <span class="cursor-pointer rounded-md hover:bg-white/60" tabindex="0" title="Click to change the date" onClick=${function () { dateOpen[1](!dateOpen[0]); }}>${dateText(d.date, d.endDate) || "Pick a date"}</span>
+                ${dateOpen[0]
+                  ? html`<div class="oik-datebox">
+                      ${dateField("date", "Start date", d.date, false)}
+                      ${dateField("endDate", "End date (leave empty for a one-day event)", d.endDate, true)}
+                      <button type="button" onClick=${function () { dateOpen[1](false); }}>Done</button>
+                    </div>`
+                  : null}
                 ${t("span", "block font-normal text-ink-soft", d.time, "time", "Time")}
               </dd>
             </div>
             <div class="sm:col-span-2">
               <dt class="text-xs font-semibold tracking-wide text-ink-soft uppercase">Where</dt>
               <dd class="mt-1 font-medium text-ink">
-                ${t("span", "", d.venue, "venue", "Venue")}
+                ${line("span", "", d.venue, "venue", "Venue")}
                 ${t("span", "block font-normal text-ink-soft", d.address, "address", "Address")}
               </dd>
             </div>
           </dl>
-          ${d.image
-            ? html`<img data-key-path="image" src=${img(d.image)} alt=${d.imageAlt || ""} class="mt-8 aspect-[4/3] w-full rounded-[2rem] object-cover shadow-card" />`
-            : null}
+          ${pic("image", d.image, "imageAlt", d.imageAlt, "aspect-[4/3] w-full rounded-[2rem] object-cover shadow-card", null, "mt-8")}
         </div>
       </header>
-      ${sections.map(renderSection)}
+      ${(function () {
+        var out = [];
+        sections.forEach(function (s, i) {
+          out.push(addStrip(i));
+          out.push(html`<div key=${"w" + i} class="oik-sec" data-oik-section=${i}>${sectionBar(s, i)}${renderSection(s, i)}</div>`);
+        });
+        out.push(addStrip(sections.length));
+        return out;
+      })()}
       <div class="oik-bar">
         <button type="button" onClick=${function () { formOpen[1](!formOpen[0]); }}>${formOpen[0] ? "Back to the page" : "Open the full form"}</button>
-        <span>${formOpen[0] ? "Pictures, dates, prices and sections are in the form." : "Click any text on the page to edit it."}</span>
+        <span>${formOpen[0] ? "Everything on the page is also here in the form." : "Click any text to edit it. Hover a picture, a section or a dish for more."}</span>
       </div>
     </article>`;
   }
