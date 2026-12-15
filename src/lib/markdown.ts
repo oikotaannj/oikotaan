@@ -38,3 +38,9 @@ export function renderMarkdown(text: string | undefined): string {
   if (!text) return "";
   return md.parse(text, { async: false }) as string;
 }
+
+/** One line of the same Markdown (bold, italic), with no paragraph around it. */
+export function renderInlineMarkdown(text: string | undefined): string {
+  if (!text) return "";
+  return md.parseInline(text, { async: false }) as string;
+}

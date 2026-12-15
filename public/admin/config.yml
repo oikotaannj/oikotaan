@@ -257,7 +257,7 @@ collections:
                     required: false
                     summary: "{{fields.name}}"
                     fields:
-                      - { name: name, label: Dish, widget: string }
+                      - { name: name, label: Dish, widget: markdown, buttons: [bold, italic], editor_components: [] }
                       - { name: note, label: Note, widget: string, required: false }
                       - {
                           name: nonVeg,

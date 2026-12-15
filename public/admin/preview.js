@@ -66,6 +66,7 @@
       ".oik-datebox{position:absolute;z-index:40;margin-top:8px;padding:12px;border-radius:12px;background:#2a1a12;color:#fff;font:600 12px Manrope,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);display:grid;gap:8px}",
       ".oik-datebox input{height:32px;border-radius:7px;border:0;padding:0 8px;font:500 13px Manrope,system-ui,sans-serif}",
       ".oik-datebox button{cursor:pointer;height:30px;border:0;border-radius:8px;background:#f59e0b;color:#2a1a12;font:700 12px Manrope,system-ui,sans-serif}",
+      ".oik-tools[data-inline] button:nth-child(n+3){display:none}",
       ".oik-tools input{width:220px;height:32px;border-radius:7px;border:0;padding:0 10px;font:500 13px Manrope,system-ui,sans-serif}",
     ].join(""),
     { raw: true },
@@ -526,6 +527,9 @@
     var doc = e.currentTarget.ownerDocument;
     var tl = ensureTools(doc);
     tl.target = e.currentTarget;
+    // A one-line piece of text only gets bold and italic.
+    if (e.currentTarget.hasAttribute("data-inline")) tl.el.setAttribute("data-inline", "1");
+    else tl.el.removeAttribute("data-inline");
     tl.el.style.display = "flex";
     doc.execCommand("defaultParagraphSeparator", false, "p");
   }
@@ -545,7 +549,13 @@
     });
   }
   function richKey(e) {
-    if (e.key === "Enter") e.stopPropagation();
+    if (e.key === "Enter") {
+      e.stopPropagation();
+      if (e.currentTarget.hasAttribute("data-inline")) {
+        e.preventDefault();
+        e.currentTarget.blur();
+      }
+    }
   }
   function richPaste(e) {
     // Pasted web pages carry their own fonts and colours; keep only the words.
@@ -576,6 +586,28 @@
       onPaste: richPaste,
       onInput: richInput,
       dangerouslySetInnerHTML: { __html: out },
+    });
+  }
+
+  // One line with bold and italic, such as a dish name. Same editing as rich(),
+  // but without the paragraph around it and with Enter ending the edit.
+  function richLine(text, cls, path, ph) {
+    return React().createElement("span", {
+      className: "[&_strong]:font-semibold [&_strong]:text-ink " + cls,
+      "data-key-path": path,
+      "data-rich": "1",
+      "data-inline": "1",
+      "data-ph": text ? undefined : ph,
+      contentEditable: true,
+      suppressContentEditableWarning: true,
+      spellCheck: true,
+      tabIndex: 0,
+      onFocus: richFocus,
+      onBlur: richBlur,
+      onKeyDown: richKey,
+      onPaste: richPaste,
+      onInput: richInput,
+      dangerouslySetInnerHTML: { __html: text ? DOMPurify.sanitize(marked.parseInline(String(text))) : "" },
     });
   }
 
@@ -839,7 +871,7 @@
                       (it, k) => html`<li key=${k} class="flex items-start gap-2">
                         <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-marigold-500" />
                         <span>
-                          ${t("span", "", it.name, p + ".meals." + j + ".items." + k + ".name", "Dish")}${it.note ? html`<span class="text-sm"> (${it.note})</span>` : null}
+                          ${richLine(it.name, "", p + ".meals." + j + ".items." + k + ".name", "Dish")}${it.note ? html`<span class="text-sm"> (${it.note})</span>` : null}
                           ${it.nonVeg
                             ? html`<button type="button" class="oik-chip ml-1.5 rounded bg-sindoor-50 px-1.5 py-0.5 text-xs font-semibold text-sindoor-700" title="Click to mark as vegetarian" onClick=${toggleVeg(p + ".meals." + j + ".items." + k + ".nonVeg", false)}>non-veg</button>`
                             : html`<button type="button" class="oik-vegbtn" title="Mark as meat or fish" onClick=${toggleVeg(p + ".meals." + j + ".items." + k + ".nonVeg", true)}>+ non-veg</button>`}
