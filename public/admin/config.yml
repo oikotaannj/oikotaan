@@ -3,9 +3,13 @@ backend:
   repo: oikotaannj/oikotaan
   branch: main
   base_url: https://sveltia-cms-auth.oikotaanassociationofusa.workers.dev
+  # The "View Preview" link comes from the "Cloudflare preview" deployment that
+  # .github/workflows/preview-link.yml records for each draft. Naming it here
+  # stops the editor picking up any other build status on the same commit.
+  preview_context: Cloudflare preview
 
-# Saving creates a private draft and a Netlify deploy preview. Editors publish
-# only after checking the real page; no GitHub knowledge is required.
+# Saving creates a draft and a Cloudflare preview of it. Editors publish
+# only after checking the preview; no GitHub knowledge is required.
 publish_mode: preview
 site_url: https://www.oikotaannj.org
 

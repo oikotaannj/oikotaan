@@ -7,5 +7,7 @@
     "directory": "./dist",
     // Astro writes dist/404.html; serve it for unknown addresses.
     "not_found_handling": "404-page"
-  }
+  },
+  // Draft-branch builds run `wrangler preview`, which refuses to run without this block, even empty.
+  "previews": {}
 }
