@@ -22,6 +22,10 @@
 // new fields were added to the config, and a field that the running version
 // cannot draw simply is not there, with no error to go on.
 const SVELTIA_VERSION = "0.266.0";
+
+// The site's own stylesheet, so the editor's live preview looks like the page.
+// Astro rewrites this to the built, hashed file name.
+import siteCss from "../../styles/global.css?url";
 ---
 
 <!doctype html>
@@ -46,5 +50,12 @@ const SVELTIA_VERSION = "0.266.0";
          the day it was written. -->
     <script is:inline src={`https://unpkg.com/@sveltia/cms@${SVELTIA_VERSION}/dist/sveltia-cms.js`}
     ></script>
+    <!-- The live preview beside the event form. It needs the site stylesheet's
+         built address, which only the build knows, so the address is handed over
+         first and the script reads it. -->
+    <script is:inline define:vars={{ siteCss }}>
+      window.OIKOTAAN_PREVIEW_CSS = siteCss;
+    </script>
+    <script is:inline src="/admin/preview.js"></script>
   </body>
 </html>
