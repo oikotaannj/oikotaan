@@ -648,7 +648,7 @@
     function pic(path, src, altPath, alt, cls, key, wrapCls) {
       if (!src) return null;
       return html`<div key=${key} class=${"oik-pic " + (wrapCls || "")}>
-        <img data-key-path=${path} src=${img(src)} alt=${alt || ""} class=${cls} />
+        <img src=${img(src)} alt=${alt || ""} class=${cls} />
         <div class="oik-picbar">
           <button type="button" onClick=${function (e) { openField(e, path); }}>Replace picture</button>
           ${t("span", "oik-alt", alt, altPath, "Describe the picture for people who cannot see it")}
@@ -878,7 +878,7 @@
                 )}
               </div>
               ${s.url
-                ? html`<a class="mt-6 inline-block rounded-md bg-sindoor-600 px-6 py-3 font-semibold text-white" data-key-path=${p + ".urlLabel"}>${s.urlLabel || "Register"}</a>`
+                ? html`<div class="mt-6">${t("span", "inline-block rounded-md bg-sindoor-600 px-6 py-3 font-semibold text-white", s.urlLabel, p + ".urlLabel", "Button text")}</div>`
                 : null}
               ${rich(s.note, "mt-5 text-sm leading-relaxed text-ink-soft", p + ".note")}
               ${s.qrImage || s.zelleEmail
