@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/* The editor's live preview (public/admin/preview.js) uses these utilities too. */
+@source "../../public/admin/preview.js";
+
 /**
  * Tailwind v4 is configured in CSS, not in a tailwind.config.js file.
  * Every token below becomes a utility class: --color-sindoor-600 gives you

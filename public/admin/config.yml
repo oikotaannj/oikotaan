@@ -74,6 +74,11 @@ collections:
   - name: events
     label: Events
     label_singular: Event
+    description: >-
+      Click any text on the page to type right there. For pictures, dates,
+      prices and adding or moving sections, click "Open the full form". Save
+      makes a draft with a preview link. Nothing is public until you click
+      Publish.
     folder: src/content/events
     create: true
     duplicate: true
@@ -85,8 +90,8 @@ collections:
       - { label: Featured, field: featured, pattern: true }
       - { label: Hidden drafts, field: draft, pattern: true }
     fields:
-      - { name: title, label: Event title, widget: string }
-      - { name: titleBengali, label: Bengali title, widget: string, required: false }
+      - { name: title, label: Event title, widget: string, hint: "The big heading at the top of the page." }
+      - { name: titleBengali, label: Bengali title, widget: string, required: false, hint: "Shown in smaller Bengali script under the title. Optional." }
       - name: date
         label: Start date
         widget: datetime
@@ -108,14 +113,15 @@ collections:
           required: false,
           hint: "For example: 9:00 AM to 9:00 PM",
         }
-      - { name: venue, label: Venue, widget: string }
-      - { name: address, label: Full address, widget: string, required: false }
+      - { name: venue, label: Venue, widget: string, hint: "The place name, such as the school or hall." }
+      - { name: address, label: Full address, widget: string, required: false, hint: "Street, town and ZIP. Used for the Map link on the page." }
       - name: summary
         label: Short introduction
         widget: text
+        hint: "One or two sentences, shown under the title and in link previews."
         pattern: ["^.{1,200}$", "Keep this under 200 characters"]
-      - { name: image, label: Main image, widget: image, required: false }
-      - { name: imageAlt, label: Describe the image, widget: string, required: false }
+      - { name: image, label: Main image, widget: image, required: false, hint: "The large picture beside the title." }
+      - { name: imageAlt, label: Describe the image, widget: string, required: false, hint: "A short description for people who cannot see the picture." }
       - { name: ticketUrl, label: Registration or ticket link, widget: string, required: false }
       - name: featured
         label: Feature this event on the homepage
@@ -139,6 +145,7 @@ collections:
         label_singular: Section
         widget: list
         required: false
+        hint: "Each block is a part of the page, in order. Open one to edit it, drag the handle to reorder, or click text in the preview to jump to it."
         collapsed: true
         minimize_collapsed: true
         types:
