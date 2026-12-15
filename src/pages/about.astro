@@ -1,4 +1,5 @@
 ---
+import Inline from "../components/Inline.astro";
 import { getEntry } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Container from "../components/Container.astro";
@@ -24,8 +25,8 @@ const exemptDate = formatDate(new Date(site.taxExempt.effectiveDate));
     <h1 class="display-heading mt-3 text-5xl text-ink sm:text-6xl">About {site.name}</h1>
 
     <section class="mt-10">
-      <h2 class="display-heading text-3xl text-ink">{mission.heading}</h2>
-      <p class="mt-4 text-lg leading-relaxed text-ink-soft">{mission.body}</p>
+      <h2 class="display-heading text-3xl text-ink"><Inline text={mission.heading} /></h2>
+      <p class="mt-4 text-lg leading-relaxed text-ink-soft"><Inline text={mission.body} /></p>
     </section>
 
     <section

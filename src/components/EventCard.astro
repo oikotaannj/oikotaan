@@ -1,4 +1,5 @@
 ---
+import Inline from "./Inline.astro";
 import type { CollectionEntry } from "astro:content";
 import { formatDateRange, isoDate } from "../lib/dates";
 
@@ -41,21 +42,21 @@ const href = `/events/${event.id}/`;
         href={href}
         class="after:absolute after:inset-0 transition-colors group-hover:text-sindoor-700"
       >
-        {title}
+        <Inline text={title} />
       </a>
     </h3>
     {
       titleBengali && (
         <p lang="bn" class="text-sm text-ink-soft">
-          {titleBengali}
+          <Inline text={titleBengali} />
         </p>
       )
     }
 
-    <p class="mt-4 flex-1 text-sm leading-relaxed text-ink-soft">{summary}</p>
+    <p class="mt-4 flex-1 text-sm leading-relaxed text-ink-soft"><Inline text={summary} /></p>
 
     <p class="mt-5 border-t border-sindoor-100 pt-4 text-sm text-ink-soft">
-      <span class="font-medium text-ink">{venue}</span>
+      <span class="font-medium text-ink"><Inline text={venue} /></span>
       {time && <span class="block">{time}</span>}
     </p>
   </div>

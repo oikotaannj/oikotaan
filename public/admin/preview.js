@@ -589,11 +589,13 @@
     });
   }
 
-  // One line with bold and italic, such as a dish name. Same editing as rich(),
-  // but without the paragraph around it and with Enter ending the edit.
-  function richLine(text, cls, path, ph) {
-    return React().createElement("span", {
-      className: "[&_strong]:font-semibold [&_strong]:text-ink " + cls,
+  // One line with bold and italic, for headings, names and the like. Same
+  // editing as rich(), but without the paragraph around it and with Enter
+  // ending the edit. Times, addresses, prices and links stay plain (t()).
+  function line(tag, cls, text, path, ph) {
+    if (!text && !ph) return null;
+    return React().createElement(tag, {
+      className: cls,
       "data-key-path": path,
       "data-rich": "1",
       "data-inline": "1",
@@ -626,7 +628,7 @@
   function shell(heading, intro, p, tone, body) {
     return html`<section class=${"border-t border-sindoor-100 py-10 " + (tone === "white" ? "bg-paper" : "")}>
       <div class="mx-auto w-full max-w-5xl px-5">
-        ${t("h2", "display-heading text-3xl text-ink", heading, p + ".heading", "Section heading")}
+        ${line("h2", "display-heading text-3xl text-ink", heading, p + ".heading", "Section heading")}
         ${intro === "" ? null : rich(intro, "mt-4 text-lg leading-relaxed text-ink-soft", p + (p.indexOf("note") < 0 ? ".intro" : ".note"), "Add a short introduction")}
         <div class="mt-6">${body}</div>
       </div>
@@ -759,7 +761,7 @@
         return html`<section key=${key} class="border-t border-sindoor-100 bg-white py-10">
           <div class="mx-auto w-full max-w-5xl px-5">
             <p class="eyebrow">Our story</p>
-            ${t("h2", "display-heading mt-3 text-3xl text-ink", s.heading, p + ".heading", "Section heading")}
+            ${line("h2", "display-heading mt-3 text-3xl text-ink", s.heading, p + ".heading", "Section heading")}
             ${rich(s.body, "mt-5 text-lg leading-relaxed text-ink-soft", p + ".body", "Write the story here")}
             ${pic(p + ".image", s.image, p + ".imageAlt", s.imageAlt, "aspect-[4/3] w-full rounded-[2rem] object-cover shadow-card", null, "mt-6")}
           </div>
@@ -781,8 +783,8 @@
                   ${pic(p + ".items." + j + ".image", it.image, p + ".items." + j + ".imageAlt", it.imageAlt, "aspect-[16/10] w-full object-cover")}
                   <div class="p-5">
                     <span class="font-serif text-xl text-marigold-600">${String(j + 1).padStart(2, "0")}</span>
-                    ${t("p", "mt-2 text-xs font-semibold tracking-wide text-sindoor-600 uppercase", it.kicker, p + ".items." + j + ".kicker")}
-                    ${t("h3", "mt-1 text-lg font-semibold text-ink", it.title, p + ".items." + j + ".title", "Title")}
+                    ${line("p", "mt-2 text-xs font-semibold tracking-wide text-sindoor-600 uppercase", it.kicker, p + ".items." + j + ".kicker")}
+                    ${line("h3", "mt-1 text-lg font-semibold text-ink", it.title, p + ".items." + j + ".title", "Title")}
                     ${rich(it.description, "mt-2 text-sm leading-relaxed text-ink-soft", p + ".items." + j + ".description", "Add a description")}
                   </div>
                 </article>`,
@@ -801,14 +803,14 @@
             html`<div class="grid gap-6">
               ${(s.days || []).map(
                 (day, j) => html`<div key=${j} class="rounded-2xl border border-sindoor-100 bg-white p-6">
-                  ${t("h3", "text-lg font-bold text-ink", day.label, p + ".days." + j + ".label", "Day")}
-                  ${t("p", "mt-1 text-sm text-ink-soft", day.note, p + ".days." + j + ".note")}
+                  ${line("h3", "text-lg font-bold text-ink", day.label, p + ".days." + j + ".label", "Day")}
+                  ${line("p", "mt-1 text-sm text-ink-soft", day.note, p + ".days." + j + ".note")}
                   <ol class="mt-5 space-y-4">
                     ${(day.items || []).map(
                       (it, k) => html`<li key=${k} class="grid grid-cols-[auto_1fr] gap-x-4 border-t border-sindoor-50 pt-4 first:border-0 first:pt-0">
                         ${t("span", "text-sm font-semibold tabular-nums text-sindoor-600", it.time, p + ".days." + j + ".items." + k + ".time", "Time")}
                         <div>
-                          ${t("p", "font-medium text-ink", it.title, p + ".days." + j + ".items." + k + ".title", "What happens")}
+                          ${line("p", "font-medium text-ink", it.title, p + ".days." + j + ".items." + k + ".title", "What happens")}
                           ${rich(it.description, "mt-1 text-sm leading-relaxed text-ink-soft", p + ".days." + j + ".items." + k + ".description")}
                         </div>
                       </li>`,
@@ -830,15 +832,15 @@
             html`<div class="space-y-8">
               ${(s.groups || []).map(
                 (g, j) => html`<div key=${j}>
-                  ${t("h3", "text-lg font-bold text-sindoor-700", g.label, p + ".groups." + j + ".label", "Group name")}
-                  ${t("p", "mt-1 text-sm text-ink-soft", g.note, p + ".groups." + j + ".note")}
+                  ${line("h3", "text-lg font-bold text-sindoor-700", g.label, p + ".groups." + j + ".label", "Group name")}
+                  ${line("p", "mt-1 text-sm text-ink-soft", g.note, p + ".groups." + j + ".note")}
                   <div class="mt-4 grid gap-3">
                     ${(g.items || []).map(
                       (it, k) => html`<article key=${k} class="flex items-start gap-4 rounded-xl border border-sindoor-100 bg-white p-4">
                         ${t("p", "w-[4.5rem] shrink-0 text-sm font-semibold tabular-nums text-sindoor-600", it.time, p + ".groups." + j + ".items." + k + ".time")}
                         <div class="min-w-0 flex-1">
-                          ${t("h4", "font-semibold text-ink", it.title, p + ".groups." + j + ".items." + k + ".title", "Title")}
-                          ${t("p", "mt-0.5 text-sm font-medium text-ink-soft", it.performer, p + ".groups." + j + ".items." + k + ".performer")}
+                          ${line("h4", "font-semibold text-ink", it.title, p + ".groups." + j + ".items." + k + ".title", "Title")}
+                          ${line("p", "mt-0.5 text-sm font-medium text-ink-soft", it.performer, p + ".groups." + j + ".items." + k + ".performer")}
                           ${rich(it.description, "mt-1 text-sm leading-relaxed text-ink-soft", p + ".groups." + j + ".items." + k + ".description")}
                         </div>
                         ${it.image
@@ -863,7 +865,7 @@
             html`<div class="grid gap-6 sm:grid-cols-2">
               ${(s.meals || []).map(
                 (m, j) => html`<div key=${j} class="flex flex-col rounded-2xl border border-sindoor-100 bg-cream p-6">
-                  ${t("h3", "text-lg font-bold text-ink", m.name, p + ".meals." + j + ".name", "Meal name")}
+                  ${line("h3", "text-lg font-bold text-ink", m.name, p + ".meals." + j + ".name", "Meal name")}
                   ${t("p", "mt-1 text-sm font-medium text-sindoor-600", m.time, p + ".meals." + j + ".time")}
                   ${rich(m.note, "mt-2 text-sm leading-relaxed text-ink-soft", p + ".meals." + j + ".note")}
                   <ul class="mt-4 space-y-2 text-ink-soft">
@@ -871,7 +873,7 @@
                       (it, k) => html`<li key=${k} class="flex items-start gap-2">
                         <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-marigold-500" />
                         <span>
-                          ${richLine(it.name, "", p + ".meals." + j + ".items." + k + ".name", "Dish")}${it.note ? html`<span class="text-sm"> (${it.note})</span>` : null}
+                          ${line("span", "", it.name, p + ".meals." + j + ".items." + k + ".name", "Dish")}${it.note ? html`<span class="text-sm"> (${it.note})</span>` : null}
                           ${it.nonVeg
                             ? html`<button type="button" class="oik-chip ml-1.5 rounded bg-sindoor-50 px-1.5 py-0.5 text-xs font-semibold text-sindoor-700" title="Click to mark as vegetarian" onClick=${toggleVeg(p + ".meals." + j + ".items." + k + ".nonVeg", false)}>non-veg</button>`
                             : html`<button type="button" class="oik-vegbtn" title="Mark as meat or fish" onClick=${toggleVeg(p + ".meals." + j + ".items." + k + ".nonVeg", true)}>+ non-veg</button>`}
@@ -896,14 +898,14 @@
             p,
             "white",
             html`<div>
-              ${t("p", "mb-6 rounded-xl border border-marigold-400 bg-marigold-300/30 px-5 py-3 font-medium text-ink", s.deadline, p + ".deadline")}
+              ${line("p", "mb-6 rounded-xl border border-marigold-400 bg-marigold-300/30 px-5 py-3 font-medium text-ink", s.deadline, p + ".deadline")}
               <div class="grid gap-4 sm:grid-cols-2">
                 ${(s.tiers || []).map(
                   (x, j) => html`<div key=${j} class=${"flex flex-col rounded-2xl border bg-cream p-5 " + (x.highlight ? "border-sindoor-400 ring-2 ring-sindoor-200" : "border-sindoor-100")}>
-                    ${t("h4", "font-bold text-ink", x.name, p + ".tiers." + j + ".name", "Ticket name")}
+                    ${line("h4", "font-bold text-ink", x.name, p + ".tiers." + j + ".name", "Ticket name")}
                     <p class="mt-3 flex flex-wrap items-baseline gap-x-1.5">
                       ${x.price && x.price.trim() ? money(price(x), p + ".tiers." + j + ".price", "text") : money(price(x), p + ".tiers." + j + ".amount", "amount")}
-                      ${t("span", "text-sm text-ink-soft", x.unit, p + ".tiers." + j + ".unit")}
+                      ${line("span", "text-sm text-ink-soft", x.unit, p + ".tiers." + j + ".unit")}
                     </p>
                     ${rich(x.description, "mt-3 text-sm leading-relaxed text-ink-soft", p + ".tiers." + j + ".description")}
                   </div>`,
@@ -915,9 +917,9 @@
               ${rich(s.note, "mt-5 text-sm leading-relaxed text-ink-soft", p + ".note")}
               ${s.qrImage || s.zelleEmail
                 ? html`<div class="mt-6 rounded-2xl border border-sindoor-100 bg-cream p-6 text-center">
-                    ${t("h3", "text-xl font-bold text-ink", s.paymentHeading, p + ".paymentHeading")}
+                    ${line("h3", "text-xl font-bold text-ink", s.paymentHeading, p + ".paymentHeading")}
                     ${pic(p + ".qrImage", s.qrImage, p + ".qrAlt", s.qrAlt, "aspect-square w-full rounded-lg object-contain", null, "mx-auto mt-3 max-w-[220px]")}
-                    ${t("p", "mt-3 text-sm text-ink-soft", s.qrCaption, p + ".qrCaption")}
+                    ${line("p", "mt-3 text-sm text-ink-soft", s.qrCaption, p + ".qrCaption")}
                   </div>`
                 : null}
             </div>`,
@@ -936,7 +938,7 @@
               <dl class="divide-y divide-sindoor-100 overflow-hidden rounded-2xl border border-sindoor-100 bg-white">
                 ${(s.methods || []).map(
                   (m, j) => html`<div key=${j} class="grid gap-1 p-5">
-                    ${t("dt", "text-sm font-semibold tracking-wide text-ink-soft uppercase", m.label, p + ".methods." + j + ".label")}
+                    ${line("dt", "text-sm font-semibold tracking-wide text-ink-soft uppercase", m.label, p + ".methods." + j + ".label")}
                     ${t("dd", "font-medium break-words text-ink", m.value, p + ".methods." + j + ".value")}
                   </div>`,
                 )}
@@ -971,7 +973,7 @@
             html`<div class="divide-y divide-sindoor-100 border-y border-sindoor-100">
               ${(s.items || []).map(
                 (q, j) => html`<div key=${j} class="py-4">
-                  ${t("p", "font-semibold text-ink", q.question, p + ".items." + j + ".question", "Question")}
+                  ${line("p", "font-semibold text-ink", q.question, p + ".items." + j + ".question", "Question")}
                   ${rich(q.answer, "mt-2 leading-relaxed text-ink-soft", p + ".items." + j + ".answer", "Answer")}
                 </div>`,
               )}
@@ -985,9 +987,9 @@
     return html`<article onClickCapture=${onPageClick}>
       <header class="alpona-wash overflow-hidden border-b border-sindoor-100 bg-cream">
         <div class="mx-auto w-full max-w-5xl px-5 py-10">
-          ${t("h1", "display-heading text-5xl text-ink", d.title, "title", "Event title")}
-          ${t("p", "mt-2 text-2xl text-sindoor-700", d.titleBengali, "titleBengali", "Bengali title (optional)")}
-          ${t("p", "mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft", d.summary, "summary", "A short introduction")}
+          ${line("h1", "display-heading text-5xl text-ink", d.title, "title", "Event title")}
+          ${line("p", "mt-2 text-2xl text-sindoor-700", d.titleBengali, "titleBengali", "Bengali title (optional)")}
+          ${line("p", "mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft", d.summary, "summary", "A short introduction")}
           <dl class="mt-8 grid gap-6 sm:grid-cols-3">
             <div>
               <dt class="text-xs font-semibold tracking-wide text-ink-soft uppercase">When</dt>
@@ -1006,7 +1008,7 @@
             <div class="sm:col-span-2">
               <dt class="text-xs font-semibold tracking-wide text-ink-soft uppercase">Where</dt>
               <dd class="mt-1 font-medium text-ink">
-                ${t("span", "", d.venue, "venue", "Venue")}
+                ${line("span", "", d.venue, "venue", "Venue")}
                 ${t("span", "block font-normal text-ink-soft", d.address, "address", "Address")}
               </dd>
             </div>

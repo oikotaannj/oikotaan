@@ -1,4 +1,5 @@
 ---
+import Inline from "../Inline.astro";
 import Rich from "../Rich.astro";
 import { renderInlineMarkdown } from "../../lib/markdown";
 import SectionShell from "./SectionShell.astro";
@@ -21,7 +22,7 @@ const anyNonVeg = meals.some((m) => m.items.some((i) => i.nonVeg));
       <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {meals.map((meal) => (
           <div class="flex flex-col rounded-2xl border border-sindoor-100 bg-cream p-6">
-            <h3 class="text-lg font-bold text-ink">{meal.name}</h3>
+            <h3 class="text-lg font-bold text-ink"><Inline text={meal.name} /></h3>
             {meal.time && <p class="mt-1 text-sm font-medium text-sindoor-600">{meal.time}</p>}
             {meal.note && <Rich text={meal.note} class="mt-2 text-sm leading-relaxed text-ink-soft" />}
 
@@ -35,7 +36,7 @@ const anyNonVeg = meals.some((m) => m.items.some((i) => i.nonVeg));
                     />
                     <span>
                       <span class="[&_strong]:font-semibold [&_strong]:text-ink" set:html={renderInlineMarkdown(item.name)} />
-                      {item.note && <span class="text-sm"> ({item.note})</span>}
+                      {item.note && <span class="text-sm"> (<Inline text={item.note} />)</span>}
                       {/* The marker is spelled out for screen readers rather
                           than relying on a coloured dot nobody can hear. */}
                       {item.nonVeg && (
