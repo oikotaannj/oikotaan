@@ -62,42 +62,74 @@ sections:
     note: Have food allergies or dietary restrictions? Let us know when you register so we can plan accordingly.
     meals:
       - name: Lunch
-        note: Anjali Hok Bhaktibhore, Petpujo Hok Monbhore!
+        time: ''
+        note: অঞ্জলি হোক ভক্তিভরে, পেটপুজো হোক মনভরে!
         items:
-          - name: Khichurir Khichirmichir - Khichudi
+          - name: খিচুড়ির খিচিরমিচির - Khichudi
             note: Adults
-          - name: Phulko Sukh - Luchi
+            nonVeg: false
+          - name: ফুলকো সুখ - Luchi
             note: Kids
-          - name: Panchmishali Panchali - Labda
-          - name: Bhajabhujir Bhelkibaji - Mixed Veg Bhaja
-          - name: Shesh Pater Tok-Jhal-Mishti Prem - Chutney
-          - name: Paporer Pyanchal - Papad
-          - name: Mayer Ashirbader Jhuli - Prasad
+            nonVeg: false
+          - name: পাঁচমিশালি পাঁচলি - Labda
+            note: ''
+            nonVeg: false
+          - name: ভাজাভুজির ভেলকিবাজি - Mixed Veg Bhaja
+            note: ''
+            nonVeg: false
+          - name: শেষ পাতের টক-ঝাল-মিষ্টি প্রেম - Chutney
+            note: ''
+            nonVeg: false
+          - name: পাপড়ের প্যাঁচাল - Papad
+            note: ''
+            nonVeg: false
+          - name: মায়ের আশীর্বাদের ঝুলি- Prasad
+            note: ''
+            nonVeg: false
       - name: Dinner for adults
-        note: Diet Shuru Hobe Agamikal, Aaj Shudhu Khaowar Halchal!
+        time: ''
+        note: ডায়েট শুরু হবে আগামীকাল, আজ শুধু খাওয়ার হালচাল!
         items:
-          - name: Kashmir Ki Kali - Kashmiri Pulao
-          - name: Sheeter Sera Juti - Alu Fulkopi
-          - name: Jamai Adorer Kaliya - Fish Kaliya
+          - name: কাশ্মীর কি কলি - Kashmiri Pulao
+            note: ''
+            nonVeg: false
+          - name: শীতের সেরা জুটি - Alu Fulkopi
+            note: ''
+            nonVeg: false
+          - name: জামাই আদরের কালিয়া - Fish Kaliya
+            note: ''
             nonVeg: true
-          - name: Chanar Chholakola - Chanar Dalna
+          - name: ছানার ছলাকলা - Chanar Dalna
             note: vegetarian choice instead of the fish
-          - name: Pathar Pyanche Peter Nachon - Mutton Curry
+            nonVeg: false
+          - name: পাঁঠার প্যাঁচে পেটের নাচন - Mutton Curry
+            note: ''
             nonVeg: true
-          - name: Murgir Koshakoshi - Chicken Kosha
+          - name: মুরগির কষাকষি - Chicken Kosha
             note: if there is no mutton
             nonVeg: true
-          - name: Gachh-Pathar Rajkahini - Echor er Dalna
+          - name: গাছ-পাঁঠার রাজকাহিনী - Echor er Dalna
             note: vegetarian choice instead of the meat
-          - name: Gollay Gelo Diet - Sweet
+            nonVeg: false
+          - name: গোল্লায় গেল ডায়েট - Sweet
+            note: ''
+            nonVeg: false
       - name: Dinner for kids
+        time: ''
+        note: ''
         items:
-          - name: Tangra'r Jadu - Chicken Hakka Noodles
+          - name: ট্যাংরার জাদু - Chicken Hakka Noodles
+            note: ''
             nonVeg: true
-          - name: Sobjir Chine Pari - Veg Hakka Noodles
-          - name: Chinepara'r Dushtu Murgi - Chicken Manchurian
+          - name: সবজির চিনে পাড়ি - Veg Hakka Noodles
+            note: ''
+            nonVeg: false
+          - name: চিনেপাড়ার দুষ্টু মুরগি - Chicken Manchurian
+            note: ''
             nonVeg: true
-          - name: Paneerbabur Chine Biye - Paneer Manchurian
+          - name: পনিরবাবুর চিনে বিয়ে - Paneer Manchurian
+            note: ''
+            nonVeg: false
   - type: registration
     heading: Registration
     intro: Register once per family and list everyone attending, then pay by Zelle to confirm your registration. Non-members pay per person, by age. Members pay one flat price for the family or for a single person.
