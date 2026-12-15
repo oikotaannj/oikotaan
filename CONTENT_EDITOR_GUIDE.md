@@ -179,7 +179,7 @@ on your phone as well as a computer. Most people will read it on a phone.
 
 ## What happens after you save
 
-Saving creates a draft and asks Netlify to build a private copy of the site.
+Saving creates a draft and asks Cloudflare to build a preview copy of the site.
 When the preview is ready, open it from the editor and check the page. When it
 looks right, click **Publish**. Publishing merges the draft and rebuilds the
 public website, usually within a minute or two.

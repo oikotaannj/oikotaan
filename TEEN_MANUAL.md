@@ -14,7 +14,7 @@ The website is made from files in this repository:
 - **CSS** controls colours, fonts, spacing, and layout.
 - **Git** records changes on your computer.
 - **GitHub** stores the project and lets people review changes.
-- **Netlify** builds pull requests and gives each one a private preview URL.
+- **Cloudflare** builds the live site and gives each pull request a preview URL.
 - **Cloudinary** stores every photo and video, outside the repository.
 - **The content editor** (`/admin`) is a no-code way to change content — see
   "The content editor" section below.
@@ -75,20 +75,20 @@ flowchart LR
 When someone visits Oikotaan, this is the basic journey:
 
 1. They open a URL such as `/events/poila-boishakh-2026/`.
-2. Netlify serves the finished files for that page.
+2. Cloudflare serves the finished files for that page.
 3. Astro created those files earlier from the source code in this repository.
 4. The source code combines page layouts, reusable components, styles, and
    content such as event Markdown files.
 
 This site is **static**. There is no server or database running behind each
 page. Astro builds the pages ahead of time, which makes the site fast and
-reliable. GitHub stores the source files, Netlify builds them, and Netlify
+reliable. GitHub stores the source files, Cloudflare builds them, and Cloudflare
 publishes the result.
 
 The normal publishing path is:
 
 ```text
-your branch -> pull request -> Netlify preview -> review -> main -> live site
+your branch -> pull request -> Cloudflare preview -> review -> main -> live site
 ```
 
 An event Markdown file is content. An Astro file is a template or page. A CSS
@@ -120,7 +120,7 @@ oikotaan/
 ├── .devcontainer/             Optional Codespaces setup
 ├── run.sh                     Start, check, build, and preview commands
 ├── package.json               Project commands and package list
-├── netlify.toml               Netlify build and redirect settings
+├── wrangler.jsonc             Cloudflare hosting settings
 └── .nvmrc                     Required Node.js version
 ```
 
@@ -149,8 +149,8 @@ Good beginner tasks include:
 Ask an adult or technical maintainer before changing:
 
 - `package.json`, Node versions, or installed packages;
-- `astro.config.mjs`, `netlify.toml`, or deployment settings;
-- GitHub permissions, Netlify, the domain, Cloudinary, or CMS authentication;
+- `astro.config.mjs`, `wrangler.jsonc`, or deployment settings;
+- GitHub permissions, Cloudflare, the domain, Cloudinary, or CMS authentication;
 - the legal/tax facts near the top of `src/site.config.ts` (legal name, EIN,
   incorporation date, tax-exempt status) — these have to match the
   organisation's actual state and IRS filings exactly;
@@ -388,7 +388,7 @@ editor, called **Sveltia CMS**, at `/admin` on the live site (or
    draws them as a form instead of raw text.
 4. Save. Unlike the branch-and-pull-request workflow described elsewhere in
    this manual, the CMS is configured to commit straight to `main` — your
-   change goes live as soon as Netlify rebuilds, usually within a minute or
+   change goes live as soon as Cloudflare rebuilds, usually within a minute or
    two, with no separate review step. That trade was made deliberately (see
    `public/admin/config.yml`) so non-technical committee members can publish
    routine updates themselves; it means there is no safety net catching a
@@ -472,7 +472,7 @@ you do not recognise, stop and ask for help.
 ## Test before sharing
 
 First use the fast local browser preview. Then run the same kind of checks that
-CI and Netlify will run:
+CI and Cloudflare will run:
 
 ```bash
 ./run.sh check
@@ -517,7 +517,7 @@ like `update`, `changes`, or `fixes`.
 3. Mention how you tested it, for example: `./run.sh check` and a phone-sized
    browser check.
 4. Ask the appropriate adult or maintainer for review.
-5. Wait for the Netlify **deploy preview** check. Open its URL and test the
+5. Wait for the Cloudflare **Workers Builds** check. Open the preview URL it posts as a comment on the pull request and test the
    actual preview on your computer and phone if possible.
 6. Respond to review comments by editing the same branch, then run checks,
    commit, and push again. The pull request updates automatically.
@@ -573,7 +573,7 @@ meantime, edit the same content by hand in code — see "Where to edit."
 - Never commit an image file to the repository — use the CMS's Cloudinary
   picker instead.
 - Do not add packages or change hosting settings without adult approval.
-- Check the Netlify preview before anything is merged.
+- Check the Cloudflare preview before anything is merged.
 - Share the actual error message when asking for help, along with what you
   already tried.
 

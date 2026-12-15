@@ -4,8 +4,8 @@ import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 
 // `site` feeds the sitemap and any absolute URLs (Open Graph tags, RSS).
-// Already the real, registered and live domain -- matches the primary
-// domain set in Netlify and the DNS records in Cloudflare.
+// The real, registered and live domain: the primary domain on the Cloudflare
+// Worker, with the DNS records in the same account.
 export default defineConfig({
   site: "https://www.oikotaannj.org",
 

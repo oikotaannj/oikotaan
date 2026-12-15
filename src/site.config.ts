@@ -17,15 +17,11 @@ export const site = {
   email: "oikotaanassociationofusa@gmail.com",
 
   /**
-   * The contact form posts to Netlify Forms, which only handles a form once
-   * someone has turned on Forms > Enable form detection in the Netlify UI and
-   * the site has been redeployed so the detection pass runs. Until then every
-   * submission returns 404: the sender sees an error page and nothing is
-   * stored or emailed, which is worse than offering no form at all.
-   *
-   * Netlify Forms exists only on Netlify. If hosting moves to Cloudflare Pages
-   * (docs/CLOUDFLARE_MOVE.md) this form must be replaced before it is
-   * enabled, for example by posting to an Apps Script as registration does.
+   * The contact form was written for Netlify Forms, and the site no longer runs
+   * on Netlify. Left on, every submission would fail: the sender sees an error
+   * page and nothing is stored or emailed, which is worse than offering no form
+   * at all. Replace it before enabling, for example by posting to an Apps
+   * Script as registration does.
    *
    * This is unrelated to the zeffy flags below. Enabling Zeffy does not enable
    * this, and vice versa. Turn it on once a test submission reaches the inbox.

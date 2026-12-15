@@ -9,7 +9,7 @@
 #   ./run.sh logs
 #   ./run.sh admin            # open the content editor at /admin
 #   ./run.sh build            # type-check and build into dist/
-#   ./run.sh preview          # build, then serve dist/ the way Netlify will
+#   ./run.sh preview          # build, then serve dist/ the way Cloudflare will
 #   ./run.sh check            # what CI runs, plus formatting: run this before opening a PR
 #   ./run.sh clean            # drop dist/, .astro/ and the Vite cache
 #
@@ -251,7 +251,7 @@ do_preview() {
   do_build
   free_port "$PREVIEW_PORT"
   echo
-  echo "Serving the built site at $PREVIEW_URL — this is what Netlify will publish."
+  echo "Serving the built site at $PREVIEW_URL — this is what Cloudflare will publish."
   echo "Press Ctrl-C to stop."
   open_url "$PREVIEW_URL"
   (cd "$SCRIPT_DIR" && exec npm run preview -- --port "$PREVIEW_PORT")

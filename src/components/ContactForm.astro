@@ -1,7 +1,8 @@
 ---
 /**
- * Netlify Forms works by scanning the deployed HTML at build time for
- * data-netlify="true", so nothing here needs JavaScript or a backend. Three
+ * Written for Netlify Forms, which scanned the deployed HTML at build time
+ * for data-netlify="true". The site now runs on Cloudflare, so this form does
+ * nothing until it is rewired (see contactFormEnabled in src/site.config.ts). Three
  * details are load-bearing and easy to delete by accident:
  *
  *   1. the hidden form-name input, without which submissions arrive unlabelled

@@ -1,6 +1,6 @@
 name: build
 
-# Netlify already builds every pull request. This job exists so the build can be
+# Cloudflare already builds every pull request. This job exists so the build can be
 # a required status check on the branch, which is what stops a broken main from
 # being one accidental merge away.
 on:
