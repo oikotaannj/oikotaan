@@ -63,7 +63,7 @@ sections:
     meals:
       - name: Lunch
         time: ''
-        note: অঞ্জলি হোক ভক্তিভরে, পেটপুজো হোক মনভরে!
+        note: '**_অঞ্জলি হোক ভক্তিভরে, পেটপুজো হোক মনভরে!_**'
         items:
           - name: খিচুড়ির খিচিরমিচির - Khichudi
             note: Adults
@@ -88,7 +88,7 @@ sections:
             nonVeg: false
       - name: Dinner for adults
         time: ''
-        note: ডায়েট শুরু হবে আগামীকাল, আজ শুধু খাওয়ার হালচাল!
+        note: '**_ডায়েট শুরু হবে আগামীকাল, আজ শুধু খাওয়ার হালচাল!_**'
         items:
           - name: কাশ্মীর কি কলি - Kashmiri Pulao
             note: ''
@@ -116,7 +116,7 @@ sections:
             nonVeg: false
       - name: Dinner for kids
         time: ''
-        note: ''
+        note: '**_ছোটদের জন্য আজ চিনে পাড়ার ডাক, প্লেট খালি করে সবাই দিয়ো হাঁক!_**'
         items:
           - name: ট্যাংরার জাদু - Chicken Hakka Noodles
             note: ''
