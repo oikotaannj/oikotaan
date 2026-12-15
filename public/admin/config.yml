@@ -75,10 +75,10 @@ collections:
     label: Events
     label_singular: Event
     description: >-
-      Click any text on the page to type right there. For pictures, dates,
-      prices and adding or moving sections, click "Open the full form". Save
-      makes a draft with a preview link. Nothing is public until you click
-      Publish.
+      Click any text on the page to type right there. Hover a picture, a
+      section or a dish for more, and click a price or the date to change it.
+      To choose a different picture, click "Open the full form". Save makes a
+      draft with a preview link. Nothing is public until you click Publish.
     folder: src/content/events
     create: true
     duplicate: true
