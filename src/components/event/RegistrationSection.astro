@@ -1,4 +1,5 @@
 ---
+import Rich from "../Rich.astro";
 import SectionShell from "./SectionShell.astro";
 
 interface Props {
@@ -79,7 +80,7 @@ const tierGroups = hasMembers
                   </p>
 
                   {tier.description && (
-                    <p class="mt-3 text-sm leading-relaxed text-ink-soft">{tier.description}</p>
+                    <Rich text={tier.description} class="mt-3 text-sm leading-relaxed text-ink-soft" />
                   )}
 
                   {tier.includes.length > 0 && (
@@ -115,7 +116,7 @@ const tierGroups = hasMembers
         )
       }
 
-      {data.note && <p class="mt-5 text-sm leading-relaxed text-ink-soft">{data.note}</p>}
+      {data.note && <Rich text={data.note} class="mt-5 text-sm leading-relaxed text-ink-soft" />}
     </div>
 
     {

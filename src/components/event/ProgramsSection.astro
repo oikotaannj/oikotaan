@@ -1,4 +1,5 @@
 ---
+import Rich from "../Rich.astro";
 import SectionShell from "./SectionShell.astro";
 
 interface Props {
@@ -42,7 +43,7 @@ const groups = data.groups.filter((g) => g.items.length > 0);
                         <p class="mt-0.5 text-sm font-medium text-ink-soft">{item.performer}</p>
                       )}
                       {item.description && (
-                        <p class="mt-1 text-sm leading-relaxed text-ink-soft">{item.description}</p>
+                        <Rich text={item.description} class="mt-1 text-sm leading-relaxed text-ink-soft" />
                       )}
                     </div>
                     {item.image && (
@@ -81,7 +82,7 @@ const groups = data.groups.filter((g) => g.items.length > 0);
                         <p class="mt-0.5 text-sm font-medium text-ink-soft">{item.performer}</p>
                       )}
                       {item.description && (
-                        <p class="mt-3 text-sm leading-relaxed text-ink-soft">{item.description}</p>
+                        <Rich text={item.description} class="mt-3 text-sm leading-relaxed text-ink-soft" />
                       )}
                     </div>
                   </article>

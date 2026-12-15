@@ -1,4 +1,5 @@
 ---
+import Rich from "../Rich.astro";
 import SectionShell from "./SectionShell.astro";
 
 interface Props {
@@ -56,5 +57,5 @@ const { data } = Astro.props;
     }
   </div>
 
-  {data.note && <p class="mt-6 text-sm leading-relaxed text-ink-soft">{data.note}</p>}
+  {data.note && <Rich text={data.note} class="mt-6 text-sm leading-relaxed text-ink-soft" />}
 </SectionShell>
