@@ -50,6 +50,7 @@
       ".oik-row{position:relative}",
       ".oik-rowbar{position:absolute;top:4px;right:4px;z-index:20;display:none;align-items:center;gap:3px;padding:3px;border-radius:8px;background:#2a1a12;color:#fff;font:600 11px Manrope,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3)}",
       ".oik-row:hover:not(:has(.oik-row:hover))>.oik-rowbar,.oik-rowbar.open{display:flex}",
+      "li.oik-row>.oik-rowbar{top:-26px;right:0}",
       ".oik-rowbar button{cursor:pointer;min-width:24px;height:24px;padding:0 6px;border:0;border-radius:6px;background:rgba(255,255,255,.14);color:#fff;font:700 12px Manrope,system-ui,sans-serif}",
       ".oik-rowbar button:hover:not(:disabled){background:rgba(255,255,255,.3)}",
       ".oik-rowbar button:disabled{opacity:.3;cursor:default}",
@@ -689,6 +690,13 @@
       },
       [formOpen[0]],
     );
+    // The date box closes on a click anywhere else, as people expect of a popup.
+    // The "When" line itself is left out, because it toggles the box on its own.
+    function awayFromDate(e) {
+      if (!dateOpen[0]) return;
+      if (e.target.closest && e.target.closest(".oik-datebox,[data-oik-when]")) return;
+      dateOpen[1](false);
+    }
     // Text and paragraphs are edited where they stand. Anything else with a
     // box in the form (pictures, dates, prices) opens the form at that box.
     function onPageClick(e) {
@@ -873,7 +881,7 @@
                   ${pic(p + ".items." + j + ".image", it.image, p + ".items." + j + ".imageAlt", it.imageAlt, "aspect-[16/10] w-full object-cover")}
                   <div class="p-5">
                     <span class="font-serif text-xl text-marigold-600">${String(j + 1).padStart(2, "0")}</span>
-                    ${line("p", "mt-2 text-xs font-semibold tracking-wide text-sindoor-600 uppercase", it.kicker, p + ".items." + j + ".kicker")}
+                    ${line("p", "mt-2 text-xs font-semibold tracking-wide text-sindoor-600 uppercase", it.kicker, p + ".items." + j + ".kicker", "Small label (optional)")}
                     ${line("h3", "mt-1 text-lg font-semibold text-ink", it.title, p + ".items." + j + ".title", "Title")}
                     ${rich(it.description, "mt-2 text-sm leading-relaxed text-ink-soft", p + ".items." + j + ".description", "Add a description")}
                   </div>
@@ -896,7 +904,7 @@
                 (day, j) => html`<div key=${j} class="oik-row rounded-2xl border border-sindoor-100 bg-white p-6">
                   ${rowBar(p + ".days", j, s.days)}
                   ${line("h3", "text-lg font-bold text-ink", day.label, p + ".days." + j + ".label", "Day")}
-                  ${line("p", "mt-1 text-sm text-ink-soft", day.note, p + ".days." + j + ".note")}
+                  ${line("p", "mt-1 text-sm text-ink-soft", day.note, p + ".days." + j + ".note", "A note for the day (optional)")}
                   <ol class="mt-5 space-y-4">
                     ${(day.items || []).map(
                       (it, k) => html`<li key=${k} class="oik-row grid grid-cols-[auto_1fr] gap-x-4 border-t border-sindoor-50 pt-4 first:border-0 first:pt-0">
@@ -904,7 +912,7 @@
                         ${t("span", "text-sm font-semibold tabular-nums text-sindoor-600", it.time, p + ".days." + j + ".items." + k + ".time", "Time")}
                         <div>
                           ${line("p", "font-medium text-ink", it.title, p + ".days." + j + ".items." + k + ".title", "What happens")}
-                          ${rich(it.description, "mt-1 text-sm leading-relaxed text-ink-soft", p + ".days." + j + ".items." + k + ".description")}
+                          ${rich(it.description, "mt-1 text-sm leading-relaxed text-ink-soft", p + ".days." + j + ".items." + k + ".description", "More detail (optional)")}
                         </div>
                       </li>`,
                     )}
@@ -929,16 +937,16 @@
                 (g, j) => html`<div key=${j} class="oik-row">
                   ${rowBar(p + ".groups", j, s.groups)}
                   ${line("h3", "text-lg font-bold text-sindoor-700", g.label, p + ".groups." + j + ".label", "Group name")}
-                  ${line("p", "mt-1 text-sm text-ink-soft", g.note, p + ".groups." + j + ".note")}
+                  ${line("p", "mt-1 text-sm text-ink-soft", g.note, p + ".groups." + j + ".note", "A note for the group (optional)")}
                   <div class="mt-4 grid gap-3">
                     ${(g.items || []).map(
                       (it, k) => html`<article key=${k} class="oik-row flex items-start gap-4 rounded-xl border border-sindoor-100 bg-white p-4">
                         ${rowBar(p + ".groups." + j + ".items", k, g.items)}
-                        ${t("p", "w-[4.5rem] shrink-0 text-sm font-semibold tabular-nums text-sindoor-600", it.time, p + ".groups." + j + ".items." + k + ".time")}
+                        ${t("p", "w-[4.5rem] shrink-0 text-sm font-semibold tabular-nums text-sindoor-600", it.time, p + ".groups." + j + ".items." + k + ".time", "Time")}
                         <div class="min-w-0 flex-1">
                           ${line("h4", "font-semibold text-ink", it.title, p + ".groups." + j + ".items." + k + ".title", "Title")}
-                          ${line("p", "mt-0.5 text-sm font-medium text-ink-soft", it.performer, p + ".groups." + j + ".items." + k + ".performer")}
-                          ${rich(it.description, "mt-1 text-sm leading-relaxed text-ink-soft", p + ".groups." + j + ".items." + k + ".description")}
+                          ${line("p", "mt-0.5 text-sm font-medium text-ink-soft", it.performer, p + ".groups." + j + ".items." + k + ".performer", "Who performs (optional)")}
+                          ${rich(it.description, "mt-1 text-sm leading-relaxed text-ink-soft", p + ".groups." + j + ".items." + k + ".description", "More detail (optional)")}
                         </div>
                         ${it.image
                           ? html`<img src=${img(it.image)} alt=${it.imageAlt || ""} class="h-16 w-16 shrink-0 rounded-lg object-cover" />`
@@ -966,8 +974,8 @@
                 (m, j) => html`<div key=${j} class="oik-row flex flex-col rounded-2xl border border-sindoor-100 bg-cream p-6">
                   ${rowBar(p + ".meals", j, s.meals)}
                   ${line("h3", "text-lg font-bold text-ink", m.name, p + ".meals." + j + ".name", "Meal name")}
-                  ${t("p", "mt-1 text-sm font-medium text-sindoor-600", m.time, p + ".meals." + j + ".time")}
-                  ${rich(m.note, "mt-2 text-sm leading-relaxed text-ink-soft", p + ".meals." + j + ".note")}
+                  ${t("p", "mt-1 text-sm font-medium text-sindoor-600", m.time, p + ".meals." + j + ".time", "Time (optional)")}
+                  ${rich(m.note, "mt-2 text-sm leading-relaxed text-ink-soft", p + ".meals." + j + ".note", "A note about the meal (optional)")}
                   <ul class="mt-4 space-y-2 text-ink-soft">
                     ${(m.items || []).map(
                       (it, k) => html`<li key=${k} class="oik-row flex items-start gap-2">
@@ -1001,7 +1009,7 @@
             p,
             "white",
             html`<div>
-              ${line("p", "mb-6 rounded-xl border border-marigold-400 bg-marigold-300/30 px-5 py-3 font-medium text-ink", s.deadline, p + ".deadline")}
+              ${line("p", "mb-6 rounded-xl border border-marigold-400 bg-marigold-300/30 px-5 py-3 font-medium text-ink", s.deadline, p + ".deadline", "A deadline note (optional)")}
               <div class="grid gap-4 sm:grid-cols-2">
                 ${(s.tiers || []).map(
                   (x, j) => html`<div key=${j} class=${"oik-row flex flex-col rounded-2xl border bg-cream p-5 " + (x.highlight ? "border-sindoor-400 ring-2 ring-sindoor-200" : "border-sindoor-100")}>
@@ -1009,9 +1017,9 @@
                     ${line("h4", "font-bold text-ink", x.name, p + ".tiers." + j + ".name", "Ticket name")}
                     <p class="mt-3 flex flex-wrap items-baseline gap-x-1.5">
                       ${x.price && x.price.trim() ? money(price(x), p + ".tiers." + j + ".price", "text") : money(price(x), p + ".tiers." + j + ".amount", "amount")}
-                      ${line("span", "text-sm text-ink-soft", x.unit, p + ".tiers." + j + ".unit")}
+                      ${line("span", "text-sm text-ink-soft", x.unit, p + ".tiers." + j + ".unit", "per person (optional)")}
                     </p>
-                    ${rich(x.description, "mt-3 text-sm leading-relaxed text-ink-soft", p + ".tiers." + j + ".description")}
+                    ${rich(x.description, "mt-3 text-sm leading-relaxed text-ink-soft", p + ".tiers." + j + ".description", "What the ticket includes (optional)")}
                   </div>`,
                 )}
                 ${addBtn(p + ".tiers", "Add a ticket")}
@@ -1019,12 +1027,12 @@
               ${s.url
                 ? html`<div class="mt-6">${t("span", "inline-block rounded-md bg-sindoor-600 px-6 py-3 font-semibold text-white", s.urlLabel, p + ".urlLabel", "Button text")}</div>`
                 : null}
-              ${rich(s.note, "mt-5 text-sm leading-relaxed text-ink-soft", p + ".note")}
+              ${rich(s.note, "mt-5 text-sm leading-relaxed text-ink-soft", p + ".note", "A note (optional)")}
               ${s.qrImage || s.zelleEmail
                 ? html`<div class="mt-6 rounded-2xl border border-sindoor-100 bg-cream p-6 text-center">
-                    ${line("h3", "text-xl font-bold text-ink", s.paymentHeading, p + ".paymentHeading")}
+                    ${line("h3", "text-xl font-bold text-ink", s.paymentHeading, p + ".paymentHeading", "Payment heading (optional)")}
                     ${pic(p + ".qrImage", s.qrImage, p + ".qrAlt", s.qrAlt, "aspect-square w-full rounded-lg object-contain", null, "mx-auto mt-3 max-w-[220px]")}
-                    ${line("p", "mt-3 text-sm text-ink-soft", s.qrCaption, p + ".qrCaption")}
+                    ${line("p", "mt-3 text-sm text-ink-soft", s.qrCaption, p + ".qrCaption", "Caption under the code (optional)")}
                   </div>`
                 : null}
             </div>`,
@@ -1044,13 +1052,13 @@
                 ${(s.methods || []).map(
                   (m, j) => html`<div key=${j} class="oik-row grid gap-1 p-5">
                     ${rowBar(p + ".methods", j, s.methods)}
-                    ${line("dt", "text-sm font-semibold tracking-wide text-ink-soft uppercase", m.label, p + ".methods." + j + ".label")}
-                    ${t("dd", "font-medium break-words text-ink", m.value, p + ".methods." + j + ".value")}
+                    ${line("dt", "text-sm font-semibold tracking-wide text-ink-soft uppercase", m.label, p + ".methods." + j + ".label", "Label")}
+                    ${t("dd", "font-medium break-words text-ink", m.value, p + ".methods." + j + ".value", "Value")}
                   </div>`,
                 )}
               </dl>
               ${addBtn(p + ".methods", "Add a payment method")}
-              ${rich(s.note, "mt-4 text-sm leading-relaxed text-ink-soft", p + ".note")}
+              ${rich(s.note, "mt-4 text-sm leading-relaxed text-ink-soft", p + ".note", "A note (optional)")}
             </div>`,
           )}
         </div>`;
@@ -1094,7 +1102,7 @@
       return null;
     }
 
-    return html`<article onClickCapture=${onPageClick}>
+    return html`<article onClickCapture=${onPageClick} onMouseDownCapture=${awayFromDate}>
       <header class="alpona-wash overflow-hidden border-b border-sindoor-100 bg-cream">
         <div class="mx-auto w-full max-w-5xl px-5 py-10">
           ${line("h1", "display-heading text-5xl text-ink", d.title, "title", "Event title")}
@@ -1104,7 +1112,7 @@
             <div>
               <dt class="text-xs font-semibold tracking-wide text-ink-soft uppercase">When</dt>
               <dd class="relative mt-1 font-medium text-ink">
-                <span class="cursor-pointer rounded-md hover:bg-white/60" tabindex="0" title="Click to change the date" onClick=${function () { dateOpen[1](!dateOpen[0]); }}>${dateText(d.date, d.endDate) || "Pick a date"}</span>
+                <span data-oik-when="1" class="cursor-pointer rounded-md hover:bg-white/60" tabindex="0" title="Click to change the date" onClick=${function () { dateOpen[1](!dateOpen[0]); }}>${dateText(d.date, d.endDate) || "Pick a date"}</span>
                 ${dateOpen[0]
                   ? html`<div class="oik-datebox">
                       ${dateField("date", "Start date", d.date, false)}
