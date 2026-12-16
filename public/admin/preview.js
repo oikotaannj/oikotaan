@@ -251,6 +251,16 @@
     });
   }
 
+  // The picture picker belongs to the form's picture box, so ask that box to
+  // open it. The picker is a dialog that sits over the page, and the chosen
+  // picture comes back to the page on its own.
+  function openPicker(doc, path) {
+    return keepFocus(doc, null, async function () {
+      var b = await control(doc, path, 'button[aria-label^="Replace"], button[aria-label^="Select"], button[aria-label^="Choose"]');
+      if (b) b.click();
+    });
+  }
+
   /* ---- adding, moving and removing whole sections ---- */
 
   var SECTION_TYPES = [
@@ -716,25 +726,29 @@
     var sections = d.sections || [];
 
     // Open the form at one box. Used where a thing cannot be typed on the page.
-    function openField(e, path) {
-      formOpen[1](true);
-      reveal(e.currentTarget.ownerDocument, path);
+    function choosePicture(path) {
+      return function (e) {
+        var doc = e.currentTarget.ownerDocument;
+        enqueue(function () {
+          return openPicker(doc, path);
+        }, doc);
+      };
     }
-    // A picture. Its description is typed right under it; choosing a different
-    // file is done in the form (the Cloudinary picker lives there).
+    // A picture. Its description is typed right under it, and the button opens
+    // the picture picker without leaving the page.
     function pic(path, src, altPath, alt, cls, key, wrapCls, bar) {
       // A row just added to the gallery has no picture yet; show where it goes.
       if (!src && bar)
         return html`<div key=${key} class="oik-row flex aspect-[4/3] w-full items-center justify-center rounded-2xl border-2 border-dashed border-sindoor-200 bg-cream">
           ${bar}
-          <button type="button" class="oik-addrow" onClick=${function (e) { openField(e, path); }}>Choose a picture</button>
+          <button type="button" class="oik-addrow" onClick=${choosePicture(path)}>Choose a picture</button>
         </div>`;
       if (!src) return null;
       return html`<div key=${key} class=${"oik-pic " + (bar ? "oik-row " : "") + (wrapCls || "")}>
         ${bar}
         <img src=${img(src)} alt=${alt || ""} class=${cls} />
         <div class="oik-picbar">
-          <button type="button" onClick=${function (e) { openField(e, path); }}>Replace picture</button>
+          <button type="button" onClick=${choosePicture(path)}>Replace picture</button>
           ${t("span", "oik-alt", alt, altPath, "Describe the picture for people who cannot see it")}
         </div>
       </div>`;
