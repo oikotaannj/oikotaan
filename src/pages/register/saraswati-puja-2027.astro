@@ -67,6 +67,12 @@ const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py
         "member-single": prices.memberSingle,
       })}
     >
+      <p class="text-sm text-ink-soft">
+        Fields marked <span class="font-semibold text-sindoor-600" aria-hidden="true">*</span><span
+          class="sr-only">with a star</span
+        > are required.
+      </p>
+
       <p class="hidden" aria-hidden="true">
         <label>Leave empty <input name="website" tabindex="-1" autocomplete="off" /></label>
       </p>
@@ -74,7 +80,8 @@ const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py
       <fieldset class="grid gap-4 sm:grid-cols-2">
         <legend class="mb-2 text-lg font-bold text-ink">Contact</legend>
         <div class="sm:col-span-2">
-          <label for="contact" class="block text-sm font-medium text-ink">Family contact name</label
+          <label for="contact" class="block text-sm font-medium text-ink"
+            >Family contact name<span class="text-sindoor-600" aria-hidden="true"> *</span></label
           >
           <input
             id="contact"
@@ -86,7 +93,9 @@ const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py
           />
         </div>
         <div>
-          <label for="email" class="block text-sm font-medium text-ink">Email</label>
+          <label for="email" class="block text-sm font-medium text-ink"
+            >Email<span class="text-sindoor-600" aria-hidden="true"> *</span></label
+          >
           <input
             id="email"
             name="email"
@@ -98,7 +107,9 @@ const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py
           />
         </div>
         <div>
-          <label for="phone" class="block text-sm font-medium text-ink">Phone</label>
+          <label for="phone" class="block text-sm font-medium text-ink"
+            >Phone<span class="text-sindoor-600" aria-hidden="true"> *</span></label
+          >
           <input
             id="phone"
             name="phone"
@@ -247,11 +258,15 @@ const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py
         class="row grid gap-3 rounded-xl border border-sindoor-100 bg-white p-4 sm:grid-cols-[1fr_6rem_9rem_auto] sm:items-end"
       >
         <div>
-          <label class="block text-sm font-medium text-ink">Name</label>
+          <label class="block text-sm font-medium text-ink"
+            >Name<span class="text-sindoor-600" aria-hidden="true"> *</span></label
+          >
           <input data-f="name" required maxlength="80" class={input} />
         </div>
         <div>
-          <label class="block text-sm font-medium text-ink">Age group</label>
+          <label class="block text-sm font-medium text-ink"
+            >Age group<span class="text-sindoor-600" aria-hidden="true"> *</span></label
+          >
           <select data-f="group" required class={input}>
             <option value="">Select…</option>
             {registration.bands.map((b) => <option value={b.id}>{b.label}</option>)}
