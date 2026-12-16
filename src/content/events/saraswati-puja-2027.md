@@ -20,7 +20,7 @@ sections:
 
       Thousands of miles away, we recreate that magic for our children and for ourselves. Cherished across Bengal, Eastern India, and all of India, Vasant Panchami is a celebration meant to be shared. Whether you grew up with these traditions or are experiencing them for the very first time, there is a place for you beside us.
     image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1796600612/our-story-minimal.png
-    imageAlt: Saraswati Puja altar decorated with marigold garlands and paper flowers
+    imageAlt: Illustration of a veena resting on an open book beside an ink pot, a quill and marigolds, with a swan behind
     hidden: false
   - type: highlights
     heading: What to expect
@@ -31,25 +31,25 @@ sections:
         title: Pushpanjali
         description: Offer flowers to Devi Saraswati and repeat the mantra after the priest. There are two rounds, so late risers get a second chance.
         image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1796599828/pushpanjali-abstract.png
-        imageAlt: Saraswati Puja altar decorated with marigold garlands and paper flowers
+        imageAlt: Illustration of cupped hands offering a white lotus and marigolds, with a veena behind
         hidden: false
       - kicker: হাতেখড়ি
         title: Hatekhori
         description: A child's very first letters, written before the Goddess. Bring your little one and a slate or notebook.
         image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1796599824/hatekhori-abstract.png
-        imageAlt: Children performing a cultural program on stage
+        imageAlt: Illustration of a hand in a red-bordered saree writing on a slate with chalk
         hidden: false
       - kicker: সাংস্কৃতিক অনুষ্ঠান
         title: On our stage
         description: A lively showcase of songs, dance, and drama by our own groups—opening with our children taking center stage!
         image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1796599828/cultural-performance-abstract.png
-        imageAlt: A classical dance duo performing in blue and gold costumes
+        imageAlt: Illustration of two dancers in flowing costumes and a musician playing a string instrument
         hidden: false
       - kicker: ভোগ
         title: Bhog and dinner
         description: Gather around tables with old and new friends for comforting khichuri bhog at midday and a generous evening spread of Eastern Indian delicacies.
         image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1796599823/bhog-and-dinner-abstract.png
-        imageAlt: Volunteers holding handmade paper flowers used to decorate a puja stage
+        imageAlt: Illustration of a festive plate of yellow khichuri, fried vegetables and papad, with a bowl of dessert
         hidden: false
   - type: schedule
     heading: Schedule
