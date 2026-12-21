@@ -1057,13 +1057,15 @@
   }
 
   // `introKey` is what the section calls its opening words: intro, note or none.
-  function shell(page, s, p, introKey, tone, body) {
-    return html`<section class=${"border-t border-sindoor-100 py-10 " + (tone === "white" ? "bg-paper" : "")}>
-      <div class="mx-auto w-full max-w-5xl px-5">
-        ${page.part(p + ".hideHeading", s.hideHeading, "heading", line("h2", "display-heading text-3xl text-ink", s.heading, p + ".heading", "Section heading"))}
-        ${introKey ? page.part(p + ".hideIntro", s.hideIntro, "introduction", rich(s[introKey], "mt-4 text-lg leading-relaxed text-ink-soft", p + "." + introKey, "Add a short introduction")) : null}
-        <div class="mt-6">${body}</div>
-      </div>
+  function shell(page, s, p, introKey, tone, body, embedded) {
+    var head = page.part(p + ".hideHeading", s.hideHeading, "heading", line("h2", embedded ? "display-heading text-2xl text-ink sm:text-3xl" : "display-heading text-3xl text-ink sm:text-4xl", s.heading, p + ".heading", "Section heading"));
+    var intro = introKey
+      ? page.part(p + ".hideIntro", s.hideIntro, "introduction", rich(s[introKey], embedded ? "mt-3 leading-relaxed text-ink-soft" : "mt-4 text-lg leading-relaxed text-ink-soft", p + "." + introKey, "Add a short introduction"))
+      : null;
+    var inner = html`${head}${intro}<div class=${embedded ? "mt-6" : "mt-8"}>${body}</div>`;
+    if (embedded) return html`<div class="scroll-mt-24">${inner}</div>`;
+    return html`<section class=${"scroll-mt-24 border-t border-sindoor-100 py-12 sm:py-14 " + (tone === "white" ? "bg-paper" : "")}>
+      <div class="mx-auto w-full max-w-5xl px-5 sm:px-8">${inner}</div>
     </section>`;
   }
 
@@ -1386,20 +1388,27 @@
       </div>`;
     }
 
-    function renderSection(s, i) {
+    // Drawn the way the live page draws it: a schedule and a programme list that
+    // sit side by side share one row, and `embedded` is that narrower drawing.
+    function renderSection(s, i, embedded) {
       var p = "sections." + i;
       var key = "s" + i;
       if (s.type === "story") {
-        return html`<section key=${key} class="border-t border-sindoor-100 bg-white py-10">
-          <div class="mx-auto w-full max-w-5xl px-5">
-            ${page.part(p + ".hideEyebrow", s.hideEyebrow, "small line", t("p", "eyebrow", s.eyebrow === undefined ? "Our story" : s.eyebrow, p + ".eyebrow", "Small line"))}
-            ${page.part(p + ".hideHeading", s.hideHeading, "heading", line("h2", "display-heading mt-3 text-3xl text-ink", s.heading, p + ".heading", "Section heading"))}
-            ${rich(s.body, "mt-5 text-lg leading-relaxed text-ink-soft", p + ".body", "Write the story here")}
-            ${page.part(p + ".hideImage", s.hideImage, "photo", pic(p + ".image", s.image, p + ".imageAlt", s.imageAlt, "aspect-[4/3] w-full rounded-[2rem] object-cover shadow-card", null, "mt-6"))}
+        return html`<section key=${key} class="border-t border-sindoor-100 bg-white py-12 sm:py-14">
+          <div class="mx-auto grid w-full max-w-5xl items-center gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:gap-16">
+            <div class=${s.image ? "" : "lg:col-span-2 lg:max-w-3xl"}>
+              ${page.part(p + ".hideEyebrow", s.hideEyebrow, "small line", t("p", "eyebrow", s.eyebrow === undefined ? "Our story" : s.eyebrow, p + ".eyebrow", "Small line"))}
+              ${page.part(p + ".hideHeading", s.hideHeading, "heading", line("h2", "display-heading mt-3 text-3xl text-ink sm:text-4xl", s.heading, p + ".heading", "Section heading"))}
+              ${rich(s.body, "mt-5 text-lg leading-relaxed text-ink-soft", p + ".body", "Write the story here")}
+            </div>
+            ${s.image
+              ? page.part(p + ".hideImage", s.hideImage, "photo", pic(p + ".image", s.image, p + ".imageAlt", s.imageAlt, "aspect-[4/3] w-full rounded-[2rem] object-cover shadow-card", null, ""), "lg:order-first")
+              : null}
           </div>
         </section>`;
       }
       if (s.type === "highlights") {
+        var many = (s.items || []).length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4";
         return html`<div key=${key}>
           ${shell(
             page,
@@ -1407,7 +1416,7 @@
             p,
             "intro",
             "white",
-            html`<div class="grid gap-5 sm:grid-cols-2">
+            html`<div class=${"grid gap-5 sm:grid-cols-2 " + many}>
               ${(s.items || []).map(
                 (it, j) => html`<article
                   key=${j}
@@ -1415,7 +1424,7 @@
                 >
                   ${rowBar(p + ".items", j, s.items)}
                   ${pic(p + ".items." + j + ".image", it.image, p + ".items." + j + ".imageAlt", it.imageAlt, "aspect-[16/10] w-full object-cover")}
-                  <div class="p-5">
+                  <div class="flex flex-1 flex-col p-5">
                     <span class="font-serif text-xl text-marigold-600">${String(j + 1).padStart(2, "0")}</span>
                     ${line("p", "mt-2 text-xs font-semibold tracking-wide text-sindoor-600 uppercase", it.kicker, p + ".items." + j + ".kicker", "Small label (optional)")}
                     ${line("h3", "mt-1 text-lg font-semibold text-ink", it.title, p + ".items." + j + ".title", "Title")}
@@ -1425,10 +1434,12 @@
               )}
               ${addBtn(p + ".items", "Add a highlight")}
             </div>`,
+            embedded,
           )}
         </div>`;
       }
       if (s.type === "schedule") {
+        var oneDay = (s.days || []).length === 1;
         return html`<div key=${key}>
           ${shell(
             page,
@@ -1436,9 +1447,9 @@
             p,
             "note",
             "cream",
-            html`<div class="grid gap-6">
+            html`<div class=${"grid gap-8 " + (embedded ? "" : oneDay ? "max-w-2xl" : "lg:grid-cols-2")}>
               ${(s.days || []).map(
-                (day, j) => html`<div key=${j} class="oik-row rounded-2xl border border-sindoor-100 bg-white p-6">
+                (day, j) => html`<div key=${j} class="oik-row rounded-2xl border border-sindoor-100 bg-white p-6 sm:p-8">
                   ${rowBar(p + ".days", j, s.days)}
                   ${line("h3", "text-lg font-bold text-ink", day.label, p + ".days." + j + ".label", "Day")}
                   ${line("p", "mt-1 text-sm text-ink-soft", day.note, p + ".days." + j + ".note", "A note for the day (optional)")}
@@ -1459,6 +1470,7 @@
               )}
               ${addBtn(p + ".days", "Add a day")}
             </div>`,
+            embedded,
           )}
         </div>`;
       }
@@ -1470,37 +1482,55 @@
             p,
             "intro",
             "cream",
-            html`<div class="space-y-8">
+            html`<div class=${embedded ? "space-y-8" : "space-y-12"}>
               ${(s.groups || []).map(
                 (g, j) => html`<div key=${j} class="oik-row">
                   ${rowBar(p + ".groups", j, s.groups)}
                   ${line("h3", "text-lg font-bold text-sindoor-700", g.label, p + ".groups." + j + ".label", "Group name")}
                   ${line("p", "mt-1 text-sm text-ink-soft", g.note, p + ".groups." + j + ".note", "A note for the group (optional)")}
-                  <div class="mt-4 grid gap-3">
-                    ${(g.items || []).map(
-                      (it, k) => html`<article key=${k} class="oik-row flex items-start gap-4 rounded-xl border border-sindoor-100 bg-white p-4">
-                        ${rowBar(p + ".groups." + j + ".items", k, g.items)}
-                        ${t("p", "w-[4.5rem] shrink-0 text-sm font-semibold tabular-nums text-sindoor-600", it.time, p + ".groups." + j + ".items." + k + ".time", "Time")}
-                        <div class="min-w-0 flex-1">
-                          ${line("h4", "font-semibold text-ink", it.title, p + ".groups." + j + ".items." + k + ".title", "Title")}
-                          ${line("p", "mt-0.5 text-sm font-medium text-ink-soft", it.performer, p + ".groups." + j + ".items." + k + ".performer", "Who performs (optional)")}
-                          ${rich(it.description, "mt-1 text-sm leading-relaxed text-ink-soft", p + ".groups." + j + ".items." + k + ".description", "More detail (optional)")}
-                        </div>
-                        ${it.image
-                          ? html`<img src=${img(it.image)} alt=${it.imageAlt || ""} class="h-16 w-16 shrink-0 rounded-lg object-cover" />`
-                          : null}
-                      </article>`,
-                    )}
+                  <div class=${"mt-5 grid " + (embedded ? "gap-3" : "gap-6 sm:grid-cols-2 " + ((g.items || []).length > 2 ? "lg:grid-cols-3" : ""))}>
+                    ${(g.items || []).map(function (it, k) {
+                      var ip = p + ".groups." + j + ".items." + k;
+                      return embedded
+                        ? html`<article key=${k} class="oik-row flex items-start gap-4 rounded-xl border border-sindoor-100 bg-white p-4">
+                            ${rowBar(p + ".groups." + j + ".items", k, g.items)}
+                            ${t("p", "w-[4.5rem] shrink-0 text-sm font-semibold tabular-nums text-sindoor-600", it.time, ip + ".time", "Time")}
+                            <div class="min-w-0 flex-1">
+                              ${line("h4", "font-semibold text-ink", it.title, ip + ".title", "Title")}
+                              ${line("p", "mt-0.5 text-sm font-medium text-ink-soft", it.performer, ip + ".performer", "Who performs (optional)")}
+                              ${rich(it.description, "mt-1 text-sm leading-relaxed text-ink-soft", ip + ".description", "More detail (optional)")}
+                            </div>
+                            ${it.image
+                              ? html`<img src=${img(it.image)} alt=${it.imageAlt || ""} class="h-16 w-16 shrink-0 rounded-lg object-cover" />`
+                              : null}
+                          </article>`
+                        : html`<article key=${k} class="oik-row flex flex-col overflow-hidden rounded-2xl border border-sindoor-100 bg-white">
+                            ${rowBar(p + ".groups." + j + ".items", k, g.items)}
+                            ${it.image
+                              ? html`<img src=${img(it.image)} alt=${it.imageAlt || ""} class="aspect-[16/9] w-full object-cover" />`
+                              : null}
+                            <div class="flex flex-1 flex-col p-5">
+                              ${t("p", "text-sm font-semibold tabular-nums text-sindoor-600", it.time, ip + ".time", "Time")}
+                              ${line("h4", "mt-1 font-semibold text-ink", it.title, ip + ".title", "Title")}
+                              ${line("p", "mt-0.5 text-sm font-medium text-ink-soft", it.performer, ip + ".performer", "Who performs (optional)")}
+                              ${rich(it.description, "mt-3 text-sm leading-relaxed text-ink-soft", ip + ".description", "More detail (optional)")}
+                            </div>
+                          </article>`;
+                    })}
                     ${addBtn(p + ".groups." + j + ".items", "Add a performance")}
                   </div>
                 </div>`,
               )}
               ${addBtn(p + ".groups", "Add a group")}
             </div>`,
+            embedded,
           )}
         </div>`;
       }
       if (s.type === "menu") {
+        var anyNonVeg = (s.meals || []).some(function (m) {
+          return (m.items || []).some(function (x) { return x.nonVeg; });
+        });
         return html`<div key=${key}>
           ${shell(
             page,
@@ -1508,32 +1538,38 @@
             p,
             "note",
             "white",
-            html`<div class="grid gap-6 sm:grid-cols-2">
-              ${(s.meals || []).map(
-                (m, j) => html`<div key=${j} class="oik-row flex flex-col rounded-2xl border border-sindoor-100 bg-cream p-6">
-                  ${rowBar(p + ".meals", j, s.meals)}
-                  ${line("h3", "text-lg font-bold text-ink", m.name, p + ".meals." + j + ".name", "Meal name")}
-                  ${t("p", "mt-1 text-sm font-medium text-sindoor-600", m.time, p + ".meals." + j + ".time", "Time (optional)")}
-                  ${rich(m.note, "mt-2 text-sm leading-relaxed text-ink-soft", p + ".meals." + j + ".note", "A note about the meal (optional)")}
-                  <ul class="mt-4 space-y-2 text-ink-soft">
-                    ${(m.items || []).map(
-                      (it, k) => html`<li key=${k} class="oik-row flex items-start gap-2">
-                        ${rowBar(p + ".meals." + j + ".items", k, m.items)}
-                        <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-marigold-500" />
-                        <span>
-                          ${line("span", "", it.name, p + ".meals." + j + ".items." + k + ".name", "Dish")}${it.note ? html`<span class="text-sm"> (${it.note})</span>` : null}
-                          ${it.nonVeg
-                            ? html`<button type="button" class="oik-chip ml-1.5 rounded bg-sindoor-50 px-1.5 py-0.5 text-xs font-semibold text-sindoor-700" title="Click to mark as vegetarian" onClick=${toggleVeg(p + ".meals." + j + ".items." + k + ".nonVeg", false)}>non-veg</button>`
-                            : html`<button type="button" class="oik-vegbtn" title="Mark as meat or fish" onClick=${toggleVeg(p + ".meals." + j + ".items." + k + ".nonVeg", true)}>+ non-veg</button>`}
-                        </span>
-                      </li>`,
-                    )}
-                  </ul>
-                  ${addBtn(p + ".meals." + j + ".items", "Add a dish")}
-                </div>`,
-              )}
-              ${addBtn(p + ".meals", "Add a meal")}
+            html`<div>
+              <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                ${(s.meals || []).map(
+                  (m, j) => html`<div key=${j} class="oik-row flex flex-col rounded-2xl border border-sindoor-100 bg-cream p-6">
+                    ${rowBar(p + ".meals", j, s.meals)}
+                    ${line("h3", "text-lg font-bold text-ink", m.name, p + ".meals." + j + ".name", "Meal name")}
+                    ${t("p", "mt-1 text-sm font-medium text-sindoor-600", m.time, p + ".meals." + j + ".time", "Time (optional)")}
+                    ${rich(m.note, "mt-2 text-sm leading-relaxed text-ink-soft", p + ".meals." + j + ".note", "A note about the meal (optional)")}
+                    <ul class="mt-4 space-y-2 text-ink-soft">
+                      ${(m.items || []).map(
+                        (it, k) => html`<li key=${k} class="oik-row flex items-start gap-2">
+                          ${rowBar(p + ".meals." + j + ".items", k, m.items)}
+                          <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-marigold-500" />
+                          <span>
+                            ${line("span", "", it.name, p + ".meals." + j + ".items." + k + ".name", "Dish")}${it.note ? html`<span class="text-sm"> (${it.note})</span>` : null}
+                            ${it.nonVeg
+                              ? html`<button type="button" class="oik-chip ml-1.5 rounded bg-sindoor-50 px-1.5 py-0.5 text-xs font-semibold text-sindoor-700" title="Click to mark as vegetarian" onClick=${toggleVeg(p + ".meals." + j + ".items." + k + ".nonVeg", false)}>non-veg</button>`
+                              : html`<button type="button" class="oik-vegbtn" title="Mark as meat or fish" onClick=${toggleVeg(p + ".meals." + j + ".items." + k + ".nonVeg", true)}>+ non-veg</button>`}
+                          </span>
+                        </li>`,
+                      )}
+                    </ul>
+                    ${addBtn(p + ".meals." + j + ".items", "Add a dish")}
+                  </div>`,
+                )}
+                ${addBtn(p + ".meals", "Add a meal")}
+              </div>
+              ${anyNonVeg
+                ? html`<p class="mt-6 text-sm text-ink-soft">Everything is vegetarian unless marked <span class="font-semibold text-sindoor-700">non-veg</span>.</p>`
+                : null}
             </div>`,
+            embedded,
           )}
         </div>`;
       }
@@ -1541,6 +1577,17 @@
         var price = function (x) {
           return (x.price && x.price.trim()) || (x.amount === undefined || x.amount === null || x.amount === "" ? "" : x.amount === 0 ? "Free" : "$" + x.amount);
         };
+        var tiers = s.tiers || [];
+        var all = tiers.map(function (x, j) { return j; });
+        var isMember = function (j) { return /^member/.test(tiers[j].group || ""); };
+        // Once any ticket is a member price the page labels the two audiences.
+        var tierGroups = all.some(isMember)
+          ? [
+              { label: "Non-members", at: all.filter(function (j) { return !isMember(j); }) },
+              { label: "Members", at: all.filter(isMember) },
+            ].filter(function (g) { return g.at.length > 0; })
+          : [{ label: null, at: all }];
+        var hasPay = !!(s.qrImage || s.zelleEmail);
         return html`<div key=${key}>
           ${shell(
             page,
@@ -1548,36 +1595,57 @@
             p,
             "intro",
             "white",
-            html`<div>
-              ${page.part(p + ".hideDeadline", s.hideDeadline, "deadline note", line("p", "mb-6 rounded-xl border border-marigold-400 bg-marigold-300/30 px-5 py-3 font-medium text-ink", s.deadline, p + ".deadline", "A deadline note (optional)"))}
-              <div class="grid gap-4 sm:grid-cols-2">
-                ${(s.tiers || []).map(
-                  (x, j) => html`<div key=${j} class=${"oik-row flex flex-col rounded-2xl border bg-cream p-5 " + (x.highlight ? "border-sindoor-400 ring-2 ring-sindoor-200" : "border-sindoor-100")}>
-                    ${rowBar(p + ".tiers", j, s.tiers)}
-                    ${line("h4", "font-bold text-ink", x.name, p + ".tiers." + j + ".name", "Ticket name")}
-                    <p class="mt-3 flex flex-wrap items-baseline gap-x-1.5">
-                      ${x.price && x.price.trim() ? money(price(x), p + ".tiers." + j + ".price", "text") : money(price(x), p + ".tiers." + j + ".amount", "amount")}
-                      ${line("span", "text-sm text-ink-soft", x.unit, p + ".tiers." + j + ".unit", "per person (optional)")}
-                    </p>
-                    ${rich(x.description, "mt-3 text-sm leading-relaxed text-ink-soft", p + ".tiers." + j + ".description", "What the ticket includes (optional)")}
+            html`<div class=${"grid gap-8 " + (hasPay ? "lg:grid-cols-5 lg:items-start" : "")}>
+              <div class=${hasPay ? "lg:col-span-3" : ""}>
+                ${page.part(p + ".hideDeadline", s.hideDeadline, "deadline note", line("p", "mb-6 rounded-xl border border-marigold-400 bg-marigold-300/30 px-5 py-3 font-medium text-ink", s.deadline, p + ".deadline", "A deadline note (optional)"))}
+                ${tierGroups.map(
+                  (g, n) => html`<div key=${n} class="mb-6 last:mb-0">
+                    ${g.label ? html`<h3 class="mb-3 text-sm font-semibold tracking-wide text-ink-soft uppercase">${g.label}</h3>` : null}
+                    <div class=${"grid gap-4 " + (g.at.length === 3 ? "sm:grid-cols-3" : g.at.length >= 2 ? "sm:grid-cols-2" : "")}>
+                      ${g.at.map(function (j) {
+                        var x = tiers[j];
+                        return html`<div key=${j} class=${"oik-row flex flex-col rounded-2xl border bg-cream p-5 " + (x.highlight ? "border-sindoor-400 ring-2 ring-sindoor-200" : "border-sindoor-100")}>
+                          ${rowBar(p + ".tiers", j, tiers)}
+                          ${line("h4", "font-bold text-ink", x.name, p + ".tiers." + j + ".name", "Ticket name")}
+                          <p class="mt-3 flex flex-wrap items-baseline gap-x-1.5">
+                            ${x.price && x.price.trim() ? money(price(x), p + ".tiers." + j + ".price", "text") : money(price(x), p + ".tiers." + j + ".amount", "amount")}
+                            ${line("span", "text-sm text-ink-soft", x.unit, p + ".tiers." + j + ".unit", "per person (optional)")}
+                          </p>
+                          ${rich(x.description, "mt-3 text-sm leading-relaxed text-ink-soft", p + ".tiers." + j + ".description", "What the ticket includes (optional)")}
+                          ${(x.includes || []).length
+                            ? html`<ul class="mt-4 space-y-2 text-sm text-ink-soft">
+                                ${x.includes.map((inc, m) => html`<li key=${m} class="flex items-start gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-marigold-500" /><span>${inc}</span></li>`)}
+                              </ul>`
+                            : null}
+                        </div>`;
+                      })}
+                    </div>
                   </div>`,
                 )}
                 ${addBtn(p + ".tiers", "Add a ticket")}
+                ${s.url
+                  ? page.part(p + ".hideButton", s.hideButton, "button", html`<div class="mt-6">${t("span", "inline-block rounded-md bg-sindoor-600 px-6 py-3 font-semibold text-white", s.urlLabel, p + ".urlLabel", "Button text")}</div>`)
+                  : null}
+                ${page.part(p + ".hideNote", s.hideNote, "closing note", rich(s.note, "mt-5 text-sm leading-relaxed text-ink-soft", p + ".note", "A note (optional)"))}
               </div>
-              ${s.url
-                ? page.part(p + ".hideButton", s.hideButton, "button", html`<div class="mt-6">${t("span", "inline-block rounded-md bg-sindoor-600 px-6 py-3 font-semibold text-white", s.urlLabel, p + ".urlLabel", "Button text")}</div>`)
-                : null}
-              ${page.part(p + ".hideNote", s.hideNote, "closing note", rich(s.note, "mt-5 text-sm leading-relaxed text-ink-soft", p + ".note", "A note (optional)"))}
-              ${s.qrImage || s.zelleEmail
-                ? html`<div class="mt-6 rounded-2xl border border-sindoor-100 bg-cream p-6 text-center">
+              ${hasPay
+                ? html`<div class="rounded-2xl border border-sindoor-100 bg-cream p-6 text-center lg:col-span-2">
                     ${line("h3", "text-xl font-bold text-ink", s.paymentHeading, p + ".paymentHeading", "Payment heading (optional)")}
                     ${page.part(p + ".hideQr", s.hideQr, "QR code", html`<div>
-                    ${pic(p + ".qrImage", s.qrImage, p + ".qrAlt", s.qrAlt, "aspect-square w-full rounded-lg object-contain", null, "mx-auto mt-3 max-w-[220px]")}
-                    ${line("p", "mt-3 text-sm text-ink-soft", s.qrCaption, p + ".qrCaption", "Caption under the code (optional)")}
+                      ${pic(p + ".qrImage", s.qrImage, p + ".qrAlt", s.qrAlt, "aspect-square w-full rounded-lg bg-white object-contain p-2", null, "mx-auto mt-4 max-w-[200px]")}
+                      ${line("p", "mx-auto mt-3 max-w-[240px] text-sm text-ink-soft", s.qrCaption, p + ".qrCaption", "Caption under the code (optional)")}
                     </div>`)}
+                    ${s.zelleEmail
+                      ? html`<div class="mt-4">
+                          <p class="text-sm font-semibold tracking-wide text-ink-soft uppercase">Zelle email</p>
+                          ${t("p", "mt-1 text-base font-medium break-words text-ink sm:text-lg lg:text-base", s.zelleEmail, p + ".zelleEmail", "Zelle email")}
+                          <p class="mx-auto mt-3 max-w-[260px] text-sm leading-relaxed text-ink-soft">Scan the QR code or send to this email, and put your family name in the memo.</p>
+                        </div>`
+                      : null}
                   </div>`
                 : null}
             </div>`,
+            embedded,
           )}
         </div>`;
       }
@@ -1590,19 +1658,31 @@
             "intro",
             "cream",
             html`<div>
-              ${page.part(p + ".hideQr", s.hideQr, "QR code", pic(p + ".qrImage", s.qrImage, p + ".qrAlt", s.qrAlt, "aspect-square w-full rounded-lg object-contain", null, "mx-auto mb-4 max-w-[220px]"))}
-              <dl class="divide-y divide-sindoor-100 overflow-hidden rounded-2xl border border-sindoor-100 bg-white">
-                ${(s.methods || []).map(
-                  (m, j) => html`<div key=${j} class="oik-row grid gap-1 p-5">
-                    ${rowBar(p + ".methods", j, s.methods)}
-                    ${line("dt", "text-sm font-semibold tracking-wide text-ink-soft uppercase", m.label, p + ".methods." + j + ".label", "Label")}
-                    ${t("dd", "font-medium break-words text-ink", m.value, p + ".methods." + j + ".value", "Value")}
-                  </div>`,
-                )}
-              </dl>
-              ${addBtn(p + ".methods", "Add a payment method")}
-              ${page.part(p + ".hideNote", s.hideNote, "closing note", rich(s.note, "mt-4 text-sm leading-relaxed text-ink-soft", p + ".note", "A note (optional)"))}
+              <div class="grid gap-8 lg:grid-cols-5">
+                ${s.qrImage
+                  ? html`<div class="lg:col-span-2">
+                      ${page.part(p + ".hideQr", s.hideQr, "QR code", html`<div class="rounded-2xl border border-sindoor-100 bg-white p-6 text-center">
+                        ${pic(p + ".qrImage", s.qrImage, p + ".qrAlt", s.qrAlt, "aspect-square w-full rounded-lg object-contain", null, "mx-auto max-w-[260px]")}
+                        ${line("p", "mt-3 text-sm text-ink-soft", s.qrCaption, p + ".qrCaption", "Caption under the code (optional)")}
+                      </div>`)}
+                    </div>`
+                  : null}
+                <div class=${s.qrImage ? "lg:col-span-3" : "lg:col-span-5"}>
+                  <dl class="divide-y divide-sindoor-100 overflow-hidden rounded-2xl border border-sindoor-100 bg-white">
+                    ${(s.methods || []).map(
+                      (m, j) => html`<div key=${j} class="oik-row grid gap-1 p-5 sm:grid-cols-3 sm:gap-4">
+                        ${rowBar(p + ".methods", j, s.methods)}
+                        ${line("dt", "text-sm font-semibold tracking-wide text-ink-soft uppercase", m.label, p + ".methods." + j + ".label", "Label")}
+                        ${t("dd", "font-medium break-words text-ink sm:col-span-2", m.value, p + ".methods." + j + ".value", "Value")}
+                      </div>`,
+                    )}
+                  </dl>
+                  ${addBtn(p + ".methods", "Add a payment method")}
+                </div>
+              </div>
+              ${page.part(p + ".hideNote", s.hideNote, "closing note", rich(s.note, "mt-6 text-sm leading-relaxed text-ink-soft", p + ".note", "A note (optional)"))}
             </div>`,
+            embedded,
           )}
         </div>`;
       }
@@ -1614,16 +1694,19 @@
             p,
             "intro",
             "white",
-            html`<div class="grid grid-cols-2 gap-3">
+            html`<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
               ${(s.photos || []).map(
                 (ph, j) => pic(p + ".photos." + j + ".image", ph.image, p + ".photos." + j + ".alt", ph.alt, "aspect-[4/3] w-full rounded-2xl object-cover", j, "", rowBar(p + ".photos", j, s.photos)),
               )}
               ${addBtn(p + ".photos", "Add a photo")}
             </div>`,
+            embedded,
           )}
         </div>`;
       }
       if (s.type === "faq") {
+        var qs = s.items || [];
+        var half = Math.ceil(qs.length / 2);
         return html`<div key=${key}>
           ${shell(
             page,
@@ -1631,53 +1714,89 @@
             p,
             null,
             "cream",
-            html`<div class="divide-y divide-sindoor-100 border-y border-sindoor-100">
-              ${(s.items || []).map(
-                (q, j) => html`<div key=${j} class="oik-row py-4">
-                  ${rowBar(p + ".items", j, s.items)}
-                  ${line("p", "font-semibold text-ink", q.question, p + ".items." + j + ".question", "Question")}
-                  ${rich(q.answer, "mt-2 leading-relaxed text-ink-soft", p + ".items." + j + ".answer", "Answer")}
-                </div>`,
-              )}
+            html`<div>
+              <div class="grid items-start gap-x-8 lg:grid-cols-2">
+                ${[[0, half], [half, qs.length]]
+                  .filter(function (r) { return r[1] > r[0]; })
+                  .map(
+                    (r, c) => html`<div key=${c} class="divide-y divide-sindoor-100 border-y border-sindoor-100 max-lg:last:border-t-0">
+                      ${qs.slice(r[0], r[1]).map(function (q, n) {
+                        var j = r[0] + n;
+                        return html`<div key=${j} class="oik-row py-4">
+                          ${rowBar(p + ".items", j, qs)}
+                          ${line("p", "font-semibold text-ink", q.question, p + ".items." + j + ".question", "Question")}
+                          ${rich(q.answer, "mt-2 leading-relaxed text-ink-soft", p + ".items." + j + ".answer", "Answer")}
+                        </div>`;
+                      })}
+                    </div>`,
+                  )}
+              </div>
               ${addBtn(p + ".items", "Add a question")}
             </div>`,
+            embedded,
           )}
         </div>`;
       }
       return null;
     }
 
+    // Does this section sit next to the one after it in a shared row?
+    function pairs(i) {
+      var a = sections[i] && sections[i].type;
+      var b = sections[i + 1] && sections[i + 1].type;
+      return (a === "schedule" && b === "programs") || (a === "programs" && b === "schedule");
+    }
+    function sec(i, embedded) {
+      var s = sections[i];
+      return html`<div key=${"w" + i} class="oik-sec" data-oik-section=${i}>${sectionBar(s, i)}${renderSection(s, i, embedded)}</div>`;
+    }
+
     return html`<article onClickCapture=${onPageClick} onMouseDownCapture=${awayFromDate}>
       <header class="alpona-wash overflow-hidden border-b border-sindoor-100 bg-cream">
-        <div class="mx-auto w-full max-w-5xl px-5 py-10">
-          ${line("h1", "display-heading text-5xl text-ink", d.title, "title", "Event title")}
-          ${top("titleBengali", "Bengali title", line("p", "mt-2 text-2xl text-sindoor-700", d.titleBengali, "titleBengali", "Bengali title (optional)"))}
-          ${top("summary", "introduction", line("p", "mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft", d.summary, "summary", "A short introduction"))}
-          <dl class="mt-8 grid gap-6 sm:grid-cols-3">
-            <div>
-              <dt class="text-xs font-semibold tracking-wide text-ink-soft uppercase">When</dt>
-              <dd class="relative mt-1 font-medium text-ink">
-                ${page.when(d)}
-                ${top("time", "time", t("span", "block font-normal text-ink-soft", d.time, "time", "Time"))}
-              </dd>
-            </div>
-            <div class="sm:col-span-2">
-              <dt class="text-xs font-semibold tracking-wide text-ink-soft uppercase">Where</dt>
-              <dd class="mt-1 font-medium text-ink">
-                ${top("venue", "venue", line("span", "", d.venue, "venue", "Venue"))}
-                ${top("address", "address", t("span", "block font-normal text-ink-soft", d.address, "address", "Address"))}
-              </dd>
-            </div>
-          </dl>
-          ${top("image", "main picture", pic("image", d.image, "imageAlt", d.imageAlt, "aspect-[4/3] w-full rounded-[2rem] object-cover shadow-card", null, "mt-8"))}
+        <div class=${"mx-auto grid w-full max-w-5xl items-center gap-10 px-5 py-12 sm:px-8 sm:py-16 " + (d.image ? "lg:grid-cols-[1.05fr_.95fr] lg:py-20" : "")}>
+          <div>
+            <span class="eyebrow">&larr; All events</span>
+            ${line("h1", "display-heading mt-6 text-5xl text-ink sm:text-6xl", d.title, "title", "Event title")}
+            ${top("titleBengali", "Bengali title", line("p", "mt-2 text-2xl text-sindoor-700", d.titleBengali, "titleBengali", "Bengali title (optional)"))}
+            ${top("summary", "introduction", line("p", "mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft", d.summary, "summary", "A short introduction"))}
+            <dl class="mt-8 grid gap-6 sm:grid-cols-3">
+              <div>
+                <dt class="text-xs font-semibold tracking-wide text-ink-soft uppercase">When</dt>
+                <dd class="relative mt-1 font-medium text-ink">
+                  ${page.when(d)}
+                  ${top("time", "time", t("span", "block font-normal text-ink-soft", d.time, "time", "Time"))}
+                </dd>
+              </div>
+              <div class="sm:col-span-2">
+                <dt class="text-xs font-semibold tracking-wide text-ink-soft uppercase">Where</dt>
+                <dd class="mt-1 font-medium text-ink">
+                  ${top("venue", "venue", line("span", "", d.venue, "venue", "Venue"))}
+                  ${top("address", "address", t("span", "block font-normal text-ink-soft", d.address, "address", "Address"))}
+                </dd>
+              </div>
+            </dl>
+          </div>
+          ${d.image
+            ? top("image", "main picture", html`<div class="relative">
+                <div class="absolute -top-5 -right-5 h-full w-full rounded-[2rem] bg-marigold-300/55" aria-hidden="true"></div>
+                ${pic("image", d.image, "imageAlt", d.imageAlt, "relative aspect-[4/3] w-full rounded-[2rem] object-cover shadow-card", null, "relative")}
+              </div>`)
+            : null}
         </div>
       </header>
       ${(function () {
         var out = [];
-        sections.forEach(function (s, i) {
+        for (var i = 0; i < sections.length; i++) {
           out.push(addStrip(i));
-          out.push(html`<div key=${"w" + i} class="oik-sec" data-oik-section=${i}>${sectionBar(s, i)}${renderSection(s, i)}</div>`);
-        });
+          if (pairs(i)) {
+            out.push(html`<section key=${"pair" + i} class="border-t border-sindoor-100 py-12 sm:py-14">
+              <div class="mx-auto grid w-full max-w-5xl gap-12 px-5 sm:px-8 lg:grid-cols-2 lg:gap-14">${sec(i, true)}${sec(i + 1, true)}</div>
+            </section>`);
+            i++;
+          } else {
+            out.push(sec(i, false));
+          }
+        }
         out.push(addStrip(sections.length));
         return out;
       })()}
