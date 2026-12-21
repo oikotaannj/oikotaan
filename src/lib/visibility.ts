@@ -4,7 +4,7 @@
  * block stays in the file so it can be shown again, and the published page
  * never sees it.
  *
- * Only the event page uses this. The registration prices are read from the
+ * The event page, homepage and Community Impact use this. The registration prices are read from the
  * raw data on purpose: hiding a ticket box must not stop the form charging it.
  */
 export function withoutHidden<T>(value: T): T {

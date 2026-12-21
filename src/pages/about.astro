@@ -10,7 +10,7 @@ const aboutEntry = await getEntry("about", "about");
 if (!aboutEntry) {
   throw new Error("src/content/about.yaml is missing its top-level `mission:` key");
 }
-const { mission } = aboutEntry.data;
+const { mission, headings, hide } = aboutEntry.data;
 
 const incorporatedDate = formatDate(new Date(site.incorporated.date));
 const exemptDate = formatDate(new Date(site.taxExempt.effectiveDate));
@@ -21,18 +21,21 @@ const exemptDate = formatDate(new Date(site.taxExempt.effectiveDate));
   description="Oikotaan's mission, and its legal and tax-exempt status as a New Jersey nonprofit corporation."
 >
   <Container class="py-12 sm:py-16">
-    <p class="eyebrow">Our story</p>
-    <h1 class="display-heading mt-3 text-5xl text-ink sm:text-6xl">About {site.name}</h1>
+    {!hide.eyebrow && <p class="eyebrow">{headings.eyebrow}</p>}
+    <h1 class="display-heading mt-3 text-5xl text-ink sm:text-6xl">{headings.title}</h1>
 
+    {!hide.mission && (
     <section class="mt-10">
       <h2 class="display-heading text-3xl text-ink"><Inline text={mission.heading} /></h2>
       <p class="mt-4 text-lg leading-relaxed text-ink-soft"><Inline text={mission.body} /></p>
     </section>
+    )}
 
+    {!hide.status && (
     <section
       class="mt-14 rounded-[2rem] border border-sindoor-100 bg-paper p-8 shadow-card sm:p-10"
     >
-      <h2 class="text-xl font-bold text-ink">Nonprofit status</h2>
+      <h2 class="text-xl font-bold text-ink">{headings.statusHeading}</h2>
       <p class="mt-2 text-sm text-ink-soft">
         {site.legalName} is a tax-exempt public charity. Donations are deductible to the extent allowed
         by law.
@@ -70,15 +73,18 @@ const exemptDate = formatDate(new Date(site.taxExempt.effectiveDate));
         </div>
       </dl>
     </section>
+    )}
 
+    {!hide.contact && (
     <section class="mt-10">
       <p class="text-ink-soft">
-        Questions about our nonprofit status or documentation? Email
+        {headings.question}
         <a href={`mailto:${site.email}`} class="font-medium text-sindoor-700 hover:underline">
           {site.email}
         </a>
         .
       </p>
     </section>
+    )}
   </Container>
 </BaseLayout>

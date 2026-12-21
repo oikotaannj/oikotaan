@@ -22,6 +22,9 @@ media_libraries:
 collections:
   - name: pages
     label: Pages
+    description: >-
+      Click any text on the page to type right there, and hover a picture or a
+      box for more. Save makes a draft; nothing is public until you click Publish.
     files:
       - name: home
         label: Homepage
@@ -45,6 +48,7 @@ collections:
               - { name: icon, label: Icon, widget: select, options: [flame, book, heart] }
               - { name: title, label: Title, widget: markdown, buttons: [bold, italic], editor_components: [] }
               - { name: description, label: Description, widget: markdown, buttons: [bold, italic], editor_components: [] }
+              - { name: hidden, label: Hide on the website, widget: boolean, default: false, hint: "Keeps it on the form but off the published page. Turn it off to show it again." }
           - name: gallery
             label: Community photos
             widget: list
@@ -52,12 +56,47 @@ collections:
             fields:
               - { name: image, label: Photo, widget: image }
               - { name: alt, label: Describe the photo, widget: string }
+              - { name: hidden, label: Hide on the website, widget: boolean, default: false, hint: "Keeps it on the form but off the published page. Turn it off to show it again." }
           - name: contact
             label: Contact invitation
             widget: object
             fields:
               - { name: heading, label: Heading, widget: markdown, buttons: [bold, italic], editor_components: [] }
               - { name: body, label: Message, widget: markdown, buttons: [bold, italic], editor_components: [] }
+          - name: headings
+            label: Titles and labels
+            widget: object
+            fields:
+              - { name: eyebrow, label: Small line above the Bengali name, widget: string, required: false }
+              - { name: primaryButton, label: First button, widget: string, required: false }
+              - { name: secondaryButton, label: Second button, widget: string, required: false }
+              - { name: nextGathering, label: Label on the featured event card, widget: string, required: false }
+              - { name: programsEyebrow, label: Small line above the boxes, widget: string, required: false }
+              - { name: programsHeading, label: Heading above the boxes, widget: string, required: false }
+              - { name: eventsEyebrow, label: Small line above events, widget: string, required: false }
+              - { name: eventsHeading, label: Events heading, widget: string, required: false }
+              - { name: eventsLink, label: Link to all events, widget: string, required: false }
+              - { name: galleryEyebrow, label: Small line above photos, widget: string, required: false }
+              - { name: galleryHeading, label: Photos heading, widget: string, required: false }
+              - { name: galleryIntro, label: Sentence beside the photos heading, widget: string, required: false }
+          - name: hide
+            label: Hide parts of the page
+            widget: object
+            fields:
+              - { name: eyebrow, label: Small line at the top, widget: boolean, default: false, required: false }
+              - { name: kicker, label: Bengali name, widget: boolean, default: false, required: false }
+              - { name: description, label: Introduction, widget: boolean, default: false, required: false }
+              - { name: primaryButton, label: First button, widget: boolean, default: false, required: false }
+              - { name: secondaryButton, label: Second button, widget: boolean, default: false, required: false }
+              - { name: image, label: Main photo, widget: boolean, default: false, required: false }
+              - { name: featured, label: Featured event card, widget: boolean, default: false, required: false }
+              - { name: programsTitle, label: Title above the boxes, widget: boolean, default: false, required: false }
+              - { name: programs, label: The whole boxes section, widget: boolean, default: false, required: false }
+              - { name: eventsTitle, label: Small line and link above events, widget: boolean, default: false, required: false }
+              - { name: events, label: The whole events section, widget: boolean, default: false, required: false }
+              - { name: galleryTitle, label: Title above the photos, widget: boolean, default: false, required: false }
+              - { name: gallery, label: The whole photos section, widget: boolean, default: false, required: false }
+              - { name: contact, label: Contact invitation, widget: boolean, default: false, required: false }
 
       - name: about
         label: About page
@@ -70,6 +109,41 @@ collections:
             fields:
               - { name: heading, label: Heading, widget: markdown, buttons: [bold, italic], editor_components: [] }
               - { name: body, label: Mission statement, widget: markdown, buttons: [bold, italic], editor_components: [] }
+          - name: headings
+            label: Titles and labels
+            widget: object
+            fields:
+              - { name: eyebrow, label: Small line at the top, widget: string, required: false }
+              - { name: title, label: Page title, widget: string, required: false }
+              - { name: statusHeading, label: Heading of the nonprofit box, widget: string, required: false }
+              - { name: question, label: Question above the email address, widget: string, required: false }
+          - name: hide
+            label: Hide parts of the page
+            widget: object
+            fields:
+              - { name: eyebrow, label: Small line at the top, widget: boolean, default: false, required: false }
+              - { name: mission, label: Mission, widget: boolean, default: false, required: false }
+              - { name: status, label: Nonprofit status box, widget: boolean, default: false, required: false }
+              - { name: contact, label: Email line, widget: boolean, default: false, required: false }
+
+      - name: impactPage
+        label: Community Impact page
+        file: src/content/impact-page.yaml
+        preview_path: /impact/
+        fields:
+          - name: headings
+            label: Titles and labels
+            widget: object
+            fields:
+              - { name: eyebrow, label: Small line at the top, widget: string, required: false }
+              - { name: title, label: Page title, widget: string, required: false }
+              - { name: intro, label: Introduction, widget: string, required: false }
+          - name: hide
+            label: Hide parts of the page
+            widget: object
+            fields:
+              - { name: eyebrow, label: Small line at the top, widget: boolean, default: false, required: false }
+              - { name: intro, label: Introduction, widget: boolean, default: false, required: false }
 
   - name: events
     label: Events
@@ -77,7 +151,7 @@ collections:
     description: >-
       Click any text on the page to type right there. Hover a picture, a
       section or a dish for more, and click a price or the date to change it.
-      To choose a different picture, click "Open the full form". Save makes a
+      To change a picture, hover it and click "Replace picture". Save makes a
       draft with a preview link. Nothing is public until you click Publish.
     folder: src/content/events
     create: true
@@ -156,6 +230,8 @@ collections:
             widget: object
             summary: "Story — {{fields.heading}}"
             fields:
+              - { name: eyebrow, label: Small line above the heading, widget: string, required: false, default: "Our story" }
+              - { name: hideEyebrow, label: Hide that small line, widget: boolean, default: false, required: false }
               - { name: heading, label: Heading, widget: markdown, buttons: [bold, italic], editor_components: [] }
               - { name: body, label: Text, widget: markdown, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [] }
               - { name: image, label: Photo, widget: image, required: false }
@@ -414,6 +490,9 @@ collections:
   - name: impact
     label: Community Impact
     label_singular: Impact entry
+    description: >-
+      Click any text on the page to type right there, and hover a picture or a
+      box for more. Save makes a draft; nothing is public until you click Publish.
     folder: src/content/impact
     create: true
     duplicate: true
@@ -455,5 +534,6 @@ collections:
         fields:
           - { name: image, label: Photo, widget: image }
           - { name: alt, label: Describe the photo, widget: string }
+          - { name: hidden, label: Hide on the website, widget: boolean, default: false, hint: "Keeps it on the form but off the published page. Turn it off to show it again." }
       - { name: draft, label: Hide from the website, widget: boolean, default: true }
       - { name: body, label: Details, widget: markdown, required: false }

@@ -28,3 +28,31 @@ gallery:
 contact:
   heading: Say hello
   body: New to the area, curious about Bengali classes for your children, or looking to volunteer? Send us a note and one of us will reply. We are all volunteers, so give us a few days.
+headings:
+  eyebrow: "Bengali culture · New Jersey"
+  primaryButton: "Explore upcoming events"
+  secondaryButton: "Discover our story"
+  nextGathering: "Next gathering"
+  programsEyebrow: "What brings us together"
+  programsHeading: "Culture is something we practice together."
+  eventsEyebrow: "Gather with us"
+  eventsHeading: "Coming up"
+  eventsLink: "See all events →"
+  galleryEyebrow: "From our community"
+  galleryHeading: "Moments worth sharing."
+  galleryIntro: "Pujas, performances, volunteering and the small moments between them."
+hide:
+  eyebrow: false
+  kicker: false
+  description: false
+  primaryButton: false
+  secondaryButton: false
+  image: false
+  featured: false
+  programsTitle: false
+  programs: false
+  eventsTitle: false
+  events: false
+  galleryTitle: false
+  gallery: false
+  contact: false

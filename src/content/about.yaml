@@ -1,3 +1,13 @@
 mission:
   heading: Our mission
   body: Oikotaan Association of USA is steadfastly committed to advancing cultural awareness, fostering enduring social harmony, and uplifting underserved communities both locally and globally. We fulfill this mission through dedicated cultural exchange programs, festivals, and educational initiatives that honor and celebrate diversity.
+headings:
+  eyebrow: "Our story"
+  title: "About Oikotaan"
+  statusHeading: "Nonprofit status"
+  question: "Questions about our nonprofit status or documentation? Email"
+hide:
+  eyebrow: false
+  mission: false
+  status: false
+  contact: false

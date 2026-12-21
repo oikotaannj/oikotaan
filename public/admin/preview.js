@@ -1,5 +1,6 @@
 /**
- * Edit the event page where it stands.
+ * Edit the site's pages where they stand: events, the homepage, About and
+ * Community Impact.
  *
  * The editor already redraws the event page beside its form. This script makes
  * that page the editor: click a heading, a line or a paragraph and type right
@@ -66,6 +67,10 @@
       ".oik-panel{position:absolute;top:26px;left:50%;transform:translateX(-50%);z-index:40;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:min(560px,92vw);padding:10px;border-radius:12px;background:#2a1a12;box-shadow:0 10px 30px rgba(0,0,0,.35)}",
       ".oik-panel button{height:32px;padding:0 12px;font-weight:600}",
       ".oik-busy:after{content:'Working on it…';position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:90;padding:8px 16px;border-radius:999px;background:#f59e0b;color:#2a1a12;font:700 13px Manrope,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)}",
+      ".oik-part{position:relative}",
+      ".oik-eye{position:absolute;top:-12px;right:0;z-index:35;opacity:0;cursor:pointer;border:0;border-radius:999px;padding:3px 10px;background:#2a1a12;color:#fff;font:700 11px Manrope,system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25)}",
+      ".oik-part:hover:not(:has(.oik-part:hover))>.oik-eye,.oik-part[data-hid]>.oik-eye,.oik-eye:focus{opacity:1}",
+      ".oik-part[data-hid]>*:not(.oik-eye){opacity:.3;filter:grayscale(1)}",
       ".oik-pic{position:relative}",
       ".oik-picbar{position:absolute;left:10px;right:10px;bottom:10px;z-index:20;display:none;align-items:center;gap:8px;padding:6px;border-radius:12px;background:rgba(42,26,18,.93);color:#fff;font:600 12px Manrope,system-ui,sans-serif}",
       ".oik-pic:hover>.oik-picbar,.oik-picbar:focus-within{display:flex}",
@@ -74,6 +79,9 @@
       ".oik-alt{flex:1;min-width:0;padding:5px 8px;border-radius:6px;background:rgba(255,255,255,.14);color:#fff;font:500 12px Manrope,system-ui,sans-serif;white-space:nowrap;overflow:hidden}",
       ".oik-alt:focus{background:#fff;color:#2a1a12;white-space:normal}",
       ".oik-chip{cursor:pointer;border:0;font:inherit}",
+      ".oik-icon{cursor:pointer;border:1px dashed #c2410c;border-radius:6px;background:transparent;color:#9a3412;padding:0 6px;font:600 11px Manrope,system-ui,sans-serif;opacity:0}",
+      ".oik-icon.on{border-style:solid;background:#fde7cf}",
+      ".oik-row:hover .oik-icon{opacity:1}",
       ".oik-vegbtn{cursor:pointer;margin-left:6px;border:1px dashed #c2410c;border-radius:6px;background:transparent;color:#9a3412;padding:0 6px;font:600 11px Manrope,system-ui,sans-serif;opacity:0}",
       "li:hover>span>.oik-vegbtn{opacity:1}",
       ".oik-datebox{position:absolute;z-index:40;margin-top:8px;padding:12px;border-radius:12px;background:#2a1a12;color:#fff;font:600 12px Manrope,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);display:grid;gap:8px}",
@@ -176,7 +184,15 @@
         reveal(doc, path);
       },
       function () {
-        return findField(path);
+        var f = findField(path);
+        if (f) return f;
+        // The first box of a row or a group can sit above the part of the form
+        // on screen, and the editor only draws what is on screen, so show the
+        // top of whichever holds it.
+        var m = path.match(/^(.*)\.(\d+)\.[^.]+$/);
+        var l = m && listOf(m[1]);
+        var row = l ? l.children[+m[2]] : findField(path.replace(/\.[^.]+$/, ""));
+        return row && { scrollIntoView: function () { row.scrollIntoView({ block: "start" }); } };
       },
     );
   }
@@ -248,6 +264,19 @@
       if (!sw) return;
       var on = sw.getAttribute("aria-checked") === "true" || sw.checked === true;
       if (on !== want) sw.click();
+    });
+  }
+
+  // A short list of choices is drawn in the form as radio buttons.
+  function commitChoice(doc, path, value) {
+    return keepFocus(doc, null, async function () {
+      var r = await control(doc, path, "[role=radio], input[type=radio]");
+      if (!r) return;
+      var all = Array.prototype.slice.call(findField(path).querySelectorAll("[role=radio], input[type=radio]"));
+      var want = all.filter(function (x) {
+        return (x.value || x.getAttribute("data-value") || x.textContent || "").trim() === value;
+      })[0];
+      if (want) want.click();
     });
   }
 
@@ -681,7 +710,9 @@
     </section>`;
   }
 
-  function EventPreview(props) {
+  // What every editable page shares: the form drawer, the pictures, the rows of
+  // a list, the date box and the bar at the bottom.
+  function usePage(props) {
     var R = React();
     var formOpen = R.useState(false);
     var addAt = R.useState(null);
@@ -723,7 +754,6 @@
       var a = getAsset(src);
       return (a && a.url) || src;
     };
-    var sections = d.sections || [];
 
     // Open the form at one box. Used where a thing cannot be typed on the page.
     function choosePicture(path) {
@@ -761,14 +791,6 @@
         }, doc);
       };
     }
-    function toggleVeg(path, want) {
-      return function (e) {
-        var doc = e.currentTarget.ownerDocument;
-        enqueue(function () {
-          return commitToggle(doc, null, path, want);
-        });
-      };
-    }
     function dateField(path, label, value, allowEmpty) {
       return html`<label class="grid gap-1">${label}
         <input type="date" defaultValue=${value ? String(value).slice(0, 10) : ""} onChange=${function (e) {
@@ -781,6 +803,90 @@
           });
         }} />
       </label>`;
+    }
+    // The small bar on a row of a list (a dish, a time, a question): move it up
+    // or down, or remove it. A row is removed only after a second click.
+    function rowBar(path, i, list) {
+      var count = (list || []).length;
+      var hid = !!(list && list[i] && list[i].hidden);
+      var key = path + "#" + i;
+      var asking = delAt[0] === key;
+      function run(fn) {
+        return function (e) {
+          var doc = e.currentTarget.ownerDocument;
+          delAt[1](null);
+          enqueue(function () {
+            return fn(doc);
+          }, doc);
+        };
+      }
+      return html`<div class=${"oik-rowbar" + (asking ? " open" : "")} data-hid=${hid ? "1" : null}>
+        ${hid ? html`<span class="oik-hidtag">Hidden</span>` : null}
+        ${asking
+          ? html`<span>Remove?</span>
+              <button type="button" class="oik-danger" onClick=${run(function (doc) { return removeItem(doc, path, i); })}>Yes</button>
+              <button type="button" onClick=${function () { delAt[1](null); }}>No</button>`
+          : html`<button type="button" title="Move up" disabled=${i === 0} onClick=${run(function (doc) { return pressItem(doc, path, i, "[data-action=move-up]"); })}>↑</button>
+              <button type="button" title="Move down" disabled=${i === count - 1} onClick=${run(function (doc) { return pressItem(doc, path, i, "[data-action=move-down]"); })}>↓</button>
+              <button type="button" title=${hid ? "Show on the website" : "Hide from the website"} onClick=${toggleHidden(path + "." + i + ".hidden", !hid)}>${hid ? "Show" : "Hide"}</button>
+              <button type="button" title="Remove" onClick=${function () { delAt[1](key); addAt[1](null); }}>✕</button>`}
+      </div>`;
+    }
+    function addBtn(path, label) {
+      return html`<button type="button" class="oik-addrow" onClick=${function (e) {
+        var doc = e.currentTarget.ownerDocument;
+        enqueue(function () {
+          return addRow(doc, path);
+        }, doc);
+      }}>+ ${label}</button>`;
+    }
+
+    // Any part of a page that can be left off the site: hover it for Hide.
+    function part(path, hid, what, body, cls) {
+      return html`<div class=${"oik-part " + (cls || "")} data-hid=${hid ? "1" : null}>
+        <button type="button" class="oik-eye" onClick=${toggleHidden(path, !hid)}>${(hid ? "Show " : "Hide ") + what}</button>
+        ${body}
+      </div>`;
+    }
+    // The date as the page shows it, with its own small box for changing it.
+    function when(d) {
+      return html`<span data-oik-when="1" class="cursor-pointer rounded-md hover:bg-white/60" tabindex="0" title="Click to change the date" onClick=${function () { dateOpen[1](!dateOpen[0]); }}>${dateText(d.date, d.endDate) || "Pick a date"}</span>
+        ${dateOpen[0]
+          ? html`<div class="oik-datebox">
+              ${dateField("date", "Start date", d.date, false)}
+              ${dateField("endDate", "End date (leave empty for a one-day event)", d.endDate, true)}
+              <button type="button" onClick=${function () { dateOpen[1](false); }}>Done</button>
+            </div>`
+          : null}`;
+    }
+    function bar(hint) {
+      return html`<div class="oik-bar">
+        <button type="button" onClick=${function () { formOpen[1](!formOpen[0]); }}>${formOpen[0] ? "Back to the page" : "Open the full form"}</button>
+        <span>${formOpen[0] ? "Everything on the page is also here in the form." : hint}</span>
+      </div>`;
+    }
+    return { d: d, part: part, addAt: addAt, delAt: delAt, onPageClick: onPageClick, awayFromDate: awayFromDate, pic: pic, choosePicture: choosePicture, toggleHidden: toggleHidden, rowBar: rowBar, addBtn: addBtn, when: when, bar: bar };
+  }
+
+  function EventPreview(props) {
+    var page = usePage(props);
+    var d = page.d;
+    var sections = d.sections || [];
+    var addAt = page.addAt;
+    var delAt = page.delAt;
+    var onPageClick = page.onPageClick;
+    var awayFromDate = page.awayFromDate;
+    var pic = page.pic;
+    var toggleHidden = page.toggleHidden;
+    var rowBar = page.rowBar;
+    var addBtn = page.addBtn;
+    function toggleVeg(path, want) {
+      return function (e) {
+        var doc = e.currentTarget.ownerDocument;
+        enqueue(function () {
+          return commitToggle(doc, null, path, want);
+        });
+      };
     }
     var SECTION_CHIPS = SECTION_TYPES;
     function addStrip(i) {
@@ -828,50 +934,13 @@
       </div>`;
     }
 
-    // The small bar on a row of a list (a dish, a time, a question): move it up
-    // or down, or remove it. A row is removed only after a second click.
-    function rowBar(path, i, list) {
-      var count = (list || []).length;
-      var hid = !!(list && list[i] && list[i].hidden);
-      var key = path + "#" + i;
-      var asking = delAt[0] === key;
-      function run(fn) {
-        return function (e) {
-          var doc = e.currentTarget.ownerDocument;
-          delAt[1](null);
-          enqueue(function () {
-            return fn(doc);
-          }, doc);
-        };
-      }
-      return html`<div class=${"oik-rowbar" + (asking ? " open" : "")} data-hid=${hid ? "1" : null}>
-        ${hid ? html`<span class="oik-hidtag">Hidden</span>` : null}
-        ${asking
-          ? html`<span>Remove?</span>
-              <button type="button" class="oik-danger" onClick=${run(function (doc) { return removeItem(doc, path, i); })}>Yes</button>
-              <button type="button" onClick=${function () { delAt[1](null); }}>No</button>`
-          : html`<button type="button" title="Move up" disabled=${i === 0} onClick=${run(function (doc) { return pressItem(doc, path, i, "[data-action=move-up]"); })}>↑</button>
-              <button type="button" title="Move down" disabled=${i === count - 1} onClick=${run(function (doc) { return pressItem(doc, path, i, "[data-action=move-down]"); })}>↓</button>
-              <button type="button" title=${hid ? "Show on the website" : "Hide from the website"} onClick=${toggleHidden(path + "." + i + ".hidden", !hid)}>${hid ? "Show" : "Hide"}</button>
-              <button type="button" title="Remove" onClick=${function () { delAt[1](key); addAt[1](null); }}>✕</button>`}
-      </div>`;
-    }
-    function addBtn(path, label) {
-      return html`<button type="button" class="oik-addrow" onClick=${function (e) {
-        var doc = e.currentTarget.ownerDocument;
-        enqueue(function () {
-          return addRow(doc, path);
-        }, doc);
-      }}>+ ${label}</button>`;
-    }
-
     function renderSection(s, i) {
       var p = "sections." + i;
       var key = "s" + i;
       if (s.type === "story") {
         return html`<section key=${key} class="border-t border-sindoor-100 bg-white py-10">
           <div class="mx-auto w-full max-w-5xl px-5">
-            <p class="eyebrow">Our story</p>
+            ${page.part(p + ".hideEyebrow", s.hideEyebrow, "small line", t("p", "eyebrow", s.eyebrow === undefined ? "Our story" : s.eyebrow, p + ".eyebrow", "Small line"))}
             ${line("h2", "display-heading mt-3 text-3xl text-ink", s.heading, p + ".heading", "Section heading")}
             ${rich(s.body, "mt-5 text-lg leading-relaxed text-ink-soft", p + ".body", "Write the story here")}
             ${pic(p + ".image", s.image, p + ".imageAlt", s.imageAlt, "aspect-[4/3] w-full rounded-[2rem] object-cover shadow-card", null, "mt-6")}
@@ -1126,14 +1195,7 @@
             <div>
               <dt class="text-xs font-semibold tracking-wide text-ink-soft uppercase">When</dt>
               <dd class="relative mt-1 font-medium text-ink">
-                <span data-oik-when="1" class="cursor-pointer rounded-md hover:bg-white/60" tabindex="0" title="Click to change the date" onClick=${function () { dateOpen[1](!dateOpen[0]); }}>${dateText(d.date, d.endDate) || "Pick a date"}</span>
-                ${dateOpen[0]
-                  ? html`<div class="oik-datebox">
-                      ${dateField("date", "Start date", d.date, false)}
-                      ${dateField("endDate", "End date (leave empty for a one-day event)", d.endDate, true)}
-                      <button type="button" onClick=${function () { dateOpen[1](false); }}>Done</button>
-                    </div>`
-                  : null}
+                ${page.when(d)}
                 ${t("span", "block font-normal text-ink-soft", d.time, "time", "Time")}
               </dd>
             </div>
@@ -1157,12 +1219,235 @@
         out.push(addStrip(sections.length));
         return out;
       })()}
-      <div class="oik-bar">
-        <button type="button" onClick=${function () { formOpen[1](!formOpen[0]); }}>${formOpen[0] ? "Back to the page" : "Open the full form"}</button>
-        <span>${formOpen[0] ? "Everything on the page is also here in the form." : "Click any text to edit it. Hover a picture, a section or a dish for more."}</span>
-      </div>
+      ${page.bar("Click any text to edit it. Hover a picture, a section or a dish for more.")}
     </article>`;
   }
 
+  /* ---- the homepage, the About page and Community Impact ---- */
+
+  // Text that lives in code, such as the legal details, is drawn greyed.
+  function frame(page, body) {
+    return html`<div onClickCapture=${page.onPageClick} onMouseDownCapture=${page.awayFromDate}>
+      ${body}
+      ${page.bar("Click any text to edit it. Hover any part for Hide, a picture or a box for more.")}
+    </div>`;
+  }
+  var FIXED = "opacity-60";
+  // The headings and hide switches of a page, and two ways of drawing with them.
+  function words(page) {
+    var h = page.d.headings || {};
+    var off = page.d.hide || {};
+    return {
+      text: function (key, tag, cls, ph) {
+        return t(tag, cls, h[key], "headings." + key, ph);
+      },
+      part: function (key, what, body, cls) {
+        return page.part("hide." + key, !!off[key], what, body, cls);
+      },
+    };
+  }
+
+  var ICONS = {
+    flame: '<path d="M12 2c1.5 2.5 2 4 2 5.5a2 2 0 1 1-4 0C10 5.5 10.5 4.5 12 2Z"/><path d="M5 14c0-3.5 3-5 7-5s7 1.5 7 5c0 4-3 7-7 7s-7-3-7-7Z"/>',
+    book: '<path d="M4 5.5C4 4.67 4.67 4 5.5 4H12v16H5.5A1.5 1.5 0 0 1 4 18.5v-13Z"/><path d="M20 5.5c0-.83-.67-1.5-1.5-1.5H12v16h6.5c.83 0 1.5-.67 1.5-1.5v-13Z"/>',
+    heart: '<path d="M12 20s-7-4.35-9.5-8.8C1 8.3 2.4 5 5.6 5c1.9 0 3.3 1 4.4 2.6C11.1 6 12.5 5 14.4 5 17.6 5 19 8.3 17.5 11.2 15 15.65 12 20 12 20Z"/>',
+  };
+
+  function HomePreview(props) {
+    var page = usePage(props);
+    var d = page.d;
+    var hero = d.hero || {};
+    var contact = d.contact || {};
+    var programs = d.programs || [];
+    var gallery = d.gallery || [];
+    function setIcon(path, value) {
+      return function (e) {
+        var doc = e.currentTarget.ownerDocument;
+        enqueue(function () {
+          return commitChoice(doc, path, value);
+        }, doc);
+      };
+    }
+    var w = words(page);
+    return frame(
+      page,
+      html`<section class="alpona-wash overflow-hidden border-b border-sindoor-100 bg-cream">
+          <div class="mx-auto grid w-full max-w-5xl items-center gap-10 px-5 py-16 lg:grid-cols-[1.05fr_.95fr]">
+            <div>
+              ${w.part("eyebrow", "small line", w.text("eyebrow", "p", "eyebrow", "Small line"))}
+              ${w.part("kicker", "Bengali name", line("p", "mt-3 text-xl text-sindoor-700", hero.kicker, "hero.kicker", "Bengali name"))}
+              ${line("h1", "display-heading mt-3 text-5xl text-ink sm:text-6xl", hero.heading, "hero.heading", "Headline")}
+              ${w.part("description", "introduction", line("p", "mt-7 text-lg leading-relaxed text-ink-soft", hero.description, "hero.description", "Introduction"))}
+              <div class="mt-9 flex flex-wrap gap-3">
+                ${w.part("primaryButton", "button", w.text("primaryButton", "span", "inline-block rounded-full bg-sindoor-600 px-6 py-3.5 font-semibold text-white", "Button text"))}
+                ${w.part("secondaryButton", "button", w.text("secondaryButton", "span", "inline-block rounded-full border border-sindoor-200 bg-paper px-6 py-3.5 font-semibold text-sindoor-700", "Button text"))}
+              </div>
+            </div>
+            <div>
+              ${w.part("image", "main photo", page.pic("hero.image", hero.image, "hero.imageAlt", hero.imageAlt, "aspect-[4/5] w-full rounded-[2.5rem] object-cover shadow-card"))}
+              ${w.part("featured", "featured event card", html`<div class="mt-4 rounded-2xl border border-dashed border-sindoor-200 bg-paper p-5">
+                ${w.text("nextGathering", "p", "eyebrow", "Label")}
+                <p class="mt-2 text-sm text-ink-soft">The featured event appears here on its own, from Events.</p>
+              </div>`)}
+            </div>
+          </div>
+        </section>
+        ${w.part("programs", "boxes section", html`<section class="bg-paper py-16">
+          <div class="mx-auto w-full max-w-5xl px-5">
+            ${w.part("programsTitle", "title", html`<div>
+              ${w.text("programsEyebrow", "p", "eyebrow", "Small line")}
+              ${w.text("programsHeading", "h2", "display-heading mt-3 text-4xl text-ink", "Heading")}
+            </div>`)}
+            <div class="mt-12 grid gap-4 sm:grid-cols-3">
+              ${programs.map(
+                (p, i) => html`<article key=${i} class="oik-row rounded-2xl border border-sindoor-100 bg-paper p-7">
+                  ${page.rowBar("programs", i, programs)}
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-sindoor-50 text-sindoor-600">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6" dangerouslySetInnerHTML=${{ __html: ICONS[p.icon] || "" }}></svg>
+                    </span>
+                    <span class="flex gap-1">
+                      ${Object.keys(ICONS).map(
+                        (k) => html`<button key=${k} type="button" class=${"oik-icon" + (p.icon === k ? " on" : "")} title=${"Use the " + k + " icon"} onClick=${setIcon("programs." + i + ".icon", k)}>${k}</button>`,
+                      )}
+                    </span>
+                  </div>
+                  ${line("h3", "display-heading mt-8 text-2xl text-ink", p.title, "programs." + i + ".title", "Title")}
+                  ${line("p", "mt-3 text-sm leading-relaxed text-ink-soft", p.description, "programs." + i + ".description", "Description")}
+                </article>`,
+              )}
+            </div>
+            ${page.addBtn("programs", "Add a box")}
+          </div>
+        </section>`)}
+        ${w.part("events", "events section", html`<section class="py-16">
+          <div class="mx-auto w-full max-w-5xl px-5">
+            ${w.part("eventsTitle", "small line and link", html`<div class="flex items-end justify-between gap-4">
+              ${w.text("eventsEyebrow", "p", "eyebrow", "Small line")}
+              ${w.text("eventsLink", "span", "font-semibold text-sindoor-700", "Link text")}
+            </div>`)}
+            ${w.text("eventsHeading", "h2", "display-heading mt-3 text-4xl text-ink", "Heading")}
+            <p class="mt-6 rounded-2xl border border-dashed border-sindoor-200 bg-paper p-8 text-ink-soft">Upcoming events appear here on their own, from Events.</p>
+          </div>
+        </section>`)}
+        ${w.part("gallery", "photos section", html`<section class="bg-leaf py-16 text-paper">
+          <div class="mx-auto w-full max-w-5xl px-5">
+            ${w.part("galleryTitle", "title", html`<div>
+              ${w.text("galleryEyebrow", "p", "text-xs font-extrabold tracking-[.14em] text-marigold-300 uppercase", "Small line")}
+              ${w.text("galleryHeading", "h2", "display-heading mt-3 text-4xl", "Heading")}
+              ${w.text("galleryIntro", "p", "mt-2 max-w-md text-sm leading-relaxed opacity-70", "A sentence about the photos")}
+            </div>`)}
+            <div class="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              ${gallery.map((g, i) =>
+                page.pic("gallery." + i + ".image", g.image, "gallery." + i + ".alt", g.alt, "aspect-square w-full rounded-2xl object-cover", "g" + i, i === 0 ? "col-span-2 row-span-2" : "", page.rowBar("gallery", i, gallery)),
+              )}
+            </div>
+            ${page.addBtn("gallery", "Add a photo")}
+            <p class="mt-3 text-sm opacity-70">The homepage shows the first five photos that are not hidden.</p>
+          </div>
+        </section>`)}
+        ${w.part("contact", "contact invitation", html`<div class="py-16">
+          <div class="mx-auto w-full max-w-5xl px-5">
+            <div class="rounded-2xl border border-sindoor-100 bg-white p-8">
+              ${line("h2", "text-2xl font-bold text-ink", contact.heading, "contact.heading", "Heading")}
+              ${line("p", "mt-4 leading-relaxed text-ink-soft", contact.body, "contact.body", "Message")}
+            </div>
+          </div>
+        </div>`)}`,
+    );
+  }
+
+  function AboutPreview(props) {
+    var page = usePage(props);
+    var mission = page.d.mission || {};
+    var w = words(page);
+    return frame(
+      page,
+      html`<div class="mx-auto w-full max-w-5xl px-5 py-12">
+        ${w.part("eyebrow", "small line", w.text("eyebrow", "p", "eyebrow", "Small line"))}
+        ${w.text("title", "h1", "display-heading mt-3 text-5xl text-ink", "Page title")}
+        ${w.part("mission", "mission", html`<section class="mt-10">
+          ${line("h2", "display-heading text-3xl text-ink", mission.heading, "mission.heading", "Heading")}
+          ${line("p", "mt-4 text-lg leading-relaxed text-ink-soft", mission.body, "mission.body", "Mission statement")}
+        </section>`)}
+        ${w.part("status", "nonprofit box", html`<section class="mt-14 rounded-[2rem] border border-sindoor-100 bg-paper p-8">
+          ${w.text("statusHeading", "h2", "text-xl font-bold text-ink", "Heading")}
+          <p class=${"mt-2 text-sm text-ink-soft " + FIXED}>The legal name, EIN, dates and address appear here. They are not edited here.</p>
+        </section>`)}
+        ${w.part("contact", "email line", html`<div class="mt-10 text-ink-soft">
+          ${w.text("question", "p", "", "Question")}
+          <p class=${FIXED}>The email address follows.</p>
+        </div>`)}
+      </div>`,
+    );
+  }
+
+  function impactHeader(w) {
+    return html`<div>
+      ${w.part("eyebrow", "small line", w.text("eyebrow", "p", "eyebrow", "Small line"))}
+      ${w.text("title", "h1", "display-heading mt-3 text-5xl text-ink", "Page title")}
+      ${w.part("intro", "introduction", w.text("intro", "p", "mt-4 text-lg leading-relaxed text-ink-soft", "Introduction"))}
+    </div>`;
+  }
+  function ImpactPagePreview(props) {
+    var page = usePage(props);
+    return frame(
+      page,
+      html`<div class="mx-auto w-full max-w-5xl px-5 py-12">
+        ${impactHeader(words(page))}
+        <p class="mt-10 rounded-2xl border border-dashed border-sindoor-200 bg-paper p-8 text-ink-soft">The entries appear here, newest first. Edit them under Community Impact.</p>
+      </div>`,
+    );
+  }
+
+  // Only the writing this page can put back unharmed is typed on it. Headings,
+  // quotes, pictures and the like would be flattened, so those stay in the form.
+  function plainEnough(md) {
+    return !/^\s*(#|>|```|\||!\[|---|\*\*\*)|!\[|<[a-z]/im.test(md || "");
+  }
+
+  function ImpactPreview(props) {
+    var page = usePage(props);
+    var d = page.d;
+    var gallery = d.gallery || [];
+    return frame(
+      page,
+      html`<div class="mx-auto w-full max-w-5xl px-5 py-12">
+        <p class=${"text-sm text-ink-soft " + FIXED}>The page's own title and introduction are under Pages, Community Impact page.</p>
+        ${d.draft ? html`<p class="mt-4 rounded-xl bg-marigold-300/40 px-5 py-3 font-medium text-ink">This entry is hidden from the website. Turn that off in the full form to publish it.</p>` : null}
+        <article class="mt-10 overflow-hidden rounded-[2rem] border border-sindoor-100 bg-paper shadow-card">
+          ${d.image
+            ? page.pic("image", d.image, "imageAlt", d.imageAlt, "aspect-[16/9] w-full object-cover")
+            : html`<div class="p-6"><button type="button" class="oik-addrow" onClick=${page.choosePicture("image")}>Choose a main photo</button></div>`}
+          <div class="p-8">
+            <div class="relative text-sm font-semibold text-sindoor-600">${page.when(d)}</div>
+            ${line("h2", "display-heading mt-2 text-3xl text-ink", d.title, "title", "Title")}
+            ${line("p", "text-sm text-ink-soft", d.titleBengali, "titleBengali", "Bengali title (optional)")}
+            ${line("p", "mt-3 text-ink-soft", d.summary, "summary", "A short introduction")}
+            <div class="mt-3 flex gap-1 text-sm text-ink-soft">
+              <span>In partnership with</span>
+              ${line("span", "font-medium text-ink", d.partner, "partner", "Partner (optional)")}
+            </div>
+            <div class="prose prose-sm mt-4 max-w-none text-ink-soft">
+              ${plainEnough(d.body)
+                ? rich(d.body, "", "body", "Tell what happened")
+                : html`<div data-key-path="body" title="Click to edit in the form" dangerouslySetInnerHTML=${{ __html: DOMPurify.sanitize(marked.parse(String(d.body))) }}></div>`}
+            </div>
+            <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              ${gallery.map((g, i) =>
+                page.pic("gallery." + i + ".image", g.image, "gallery." + i + ".alt", g.alt, "aspect-square w-full rounded-lg object-cover", "g" + i, "", page.rowBar("gallery", i, gallery)),
+              )}
+            </div>
+            ${page.addBtn("gallery", "Add a photo")}
+          </div>
+        </article>
+      </div>`,
+    );
+  }
+
   CMS.registerPreviewTemplate("events", EventPreview);
+  CMS.registerPreviewTemplate("home", HomePreview);
+  CMS.registerPreviewTemplate("about", AboutPreview);
+  CMS.registerPreviewTemplate("impact", ImpactPreview);
+  CMS.registerPreviewTemplate("impactPage", ImpactPagePreview);
 })();

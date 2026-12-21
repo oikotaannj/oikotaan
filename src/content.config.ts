@@ -62,6 +62,8 @@ const eventSection = z.discriminatedUnion("type", [
   z.object({
     ...hide,
     type: z.literal("story"),
+    eyebrow: z.string().default("Our story"),
+    hideEyebrow: z.boolean().default(false),
     heading: z.string(),
     body: z.string(),
     image: z.string().optional(),
@@ -278,6 +280,7 @@ const home = defineCollection({
         icon: z.enum(["flame", "book", "heart"]),
         title: z.string(),
         description: z.string(),
+        ...hide,
       }),
     ),
 
@@ -285,12 +288,43 @@ const home = defineCollection({
       z.object({
         image: z.string(),
         alt: z.string(),
+        ...hide,
       }),
     ),
 
     contact: z.object({
       heading: z.string(),
       body: z.string(),
+    }),
+    headings: z.object({
+      eyebrow: z.string().default(""),
+      primaryButton: z.string().default(""),
+      secondaryButton: z.string().default(""),
+      nextGathering: z.string().default(""),
+      programsEyebrow: z.string().default(""),
+      programsHeading: z.string().default(""),
+      eventsEyebrow: z.string().default(""),
+      eventsHeading: z.string().default(""),
+      eventsLink: z.string().default(""),
+      galleryEyebrow: z.string().default(""),
+      galleryHeading: z.string().default(""),
+      galleryIntro: z.string().default(""),
+    }),
+    hide: z.object({
+      eyebrow: z.boolean().default(false),
+      kicker: z.boolean().default(false),
+      description: z.boolean().default(false),
+      primaryButton: z.boolean().default(false),
+      secondaryButton: z.boolean().default(false),
+      image: z.boolean().default(false),
+      featured: z.boolean().default(false),
+      programsTitle: z.boolean().default(false),
+      programs: z.boolean().default(false),
+      eventsTitle: z.boolean().default(false),
+      events: z.boolean().default(false),
+      galleryTitle: z.boolean().default(false),
+      gallery: z.boolean().default(false),
+      contact: z.boolean().default(false),
     }),
   }),
 });
@@ -310,6 +344,18 @@ const about = defineCollection({
     mission: z.object({
       heading: z.string(),
       body: z.string(),
+    }),
+    headings: z.object({
+      eyebrow: z.string().default(""),
+      title: z.string().default(""),
+      statusHeading: z.string().default(""),
+      question: z.string().default(""),
+    }),
+    hide: z.object({
+      eyebrow: z.boolean().default(false),
+      mission: z.boolean().default(false),
+      status: z.boolean().default(false),
+      contact: z.boolean().default(false),
     }),
   }),
 });
@@ -353,6 +399,7 @@ const impact = defineCollection({
         z.object({
           image: z.string(),
           alt: z.string(),
+          ...hide,
         }),
       )
       .optional(),
@@ -362,4 +409,20 @@ const impact = defineCollection({
   }),
 });
 
-export const collections = { events, home, about, impact };
+/** The words around the Community Impact entries. One file, like `home`. */
+const impactPage = defineCollection({
+  loader: glob({ pattern: "impact-page.yaml", base: "./src/content" }),
+  schema: z.object({
+    headings: z.object({
+      eyebrow: z.string().default(""),
+      title: z.string().default(""),
+      intro: z.string().default(""),
+    }),
+    hide: z.object({
+      eyebrow: z.boolean().default(false),
+      intro: z.boolean().default(false),
+    }),
+  }),
+});
+
+export const collections = { events, home, about, impact, impactPage };
