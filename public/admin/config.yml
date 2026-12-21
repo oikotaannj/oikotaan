@@ -213,6 +213,17 @@ collections:
         label: Main description
         widget: markdown
         required: false
+      - name: hide
+        label: Hide parts of the top of the page
+        widget: object
+        collapsed: false
+        fields:
+          - { name: titleBengali, label: Hide the Bengali title, widget: boolean, default: false, required: false }
+          - { name: summary, label: Hide the short introduction, widget: boolean, default: false, required: false }
+          - { name: time, label: Hide the time, widget: boolean, default: false, required: false }
+          - { name: venue, label: Hide the venue, widget: boolean, default: false, required: false }
+          - { name: address, label: Hide the address, widget: boolean, default: false, required: false }
+          - { name: image, label: Hide the main picture, widget: boolean, default: false, required: false }
 
       # A small page builder. Editors add only what the event needs and drag
       # blocks into the desired order. No separate show/hide switches.
@@ -230,6 +241,8 @@ collections:
             widget: object
             summary: "Story — {{fields.heading}}"
             fields:
+              - { name: hideHeading, label: Hide the heading, widget: boolean, default: false, required: false }
+              - { name: hideImage, label: Hide the photo, widget: boolean, default: false, required: false }
               - { name: eyebrow, label: Small line above the heading, widget: string, required: false, default: "Our story" }
               - { name: hideEyebrow, label: Hide that small line, widget: boolean, default: false, required: false }
               - { name: heading, label: Heading, widget: markdown, buttons: [bold, italic], editor_components: [] }
@@ -243,6 +256,8 @@ collections:
             widget: object
             summary: "Highlights — {{fields.heading}}"
             fields:
+              - { name: hideHeading, label: Hide the heading, widget: boolean, default: false, required: false }
+              - { name: hideIntro, label: Hide the introduction, widget: boolean, default: false, required: false }
               - { name: heading, label: Heading, widget: markdown, buttons: [bold, italic], editor_components: [], default: "What to expect" }
               - { name: intro, label: Introduction, widget: markdown, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [], required: false }
               - name: items
@@ -263,6 +278,8 @@ collections:
             widget: object
             summary: "Schedule — {{fields.heading}}"
             fields:
+              - { name: hideHeading, label: Hide the heading, widget: boolean, default: false, required: false }
+              - { name: hideIntro, label: Hide the introduction, widget: boolean, default: false, required: false }
               - { name: heading, label: Heading, widget: markdown, buttons: [bold, italic], editor_components: [], default: Schedule }
               - { name: note, label: Introductory note, widget: markdown, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [], required: false }
               - name: days
@@ -291,6 +308,8 @@ collections:
             widget: object
             summary: "Programs — {{fields.heading}}"
             fields:
+              - { name: hideHeading, label: Hide the heading, widget: boolean, default: false, required: false }
+              - { name: hideIntro, label: Hide the introduction, widget: boolean, default: false, required: false }
               - { name: heading, label: Heading, widget: markdown, buttons: [bold, italic], editor_components: [], default: "Cultural programs" }
               - { name: intro, label: Introduction, widget: markdown, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [], required: false }
               - name: groups
@@ -327,6 +346,8 @@ collections:
             widget: object
             summary: "Menu — {{fields.heading}}"
             fields:
+              - { name: hideHeading, label: Hide the heading, widget: boolean, default: false, required: false }
+              - { name: hideIntro, label: Hide the introduction, widget: boolean, default: false, required: false }
               - { name: heading, label: Heading, widget: markdown, buttons: [bold, italic], editor_components: [], default: Food }
               - { name: note, label: Introduction, widget: markdown, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [], required: false }
               - name: meals
@@ -361,6 +382,12 @@ collections:
             widget: object
             summary: "Registration — {{fields.heading}}"
             fields:
+              - { name: hideHeading, label: Hide the heading, widget: boolean, default: false, required: false }
+              - { name: hideIntro, label: Hide the introduction, widget: boolean, default: false, required: false }
+              - { name: hideDeadline, label: Hide the deadline note, widget: boolean, default: false, required: false }
+              - { name: hideButton, label: Hide the button, widget: boolean, default: false, required: false }
+              - { name: hideNote, label: Hide the closing note, widget: boolean, default: false, required: false }
+              - { name: hideQr, label: Hide the QR code, widget: boolean, default: false, required: false }
               - { name: heading, label: Heading, widget: markdown, buttons: [bold, italic], editor_components: [], default: Registration }
               - { name: intro, label: Introduction, widget: markdown, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [], required: false }
               - { name: deadline, label: Deadline message, widget: markdown, buttons: [bold, italic], editor_components: [], required: false }
@@ -437,6 +464,10 @@ collections:
             widget: object
             summary: "Payment — {{fields.heading}}"
             fields:
+              - { name: hideHeading, label: Hide the heading, widget: boolean, default: false, required: false }
+              - { name: hideIntro, label: Hide the introduction, widget: boolean, default: false, required: false }
+              - { name: hideNote, label: Hide the closing note, widget: boolean, default: false, required: false }
+              - { name: hideQr, label: Hide the QR code, widget: boolean, default: false, required: false }
               - { name: heading, label: Heading, widget: markdown, buttons: [bold, italic], editor_components: [], default: "How to pay" }
               - { name: intro, label: Introduction, widget: markdown, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [], required: false }
               - { name: qrImage, label: QR code, widget: image, required: false }
@@ -460,6 +491,8 @@ collections:
             widget: object
             summary: "Gallery — {{fields.heading}}"
             fields:
+              - { name: hideHeading, label: Hide the heading, widget: boolean, default: false, required: false }
+              - { name: hideIntro, label: Hide the introduction, widget: boolean, default: false, required: false }
               - { name: heading, label: Heading, widget: markdown, buttons: [bold, italic], editor_components: [], default: Gallery }
               - { name: intro, label: Introduction, widget: markdown, buttons: [bold, italic, link, bulleted-list, numbered-list], editor_components: [], required: false }
               - name: photos
@@ -476,6 +509,7 @@ collections:
             widget: object
             summary: "FAQ — {{fields.heading}}"
             fields:
+              - { name: hideHeading, label: Hide the heading, widget: boolean, default: false, required: false }
               - { name: heading, label: Heading, widget: markdown, buttons: [bold, italic], editor_components: [], default: "Good to know" }
               - name: items
                 label: Questions

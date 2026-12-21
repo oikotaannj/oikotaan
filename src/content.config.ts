@@ -62,6 +62,8 @@ const eventSection = z.discriminatedUnion("type", [
   z.object({
     ...hide,
     type: z.literal("story"),
+    hideHeading: z.boolean().default(false),
+    hideImage: z.boolean().default(false),
     eyebrow: z.string().default("Our story"),
     hideEyebrow: z.boolean().default(false),
     heading: z.string(),
@@ -72,6 +74,8 @@ const eventSection = z.discriminatedUnion("type", [
   z.object({
     ...hide,
     type: z.literal("highlights"),
+    hideHeading: z.boolean().default(false),
+    hideIntro: z.boolean().default(false),
     heading: z.string().default("What to expect"),
     intro: z.string().optional(),
     items: z.array(
@@ -88,6 +92,8 @@ const eventSection = z.discriminatedUnion("type", [
   z.object({
     ...hide,
     type: z.literal("schedule"),
+    hideHeading: z.boolean().default(false),
+    hideIntro: z.boolean().default(false),
     heading: z.string().default("Schedule"),
     note: z.string().optional(),
     days: z
@@ -104,6 +110,8 @@ const eventSection = z.discriminatedUnion("type", [
   z.object({
     ...hide,
     type: z.literal("programs"),
+    hideHeading: z.boolean().default(false),
+    hideIntro: z.boolean().default(false),
     heading: z.string().default("Cultural programs"),
     intro: z.string().optional(),
     groups: z
@@ -120,6 +128,8 @@ const eventSection = z.discriminatedUnion("type", [
   z.object({
     ...hide,
     type: z.literal("menu"),
+    hideHeading: z.boolean().default(false),
+    hideIntro: z.boolean().default(false),
     heading: z.string().default("Food"),
     note: z.string().optional(),
     meals: z
@@ -137,6 +147,12 @@ const eventSection = z.discriminatedUnion("type", [
   z.object({
     ...hide,
     type: z.literal("registration"),
+    hideHeading: z.boolean().default(false),
+    hideIntro: z.boolean().default(false),
+    hideDeadline: z.boolean().default(false),
+    hideButton: z.boolean().default(false),
+    hideNote: z.boolean().default(false),
+    hideQr: z.boolean().default(false),
     heading: z.string().default("Registration"),
     intro: z.string().optional(),
     deadline: z.string().optional(),
@@ -175,6 +191,10 @@ const eventSection = z.discriminatedUnion("type", [
   z.object({
     ...hide,
     type: z.literal("payment"),
+    hideHeading: z.boolean().default(false),
+    hideIntro: z.boolean().default(false),
+    hideNote: z.boolean().default(false),
+    hideQr: z.boolean().default(false),
     heading: z.string().default("How to pay"),
     intro: z.string().optional(),
     qrImage: z.string().optional(),
@@ -193,6 +213,8 @@ const eventSection = z.discriminatedUnion("type", [
   z.object({
     ...hide,
     type: z.literal("gallery"),
+    hideHeading: z.boolean().default(false),
+    hideIntro: z.boolean().default(false),
     heading: z.string().default("Gallery"),
     intro: z.string().optional(),
     photos: z.array(z.object({ ...hide, image: z.string(), alt: z.string() })),
@@ -200,6 +222,7 @@ const eventSection = z.discriminatedUnion("type", [
   z.object({
     ...hide,
     type: z.literal("faq"),
+    hideHeading: z.boolean().default(false),
     heading: z.string().default("Good to know"),
     items: z.array(
       z.object({
@@ -244,6 +267,18 @@ const events = defineCollection({
 
     // Set to true to keep a half-written event out of the build.
     draft: z.boolean().default(false),
+
+    // Parts of the top of the event page that are switched off.
+    hide: z
+      .object({
+        titleBengali: z.boolean().default(false),
+        summary: z.boolean().default(false),
+        time: z.boolean().default(false),
+        venue: z.boolean().default(false),
+        address: z.boolean().default(false),
+        image: z.boolean().default(false),
+      })
+      .optional(),
 
     sections: z.array(eventSection).default([]),
   }),

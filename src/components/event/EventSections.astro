@@ -70,7 +70,7 @@ for (let i = 0; i < sections.length; i++) {
           <Container class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
             <div class:list={[!section.image && "lg:col-span-2 lg:max-w-3xl"]}>
               {!section.hideEyebrow && <p class="eyebrow">{section.eyebrow}</p>}
-              <h2 class="display-heading mt-3 text-3xl text-ink sm:text-4xl"><Inline text={section.heading} /></h2>
+              {section.heading && <h2 class="display-heading mt-3 text-3xl text-ink sm:text-4xl"><Inline text={section.heading} /></h2>}
               <Rich text={section.body} class="mt-5 text-lg leading-relaxed text-ink-soft" />
             </div>
             {section.image && (
