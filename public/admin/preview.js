@@ -1755,7 +1755,7 @@
       <header class="alpona-wash overflow-hidden border-b border-sindoor-100 bg-cream">
         <div class=${"mx-auto grid w-full max-w-5xl items-center gap-10 px-5 py-12 sm:px-8 sm:py-16 " + (d.image ? "lg:grid-cols-[1.05fr_.95fr] lg:py-20" : "")}>
           <div>
-            <span class="eyebrow">&larr; All events</span>
+            <span class="eyebrow">← All events</span>
             ${line("h1", "display-heading mt-6 text-5xl text-ink sm:text-6xl", d.title, "title", "Event title")}
             ${top("titleBengali", "Bengali title", line("p", "mt-2 text-2xl text-sindoor-700", d.titleBengali, "titleBengali", "Bengali title (optional)"))}
             ${top("summary", "introduction", line("p", "mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft", d.summary, "summary", "A short introduction"))}
