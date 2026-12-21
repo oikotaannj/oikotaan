@@ -700,11 +700,12 @@
     return a + " to " + parse(endDate).toLocaleDateString("en-US", o);
   }
 
-  function shell(heading, intro, p, tone, body) {
+  // `introKey` is what the section calls its opening words: intro, note or none.
+  function shell(page, s, p, introKey, tone, body) {
     return html`<section class=${"border-t border-sindoor-100 py-10 " + (tone === "white" ? "bg-paper" : "")}>
       <div class="mx-auto w-full max-w-5xl px-5">
-        ${line("h2", "display-heading text-3xl text-ink", heading, p + ".heading", "Section heading")}
-        ${intro === "" ? null : rich(intro, "mt-4 text-lg leading-relaxed text-ink-soft", p + (p.indexOf("note") < 0 ? ".intro" : ".note"), "Add a short introduction")}
+        ${page.part(p + ".hideHeading", s.hideHeading, "heading", line("h2", "display-heading text-3xl text-ink", s.heading, p + ".heading", "Section heading"))}
+        ${introKey ? page.part(p + ".hideIntro", s.hideIntro, "introduction", rich(s[introKey], "mt-4 text-lg leading-relaxed text-ink-soft", p + "." + introKey, "Add a short introduction")) : null}
         <div class="mt-6">${body}</div>
       </div>
     </section>`;
@@ -872,6 +873,10 @@
     var page = usePage(props);
     var d = page.d;
     var sections = d.sections || [];
+    var off = d.hide || {};
+    function top(key, what, body) {
+      return page.part("hide." + key, !!off[key], what, body);
+    }
     var addAt = page.addAt;
     var delAt = page.delAt;
     var onPageClick = page.onPageClick;
@@ -941,18 +946,19 @@
         return html`<section key=${key} class="border-t border-sindoor-100 bg-white py-10">
           <div class="mx-auto w-full max-w-5xl px-5">
             ${page.part(p + ".hideEyebrow", s.hideEyebrow, "small line", t("p", "eyebrow", s.eyebrow === undefined ? "Our story" : s.eyebrow, p + ".eyebrow", "Small line"))}
-            ${line("h2", "display-heading mt-3 text-3xl text-ink", s.heading, p + ".heading", "Section heading")}
+            ${page.part(p + ".hideHeading", s.hideHeading, "heading", line("h2", "display-heading mt-3 text-3xl text-ink", s.heading, p + ".heading", "Section heading"))}
             ${rich(s.body, "mt-5 text-lg leading-relaxed text-ink-soft", p + ".body", "Write the story here")}
-            ${pic(p + ".image", s.image, p + ".imageAlt", s.imageAlt, "aspect-[4/3] w-full rounded-[2rem] object-cover shadow-card", null, "mt-6")}
+            ${page.part(p + ".hideImage", s.hideImage, "photo", pic(p + ".image", s.image, p + ".imageAlt", s.imageAlt, "aspect-[4/3] w-full rounded-[2rem] object-cover shadow-card", null, "mt-6"))}
           </div>
         </section>`;
       }
       if (s.type === "highlights") {
         return html`<div key=${key}>
           ${shell(
-            s.heading,
-            s.intro,
+            page,
+            s,
             p,
+            "intro",
             "white",
             html`<div class="grid gap-5 sm:grid-cols-2">
               ${(s.items || []).map(
@@ -978,9 +984,10 @@
       if (s.type === "schedule") {
         return html`<div key=${key}>
           ${shell(
-            s.heading,
-            s.note,
-            p + ".note",
+            page,
+            s,
+            p,
+            "note",
             "cream",
             html`<div class="grid gap-6">
               ${(s.days || []).map(
@@ -1011,9 +1018,10 @@
       if (s.type === "programs") {
         return html`<div key=${key}>
           ${shell(
-            s.heading,
-            s.intro,
+            page,
+            s,
             p,
+            "intro",
             "cream",
             html`<div class="space-y-8">
               ${(s.groups || []).map(
@@ -1048,9 +1056,10 @@
       if (s.type === "menu") {
         return html`<div key=${key}>
           ${shell(
-            s.heading,
-            s.note,
-            p + ".note",
+            page,
+            s,
+            p,
+            "note",
             "white",
             html`<div class="grid gap-6 sm:grid-cols-2">
               ${(s.meals || []).map(
@@ -1087,12 +1096,13 @@
         };
         return html`<div key=${key}>
           ${shell(
-            s.heading,
-            s.intro,
+            page,
+            s,
             p,
+            "intro",
             "white",
             html`<div>
-              ${line("p", "mb-6 rounded-xl border border-marigold-400 bg-marigold-300/30 px-5 py-3 font-medium text-ink", s.deadline, p + ".deadline", "A deadline note (optional)")}
+              ${page.part(p + ".hideDeadline", s.hideDeadline, "deadline note", line("p", "mb-6 rounded-xl border border-marigold-400 bg-marigold-300/30 px-5 py-3 font-medium text-ink", s.deadline, p + ".deadline", "A deadline note (optional)"))}
               <div class="grid gap-4 sm:grid-cols-2">
                 ${(s.tiers || []).map(
                   (x, j) => html`<div key=${j} class=${"oik-row flex flex-col rounded-2xl border bg-cream p-5 " + (x.highlight ? "border-sindoor-400 ring-2 ring-sindoor-200" : "border-sindoor-100")}>
@@ -1108,14 +1118,16 @@
                 ${addBtn(p + ".tiers", "Add a ticket")}
               </div>
               ${s.url
-                ? html`<div class="mt-6">${t("span", "inline-block rounded-md bg-sindoor-600 px-6 py-3 font-semibold text-white", s.urlLabel, p + ".urlLabel", "Button text")}</div>`
+                ? page.part(p + ".hideButton", s.hideButton, "button", html`<div class="mt-6">${t("span", "inline-block rounded-md bg-sindoor-600 px-6 py-3 font-semibold text-white", s.urlLabel, p + ".urlLabel", "Button text")}</div>`)
                 : null}
-              ${rich(s.note, "mt-5 text-sm leading-relaxed text-ink-soft", p + ".note", "A note (optional)")}
+              ${page.part(p + ".hideNote", s.hideNote, "closing note", rich(s.note, "mt-5 text-sm leading-relaxed text-ink-soft", p + ".note", "A note (optional)"))}
               ${s.qrImage || s.zelleEmail
                 ? html`<div class="mt-6 rounded-2xl border border-sindoor-100 bg-cream p-6 text-center">
                     ${line("h3", "text-xl font-bold text-ink", s.paymentHeading, p + ".paymentHeading", "Payment heading (optional)")}
+                    ${page.part(p + ".hideQr", s.hideQr, "QR code", html`<div>
                     ${pic(p + ".qrImage", s.qrImage, p + ".qrAlt", s.qrAlt, "aspect-square w-full rounded-lg object-contain", null, "mx-auto mt-3 max-w-[220px]")}
                     ${line("p", "mt-3 text-sm text-ink-soft", s.qrCaption, p + ".qrCaption", "Caption under the code (optional)")}
+                    </div>`)}
                   </div>`
                 : null}
             </div>`,
@@ -1125,12 +1137,13 @@
       if (s.type === "payment") {
         return html`<div key=${key}>
           ${shell(
-            s.heading,
-            s.intro,
+            page,
+            s,
             p,
+            "intro",
             "cream",
             html`<div>
-              ${pic(p + ".qrImage", s.qrImage, p + ".qrAlt", s.qrAlt, "aspect-square w-full rounded-lg object-contain", null, "mx-auto mb-4 max-w-[220px]")}
+              ${page.part(p + ".hideQr", s.hideQr, "QR code", pic(p + ".qrImage", s.qrImage, p + ".qrAlt", s.qrAlt, "aspect-square w-full rounded-lg object-contain", null, "mx-auto mb-4 max-w-[220px]"))}
               <dl class="divide-y divide-sindoor-100 overflow-hidden rounded-2xl border border-sindoor-100 bg-white">
                 ${(s.methods || []).map(
                   (m, j) => html`<div key=${j} class="oik-row grid gap-1 p-5">
@@ -1141,7 +1154,7 @@
                 )}
               </dl>
               ${addBtn(p + ".methods", "Add a payment method")}
-              ${rich(s.note, "mt-4 text-sm leading-relaxed text-ink-soft", p + ".note", "A note (optional)")}
+              ${page.part(p + ".hideNote", s.hideNote, "closing note", rich(s.note, "mt-4 text-sm leading-relaxed text-ink-soft", p + ".note", "A note (optional)"))}
             </div>`,
           )}
         </div>`;
@@ -1149,9 +1162,10 @@
       if (s.type === "gallery") {
         return html`<div key=${key}>
           ${shell(
-            s.heading,
-            s.intro,
+            page,
+            s,
             p,
+            "intro",
             "white",
             html`<div class="grid grid-cols-2 gap-3">
               ${(s.photos || []).map(
@@ -1165,9 +1179,10 @@
       if (s.type === "faq") {
         return html`<div key=${key}>
           ${shell(
-            s.heading,
-            "",
+            page,
+            s,
             p,
+            null,
             "cream",
             html`<div class="divide-y divide-sindoor-100 border-y border-sindoor-100">
               ${(s.items || []).map(
@@ -1189,25 +1204,25 @@
       <header class="alpona-wash overflow-hidden border-b border-sindoor-100 bg-cream">
         <div class="mx-auto w-full max-w-5xl px-5 py-10">
           ${line("h1", "display-heading text-5xl text-ink", d.title, "title", "Event title")}
-          ${line("p", "mt-2 text-2xl text-sindoor-700", d.titleBengali, "titleBengali", "Bengali title (optional)")}
-          ${line("p", "mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft", d.summary, "summary", "A short introduction")}
+          ${top("titleBengali", "Bengali title", line("p", "mt-2 text-2xl text-sindoor-700", d.titleBengali, "titleBengali", "Bengali title (optional)"))}
+          ${top("summary", "introduction", line("p", "mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft", d.summary, "summary", "A short introduction"))}
           <dl class="mt-8 grid gap-6 sm:grid-cols-3">
             <div>
               <dt class="text-xs font-semibold tracking-wide text-ink-soft uppercase">When</dt>
               <dd class="relative mt-1 font-medium text-ink">
                 ${page.when(d)}
-                ${t("span", "block font-normal text-ink-soft", d.time, "time", "Time")}
+                ${top("time", "time", t("span", "block font-normal text-ink-soft", d.time, "time", "Time"))}
               </dd>
             </div>
             <div class="sm:col-span-2">
               <dt class="text-xs font-semibold tracking-wide text-ink-soft uppercase">Where</dt>
               <dd class="mt-1 font-medium text-ink">
-                ${line("span", "", d.venue, "venue", "Venue")}
-                ${t("span", "block font-normal text-ink-soft", d.address, "address", "Address")}
+                ${top("venue", "venue", line("span", "", d.venue, "venue", "Venue"))}
+                ${top("address", "address", t("span", "block font-normal text-ink-soft", d.address, "address", "Address"))}
               </dd>
             </div>
           </dl>
-          ${pic("image", d.image, "imageAlt", d.imageAlt, "aspect-[4/3] w-full rounded-[2rem] object-cover shadow-card", null, "mt-8")}
+          ${top("image", "main picture", pic("image", d.image, "imageAlt", d.imageAlt, "aspect-[4/3] w-full rounded-[2rem] object-cover shadow-card", null, "mt-8"))}
         </div>
       </header>
       ${(function () {

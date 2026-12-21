@@ -1,5 +1,5 @@
 ---
-import { withoutHidden } from "../../lib/visibility";
+import { withoutHidden, withoutHiddenParts } from "../../lib/visibility";
 import Inline from "../../components/Inline.astro";
 import { plainText } from "../../lib/markdown";
 import type { GetStaticPaths } from "astro";
@@ -26,20 +26,14 @@ interface Props {
 }
 
 const { event } = Astro.props;
-const {
-  title,
-  titleBengali,
-  date,
-  endDate,
-  time,
-  venue,
-  address,
-  summary,
-  image,
-  imageAlt,
-  ticketUrl,
-} = event.data;
-const sections = withoutHidden(event.data.sections);
+const { title, date, endDate, summary, imageAlt, ticketUrl } = event.data;
+const off = event.data.hide;
+const titleBengali = off?.titleBengali ? undefined : event.data.titleBengali;
+const time = off?.time ? undefined : event.data.time;
+const venue = off?.venue ? undefined : event.data.venue;
+const address = off?.address ? undefined : event.data.address;
+const image = off?.image ? undefined : event.data.image;
+const sections = withoutHidden(event.data.sections).map(withoutHiddenParts);
 const { Content } = await render(event);
 
 const mapUrl = address
@@ -47,7 +41,7 @@ const mapUrl = address
   : null;
 ---
 
-<BaseLayout title={plainText(title)} description={plainText(summary)} image={image}>
+<BaseLayout title={plainText(title)} description={plainText(summary)} image={event.data.image}>
   <article>
     <header class="alpona-wash overflow-hidden border-b border-sindoor-100 bg-cream">
       <Container
@@ -66,7 +60,7 @@ const mapUrl = address
               </p>
             )
           }
-          <p class="mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft"><Inline text={summary} /></p>
+          {!off?.summary && <p class="mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft"><Inline text={summary} /></p>}
 
           <dl class="mt-8 grid gap-6 sm:grid-cols-3">
             <div>
@@ -76,10 +70,12 @@ const mapUrl = address
                 {time && <span class="block font-normal text-ink-soft">{time}</span>}
               </dd>
             </div>
+            {
+              (venue || address) && (
             <div class="sm:col-span-2">
               <dt class="text-xs font-semibold tracking-wide text-ink-soft uppercase">Where</dt>
               <dd class="mt-1 font-medium text-ink">
-                <Inline text={venue} />
+                {venue && <Inline text={venue} />}
                 {
                   address && (
                     <a
@@ -94,6 +90,8 @@ const mapUrl = address
                 }
               </dd>
             </div>
+              )
+            }
           </dl>
 
           {

@@ -20,3 +20,16 @@ export function withoutHidden<T>(value: T): T {
   }
   return value;
 }
+
+/** Blanks the parts of a section that were switched off, so it draws without them. */
+export function withoutHiddenParts<T extends { type: string }>(section: T): T {
+  const s = { ...section } as Record<string, unknown>;
+  if (s.hideHeading) s.heading = "";
+  if (s.hideIntro) s[s.type === "schedule" || s.type === "menu" ? "note" : "intro"] = undefined;
+  if (s.hideImage) s.image = undefined;
+  if (s.hideDeadline) s.deadline = undefined;
+  if (s.hideButton) s.url = undefined;
+  if (s.hideNote) s.note = undefined;
+  if (s.hideQr) s.qrImage = s.qrCaption = undefined;
+  return s as T;
+}
