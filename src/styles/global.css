@@ -99,3 +99,21 @@ body {
   outline-offset: 2px;
   border-radius: 2px;
 }
+
+/* The colours and sizes an editor can give words in a paragraph box. Unlayered,
+   so they win over the colour a bold word takes from its paragraph. */
+.tc-red,
+.tc-red strong {
+  color: var(--color-sindoor-700);
+}
+.tc-mark {
+  background: color-mix(in srgb, var(--color-marigold-300) 55%, transparent);
+  border-radius: 4px;
+  padding: 0 0.15em;
+}
+.tc-small {
+  font-size: 0.85em;
+}
+.tc-large {
+  font-size: 1.25em;
+}

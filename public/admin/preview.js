@@ -35,12 +35,19 @@
       "[contenteditable]:hover{box-shadow:0 0 0 2px rgba(217,119,6,.4)}",
       "[contenteditable]:focus{box-shadow:0 0 0 2px #c2410c;background:rgba(255,255,255,.7)}",
       "[data-ph]:empty:before{content:attr(data-ph);opacity:.4;font-style:italic}",
-      ".oik-bar{position:fixed;left:14px;bottom:14px;z-index:60;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 8px;border-radius:999px;background:#2a1a12;color:#fff;font:600 13px Manrope,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)}",
-      ".oik-bar button{cursor:pointer;border:0;border-radius:999px;padding:7px 14px;background:#f59e0b;color:#2a1a12;font:inherit}",
-      ".oik-bar span{opacity:.8;font-weight:500}",
-      ".oik-tools{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:70;display:none;align-items:center;gap:4px;padding:6px;border-radius:10px;background:#2a1a12;box-shadow:0 6px 20px rgba(0,0,0,.3)}",
-      ".oik-tools button{cursor:pointer;min-width:34px;height:32px;border:0;border-radius:7px;background:transparent;color:#fff;font:700 14px Manrope,system-ui,sans-serif}",
-      ".oik-tools button:hover{background:rgba(255,255,255,.18)}",
+      "body{padding-top:54px}",
+      ".oik-bar{position:fixed;left:0;right:0;top:0;z-index:70;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 10px;background:#2a1a12;color:#fff;font:600 13px Manrope,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)}",
+      ".oik-bar button{cursor:pointer;min-width:34px;height:32px;padding:0 10px;border:0;border-radius:7px;background:rgba(255,255,255,.12);color:#fff;font:700 13px Manrope,system-ui,sans-serif}",
+      ".oik-bar button:hover:not(:disabled){background:rgba(255,255,255,.3)}",
+      ".oik-bar button:disabled{opacity:.3;cursor:default}",
+      ".oik-bar button[aria-pressed=true]{background:#fff;color:#2a1a12}",
+      ".oik-sec{scroll-margin-top:70px}",
+      ".oik-bar .oik-main{background:#f59e0b;color:#2a1a12}",
+      ".oik-bar .oik-hint{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8;font-weight:500}",
+      ".oik-sep{width:1px;height:20px;background:rgba(255,255,255,.25)}",
+      ".oik-tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px}",
+      ".oik-slot{max-width:100%}",
+      ".oik-tools:not([data-on]) button{opacity:.3;pointer-events:none}",
       ".oik-sec{position:relative}",
       ".oik-sbar{position:absolute;top:10px;right:12px;z-index:30;display:none;align-items:center;gap:4px;padding:4px 4px 4px 12px;border-radius:10px;background:#2a1a12;color:#fff;font:600 12px Manrope,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)}",
       ".oik-sec:hover>.oik-sbar,.oik-sbar.open{display:flex}",
@@ -66,7 +73,7 @@
       ".oik-add:hover>button,.oik-add.open>button{opacity:1}",
       ".oik-panel{position:absolute;top:26px;left:50%;transform:translateX(-50%);z-index:40;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:min(560px,92vw);padding:10px;border-radius:12px;background:#2a1a12;box-shadow:0 10px 30px rgba(0,0,0,.35)}",
       ".oik-panel button{height:32px;padding:0 12px;font-weight:600}",
-      ".oik-busy:after{content:'Working on it…';position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:90;padding:8px 16px;border-radius:999px;background:#f59e0b;color:#2a1a12;font:700 13px Manrope,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)}",
+      ".oik-busy:after{content:'Working on it…';position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:90;padding:8px 16px;border-radius:999px;background:#f59e0b;color:#2a1a12;font:700 13px Manrope,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)}",
       ".oik-part{position:relative}",
       ".oik-eye{position:absolute;top:-12px;right:0;z-index:35;opacity:0;cursor:pointer;border:0;border-radius:999px;padding:3px 10px;background:#2a1a12;color:#fff;font:700 11px Manrope,system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25)}",
       ".oik-part:hover:not(:has(.oik-part:hover))>.oik-eye,.oik-part[data-hid]>.oik-eye,.oik-eye:focus{opacity:1}",
@@ -87,7 +94,11 @@
       ".oik-datebox{position:absolute;z-index:40;margin-top:8px;padding:12px;border-radius:12px;background:#2a1a12;color:#fff;font:600 12px Manrope,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);display:grid;gap:8px}",
       ".oik-datebox input{height:32px;border-radius:7px;border:0;padding:0 8px;font:500 13px Manrope,system-ui,sans-serif}",
       ".oik-datebox button{cursor:pointer;height:30px;border:0;border-radius:8px;background:#f59e0b;color:#2a1a12;font:700 12px Manrope,system-ui,sans-serif}",
-      ".oik-tools[data-inline] button:nth-child(n+3){display:none}",
+      ".oik-tools[data-inline] button:nth-child(n+3):not(.oik-clear){opacity:.3;pointer-events:none}",
+      ".oik-tools .oik-look-red{color:#fca5a5}",
+      ".oik-tools .oik-look-mark{background:#e8b75b;color:#2a1a12}",
+      ".oik-bar select{height:32px;max-width:150px;border:0;border-radius:7px;background:#4a372e;color:#fff;font:700 13px Manrope,system-ui,sans-serif}",
+      "@media (max-width:600px){.oik-bar .oik-hint{display:none}}",
       ".oik-tools input{width:220px;height:32px;border-radius:7px;border:0;padding:0 10px;font:500 13px Manrope,system-ui,sans-serif}",
     ].join(""),
     { raw: true },
@@ -113,6 +124,29 @@
   function React() {
     return CMS.React;
   }
+
+  // Colours and sizes are kept in the text as {red}words{/red}. The site reads
+  // the same marks in src/lib/markdown.ts.
+  var LOOKS = { red: "colour", mark: "colour", small: "size", large: "size" };
+  marked.use({
+    extensions: [
+      {
+        name: "styled",
+        level: "inline",
+        start: function (src) {
+          var m = src.match(/\{(?:red|mark|small|large)\}/);
+          return m ? m.index : undefined;
+        },
+        tokenizer: function (src) {
+          var m = /^\{(red|mark|small|large)\}([\s\S]+?)\{\/\1\}/.exec(src);
+          if (m) return { type: "styled", raw: m[0], look: m[1], tokens: this.lexer.inlineTokens(m[2]) };
+        },
+        renderer: function (token) {
+          return '<span class="tc-' + token.look + '">' + this.parser.parseInline(token.tokens) + "</span>";
+        },
+      },
+    ],
+  });
 
   /* ---- copying what is typed on the page into the form ---- */
 
@@ -240,6 +274,14 @@
       box.focus();
       getSelection().selectAllChildren(box);
       await sleep(150);
+      // Pasting over words keeps their list or link, so empty the box first.
+      // The box takes Backspace as a key press: once for the words, again for
+      // a bullet or number left behind.
+      for (var n = 0; n < 4 && (n === 0 || box.querySelector("ul, ol, a, strong, em")); n++) {
+        box.dispatchEvent(new KeyboardEvent("keydown", { key: "Backspace", code: "Backspace", keyCode: 8, bubbles: true, cancelable: true }));
+        await sleep(200);
+      }
+      if (!htmlText) return;
       var dt = new DataTransfer();
       dt.setData("text/html", htmlText);
       dt.setData("text/plain", htmlText.replace(/<[^>]+>/g, " "));
@@ -290,7 +332,112 @@
     });
   }
 
-  /* ---- adding, moving and removing whole sections ---- */
+  // Puts a picture back by its address, the way a person would type it into
+  // the picker, or takes it away when there was none before.
+  function commitImage(doc, path, value) {
+    return keepFocus(doc, null, async function () {
+      if (!value) {
+        var gone = await control(doc, path, 'button[aria-label^="Remove"]');
+        if (gone) gone.click();
+        return;
+      }
+      await openPicker(doc, path);
+      var find = async function (test) {
+        for (var n = 0; n < 50; n++) {
+          var hit = Array.prototype.slice.call(document.querySelectorAll("dialog[open] *, [role=dialog] *")).filter(test)[0];
+          if (hit) return hit;
+          await sleep(100);
+        }
+      };
+      var labelled = function (re) {
+        return function (e) {
+          return /^(BUTTON)$/.test(e.tagName) && !e.disabled && re.test((e.getAttribute("aria-label") || e.textContent).trim());
+        };
+      };
+      var tab = await find(function (e) {
+        return /^(option|tab|button|radio)$/.test(e.getAttribute("role") || e.tagName.toLowerCase()) && /enter url/i.test(e.textContent);
+      });
+      if (!tab) return;
+      tab.click();
+      var input = await find(function (e) {
+        return e.tagName === "INPUT" && (e.type === "url" || e.type === "text");
+      });
+      if (!input) return;
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, value);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await sleep(200);
+      var insert = await find(labelled(/^(insert|select|ok|choose)$/i));
+      if (insert) insert.click();
+      await sleep(400);
+    });
+  }
+
+  /* ---- undo and redo ---- */
+
+  // The form has no undo of its own, so each change made from the page is kept
+  // here with the way to reverse it. Anything that cannot be reversed empties
+  // the list: rows are found by position, so a gap would undo the wrong one.
+  var past = [];
+  var future = [];
+  var changed = function () {};
+  function record(op) {
+    past.push(op);
+    future = [];
+    changed();
+  }
+  function forget() {
+    past = [];
+    future = [];
+    changed();
+  }
+  function step(doc, back) {
+    enqueue(async function () {
+      var op = (back ? past : future).pop();
+      if (!op) return;
+      if ((await (back ? op.undo(doc) : op.redo(doc))) === false) return forget();
+      (back ? future : past).push(op);
+      changed();
+    }, doc);
+  }
+  function setValue(doc, keep, kind, path, value) {
+    if (kind === "rich") return commitRich(doc, keep, path, value);
+    if (kind === "date") return commitDate(doc, keep, path, value);
+    if (kind === "toggle") return commitToggle(doc, keep, path, value);
+    if (kind === "choice") return commitChoice(doc, path, value);
+    if (kind === "image") return commitImage(doc, path, value);
+    return commitText(doc, keep, path, value);
+  }
+  function valueOp(kind, path, before, after) {
+    return {
+      undo: function (doc) {
+        return setValue(doc, null, kind, path, before);
+      },
+      redo: function (doc) {
+        return setValue(doc, null, kind, path, after);
+      },
+    };
+  }
+  // Every change of one box goes through here, so it can be taken back.
+  function change(doc, keep, kind, path, before, after) {
+    enqueue(async function () {
+      await setValue(doc, keep, kind, path, after);
+      record(valueOp(kind, path, before, after));
+    }, doc);
+  }
+
+  // Changes typed or clicked straight into the form are not on the list, and
+  // could move the rows the list points at.
+  function handMade(e) {
+    if (!e.isTrusted || !e.target.closest) return;
+    var inForm = e.type !== "click" && e.target.closest(".content-editor .pane[data-mode=edit]");
+    var item = e.type === "click" && e.target.closest("[role=menuitem]");
+    var restore = e.type === "click" && e.target.closest("button");
+    if (inForm || (item && /revert/i.test(item.textContent)) || (restore && restore.textContent.trim() === "Restore")) forget();
+  }
+  document.addEventListener("keydown", handMade, true);
+  document.addEventListener("pointerdown", handMade, true);
+  document.addEventListener("click", handMade, true);
+  window.addEventListener("hashchange", forget);
 
   var SECTION_TYPES = [
     ["story", "Text and image"],
@@ -340,7 +487,7 @@
   async function pickMenu(label) {
     for (var n = 0; n < 30; n++) {
       var it = Array.prototype.slice.call(document.querySelectorAll("[role=menuitem]")).filter(function (e) {
-        return e.textContent.trim().replace(/\s+/g, " ") === label;
+        return e.getClientRects().length && e.textContent.trim().replace(/\s+/g, " ") === label;
       })[0];
       if (it) {
         it.click();
@@ -364,9 +511,126 @@
       await sleep(100);
     }
   }
+  // The editor's own Copy and Paste keep everything in a row, pictures and
+  // nested rows included. The clipboard is swapped out while they run, so
+  // whatever the person had copied stays where it was.
+  async function withClipboard(name, stand, work) {
+    var clip = navigator.clipboard;
+    clip[name] = stand;
+    try {
+      return await work();
+    } finally {
+      delete clip[name];
+    }
+  }
+  async function copyRow(doc, path, i) {
+    var copied = null;
+    await withClipboard(
+      "writeText",
+      async function (text) {
+        copied = text;
+      },
+      async function () {
+        await pressItem(doc, path, i, '[aria-label="List Item Options"]');
+        if (!(await pickMenu("Copy"))) return;
+        for (var n = 0; n < 20 && !copied; n++) await sleep(100);
+      },
+    );
+    return copied;
+  }
+  async function pasteRow(doc, path, i, copied) {
+    var button = await until(
+      doc,
+      function () {
+        var l = listOf(path);
+        return l && l.parentElement.querySelector(':scope > .toolbar button[aria-label="Paste Item"]');
+      },
+      function () {
+        reveal(doc, path);
+      },
+      function () {
+        return findField(path);
+      },
+    );
+    if (!button) return false;
+    var count = listOf(path).children.length;
+    // The editor prefers the row it copied last unless this one looks newer.
+    var data = JSON.parse(copied);
+    data.id = "oik-" + Date.now();
+    data.copiedAt = Date.now();
+    var ok = await withClipboard(
+      "readText",
+      async function () {
+        return JSON.stringify(data);
+      },
+      async function () {
+        button.click();
+        for (var n = 0; n < 40; n++) {
+          await sleep(100);
+          var l = listOf(path);
+          if (l && l.children.length > count) return true;
+        }
+        return false;
+      },
+    );
+    if (!ok) return false;
+    for (var k = count; k > i; k--) await pressItem(doc, path, k, "[data-action=move-up]");
+    return true;
+  }
+  // Taking an added row out again needs no copy (the editor cannot copy a row
+  // that is still empty), and Redo simply adds it again. Anything typed in it
+  // since is on the list after this and is redone after it.
+  function addOp(path, i, again) {
+    return {
+      undo: function (doc) {
+        return removeItem(doc, path, i);
+      },
+      redo: again,
+    };
+  }
+  // Putting a removed row back pastes the copy taken before it went.
+  function removeOp(path, i, copied) {
+    return {
+      undo: function (doc) {
+        return pasteRow(doc, path, i, copied);
+      },
+      redo: async function (doc) {
+        copied = await copyRow(doc, path, i);
+        if (!copied) return false;
+        await removeItem(doc, path, i);
+      },
+    };
+  }
+  async function deleteRow(doc, path, i) {
+    var copied = await copyRow(doc, path, i);
+    await removeItem(doc, path, i);
+    if (copied) record(removeOp(path, i, copied));
+    else forget();
+  }
+  async function moveRow(doc, path, i, by) {
+    var arrow = function (n) {
+      return "[data-action=move-" + (n < 0 ? "up" : "down") + "]";
+    };
+    await pressItem(doc, path, i, arrow(by));
+    record({
+      undo: function (d) {
+        return pressItem(d, path, i + by, arrow(-by));
+      },
+      redo: function (d) {
+        return pressItem(d, path, i, arrow(by));
+      },
+    });
+  }
+
   // New sections can only be added at the end of the list, so add one there
   // and move it up to where it was asked for.
   async function addSection(doc, at, type, count) {
+    if ((await putSection(doc, at, type, count)) === false) return;
+    record(addOp("sections", at, function (d) {
+      return putSection(d, at, type, count);
+    }));
+  }
+  async function putSection(doc, at, type, count) {
     // The Add button sits in the toolbar above the rows, or below them once
     // the rows are open, so look at both.
     var add = await until(
@@ -380,9 +644,9 @@
         return findField("sections");
       },
     );
-    if (!add) return;
+    if (!add) return false;
     add.click();
-    if (!(await pickMenu(typeLabel(type)))) return;
+    if (!(await pickMenu(typeLabel(type)))) return false;
     await sleep(400);
     for (var k = count; k > at; k--) await pressItem(doc, "sections", k, "[data-action=move-up]");
     var el = doc.querySelector('[data-oik-section="' + at + '"]');
@@ -392,6 +656,13 @@
   // A new row goes at the end of its list. A list that offers several kinds of
   // row (sections) asks which; every other list just adds one.
   async function addRow(doc, path) {
+    var at = await putRow(doc, path);
+    if (at === false) return;
+    record(addOp(path, at, function (d) {
+      return putRow(d, path);
+    }));
+  }
+  async function putRow(doc, path) {
     var add = await until(
       doc,
       function () {
@@ -405,15 +676,17 @@
         return findField(path);
       },
     );
-    if (!add) return;
+    if (!add) return false;
+    var count = listOf(path).children.length;
     add.click();
     await sleep(500);
+    return count;
   }
 
   // Whatever the browser's editing left behind, reduce it to the tags the rich
   // text boxes understand, with every loose line inside a paragraph.
   function cleanRich(raw) {
-    var clean = DOMPurify.sanitize(raw, { ALLOWED_TAGS: ["p", "br", "strong", "b", "em", "i", "a", "ul", "ol", "li", "div"], ALLOWED_ATTR: ["href"] });
+    var clean = DOMPurify.sanitize(raw, { ALLOWED_TAGS: ["p", "br", "strong", "b", "em", "i", "a", "ul", "ol", "li", "div", "span"], ALLOWED_ATTR: ["href", "class"] });
     var box = document.createElement("div");
     box.innerHTML = clean;
     box.querySelectorAll("b").forEach(function (n) {
@@ -430,6 +703,18 @@
       var p = document.createElement("p");
       p.innerHTML = n.innerHTML;
       n.replaceWith(p);
+    });
+    // Coloured and sized words go to the form as marks around them.
+    box.querySelectorAll("span").forEach(function (n) {
+      var look = (n.className.match(/(?:^| )tc-(red|mark|small|large)(?: |$)/) || [])[1];
+      if (look) {
+        n.prepend("{" + look + "}");
+        n.append("{/" + look + "}");
+      }
+      n.replaceWith.apply(n, Array.prototype.slice.call(n.childNodes));
+    });
+    box.querySelectorAll("[class]").forEach(function (n) {
+      n.removeAttribute("class");
     });
     var out = document.createElement("div");
     var run = null;
@@ -449,7 +734,65 @@
     out.querySelectorAll("p").forEach(function (p) {
       if (!p.textContent.trim() && !p.querySelector("br")) p.remove();
     });
-    return out.innerHTML;
+    return out.innerHTML.replace(/\{\/(red|mark|small|large)\}\{\1\}/g, "").replace(/\{(red|mark|small|large)\}\{\/\1\}/g, "");
+  }
+
+  // Gives the selected words a colour or size, or takes it off again. With no
+  // name it clears everything: bold, italic, links, colour and size.
+  function restyle(doc, box, name) {
+    var sel = doc.getSelection();
+    if (!box || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0);
+    if (range.collapsed || !box.contains(range.commonAncestorContainer)) return;
+    if (!name) {
+      doc.execCommand("removeFormat");
+      doc.execCommand("unlink");
+      range = sel.getRangeAt(0);
+    }
+    var same = Object.keys(LOOKS)
+      .filter(function (k) {
+        return !name || LOOKS[k] === LOOKS[name];
+      })
+      .map(function (k) {
+        return "span.tc-" + k;
+      })
+      .join(",");
+    // Note the selected text before anything moves.
+    var pieces = [];
+    var walker = doc.createTreeWalker(box, 4);
+    for (var node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!range.intersectsNode(node)) continue;
+      var from = node === range.startContainer ? range.startOffset : 0;
+      var to = node === range.endContainer ? range.endOffset : node.length;
+      if (to > from) pieces.push({ node: node, from: from, to: to });
+    }
+    if (!pieces.length) return;
+    var first = pieces[0].node.parentElement.closest(same);
+    var off = !name || !!(first && first.classList.contains("tc-" + name));
+    box.querySelectorAll(same).forEach(function (span) {
+      var touched = pieces.some(function (p) {
+        return span.contains(p.node);
+      });
+      if (touched) span.replaceWith.apply(span, Array.prototype.slice.call(span.childNodes));
+    });
+    var chosen = pieces.map(function (p) {
+      var text = p.node;
+      if (p.to < text.length) text.splitText(p.to);
+      if (p.from > 0) text = text.splitText(p.from);
+      if (!off) {
+        var span = doc.createElement("span");
+        span.className = "tc-" + name;
+        text.replaceWith(span);
+        span.appendChild(text);
+      }
+      return text;
+    });
+    sel.removeAllRanges();
+    var again = doc.createRange();
+    again.setStart(chosen[0], 0);
+    again.setEnd(chosen[chosen.length - 1], chosen[chosen.length - 1].length);
+    sel.addRange(again);
+    box.setAttribute("data-dirty", "1");
   }
 
   /* ---- editable pieces of the page ---- */
@@ -471,9 +814,7 @@
     var doc = el.ownerDocument;
     var path = el.getAttribute("data-key-path");
     var keep = e.relatedTarget;
-    enqueue(function () {
-      return commitText(doc, keep, path, value);
-    });
+    change(doc, keep, "text", path, el.getAttribute("data-orig") || "", value);
   }
   // A short plain-text value, edited where it stands.
   function t(tag, cls, text, path, ph) {
@@ -511,10 +852,10 @@
     var doc = el.ownerDocument;
     var path = el.getAttribute("data-key-path");
     var keep = e.relatedTarget;
-    var value = el.getAttribute("data-mode") === "amount" ? num : v;
-    enqueue(function () {
-      return commitText(doc, keep, path, value);
-    });
+    var amount = el.getAttribute("data-mode") === "amount";
+    var value = amount ? num : v;
+    var before = !amount ? orig : /^free$/i.test(orig) ? "0" : orig.replace(/[$,\s]/g, "");
+    change(doc, keep, "text", path, before, value);
   }
   function money(text, path, mode) {
     return React().createElement(
@@ -536,6 +877,7 @@
   }
   var tools = {};
   function ensureTools(doc) {
+    var slot = doc.querySelector(".oik-slot");
     if (tools.doc === doc && tools.el.isConnected) return tools;
     var el = doc.createElement("div");
     el.className = "oik-tools";
@@ -594,7 +936,19 @@
       }
     });
     el.appendChild(input);
-    doc.body.appendChild(el);
+    [
+      ["Red", "Red text (click again to take it off)", "red"],
+      ["Highlight", "Marigold highlight (click again to take it off)", "mark"],
+      ["A−", "Smaller words", "small"],
+      ["A+", "Larger words", "large"],
+      ["Clear", "Clear formatting: bold, italic, links, colour and size", null],
+    ].forEach(function (x) {
+      var b = btn(x[0], x[1], function () {
+        restyle(doc, tools.target, x[2]);
+      });
+      b.className = x[2] ? "oik-look-" + x[2] : "oik-clear";
+    });
+    (slot || doc.body).appendChild(el);
     tools = { doc: doc, el: el, input: input, target: null };
     return tools;
   }
@@ -602,26 +956,28 @@
     var doc = e.currentTarget.ownerDocument;
     var tl = ensureTools(doc);
     tl.target = e.currentTarget;
+    if (e.currentTarget.getAttribute("data-dirty") !== "1") e.currentTarget.setAttribute("data-before", cleanRich(e.currentTarget.innerHTML));
     // A one-line piece of text only gets bold and italic.
     if (e.currentTarget.hasAttribute("data-inline")) tl.el.setAttribute("data-inline", "1");
     else tl.el.removeAttribute("data-inline");
-    tl.el.style.display = "flex";
+    tl.el.setAttribute("data-on", "1");
     doc.execCommand("defaultParagraphSeparator", false, "p");
   }
   function richBlur(e) {
     var el = e.currentTarget;
     var tl = tools;
     if (tl.el && e.relatedTarget && tl.el.contains(e.relatedTarget)) return;
-    if (tl.el) tl.el.style.display = "none";
+    if (tl.el) {
+      tl.el.removeAttribute("data-on");
+      tl.el.removeAttribute("data-inline");
+    }
     if (el.getAttribute("data-dirty") !== "1") return;
     el.removeAttribute("data-dirty");
     var doc = el.ownerDocument;
     var path = el.getAttribute("data-key-path");
     var out = cleanRich(el.innerHTML);
     var keep = e.relatedTarget;
-    enqueue(function () {
-      return commitRich(doc, keep, path, out);
-    });
+    change(doc, keep, "rich", path, el.getAttribute("data-before") || "", out);
   }
   function richKey(e) {
     if (e.key === "Enter") {
@@ -719,6 +1075,14 @@
     var addAt = R.useState(null);
     var delAt = R.useState(null);
     var dateOpen = R.useState(false);
+    var phone = R.useState(false);
+    var picked = R.useRef(null);
+    var drawn = R.useState(0);
+    changed = function () {
+      drawn[1](function (n) {
+        return n + 1;
+      });
+    };
     // Page mode: the form is a drawer until it is asked for.
     R.useEffect(function () {
       document.body.classList.add("oik-page-mode");
@@ -756,10 +1120,23 @@
       return (a && a.url) || src;
     };
 
+    var at = function (path) {
+      return path.split(".").reduce(function (o, k) {
+        return o && o[k];
+      }, d) || "";
+    };
+    R.useEffect(function () {
+      var p = picked.current;
+      if (!p || at(p.path) === p.before) return;
+      picked.current = null;
+      record(valueOp("image", p.path, p.before, at(p.path)));
+    });
+
     // Open the form at one box. Used where a thing cannot be typed on the page.
     function choosePicture(path) {
       return function (e) {
         var doc = e.currentTarget.ownerDocument;
+        picked.current = { path: path, before: at(path) };
         enqueue(function () {
           return openPicker(doc, path);
         }, doc);
@@ -787,21 +1164,19 @@
     function toggleHidden(path, want) {
       return function (e) {
         var doc = e.currentTarget.ownerDocument;
-        enqueue(function () {
-          return commitToggle(doc, null, path, want);
-        }, doc);
+        change(doc, null, "toggle", path, !want, want);
       };
     }
     function dateField(path, label, value, allowEmpty) {
       return html`<label class="grid gap-1">${label}
-        <input type="date" defaultValue=${value ? String(value).slice(0, 10) : ""} onChange=${function (e) {
+        <input type="date" data-was=${value ? String(value).slice(0, 10) : ""} defaultValue=${value ? String(value).slice(0, 10) : ""} onChange=${function (e) {
           var v = e.target.value;
           var doc = e.target.ownerDocument;
           var keep = e.target;
           if (!v && !allowEmpty) return;
-          enqueue(function () {
-            return commitDate(doc, keep, path, v);
-          });
+          var before = e.target.getAttribute("data-was") || "";
+          e.target.setAttribute("data-was", v);
+          change(doc, keep, "date", path, before, v);
         }} />
       </label>`;
     }
@@ -825,10 +1200,10 @@
         ${hid ? html`<span class="oik-hidtag">Hidden</span>` : null}
         ${asking
           ? html`<span>Remove?</span>
-              <button type="button" class="oik-danger" onClick=${run(function (doc) { return removeItem(doc, path, i); })}>Yes</button>
+              <button type="button" class="oik-danger" onClick=${run(function (doc) { return deleteRow(doc, path, i); })}>Yes</button>
               <button type="button" onClick=${function () { delAt[1](null); }}>No</button>`
-          : html`<button type="button" title="Move up" disabled=${i === 0} onClick=${run(function (doc) { return pressItem(doc, path, i, "[data-action=move-up]"); })}>↑</button>
-              <button type="button" title="Move down" disabled=${i === count - 1} onClick=${run(function (doc) { return pressItem(doc, path, i, "[data-action=move-down]"); })}>↓</button>
+          : html`<button type="button" title="Move up" disabled=${i === 0} onClick=${run(function (doc) { return moveRow(doc, path, i, -1); })}>↑</button>
+              <button type="button" title="Move down" disabled=${i === count - 1} onClick=${run(function (doc) { return moveRow(doc, path, i, 1); })}>↓</button>
               <button type="button" title=${hid ? "Show on the website" : "Hide from the website"} onClick=${toggleHidden(path + "." + i + ".hidden", !hid)}>${hid ? "Show" : "Hide"}</button>
               <button type="button" title="Remove" onClick=${function () { delAt[1](key); addAt[1](null); }}>✕</button>`}
       </div>`;
@@ -860,10 +1235,56 @@
             </div>`
           : null}`;
     }
-    function bar(hint) {
+    // Narrowing the preview is what a phone does to the page.
+    function showPhone(doc, on) {
+      var frame = doc.defaultView.frameElement;
+      if (frame) {
+        frame.style.width = on ? "390px" : "";
+        frame.style.display = on ? "block" : "";
+        frame.style.margin = on ? "0 auto" : "";
+        // Cover the parked form, which would otherwise show down both sides.
+        frame.style.boxShadow = on ? "0 0 0 100vmax #1e2125" : "";
+      }
+      phone[1](on);
+    }
+    function keys(e) {
+      if (!(e.metaKey || e.ctrlKey) || String(e.key).toLowerCase() !== "z") return;
+      // Inside a box the browser's own undo takes back the typing.
+      if (e.target.isContentEditable || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+      e.preventDefault();
+      step(e.target.ownerDocument, !e.shiftKey);
+    }
+    function mounted(el) {
+      if (!el) return;
+      var doc = el.ownerDocument;
+      ensureTools(doc);
+      doc.onkeydown = keys;
+      // The bar wraps on a narrow screen, so make room for however tall it is.
+      var whole = el.parentElement;
+      if (!whole.oikSized) {
+        whole.oikSized = new doc.defaultView.ResizeObserver(function () {
+          doc.body.style.paddingTop = whole.offsetHeight + "px";
+        });
+        whole.oikSized.observe(whole);
+      }
+    }
+    function bar(hint, extra) {
+      var go = function (back) {
+        return function (e) {
+          step(e.currentTarget.ownerDocument, back);
+        };
+      };
       return html`<div class="oik-bar">
-        <button type="button" onClick=${function () { formOpen[1](!formOpen[0]); }}>${formOpen[0] ? "Back to the page" : "Open the full form"}</button>
-        <span>${formOpen[0] ? "Everything on the page is also here in the form." : hint}</span>
+        <button type="button" class="oik-main" onClick=${function () { formOpen[1](!formOpen[0]); }}>${formOpen[0] ? "Back to the page" : "Open the full form"}</button>
+        <span class="oik-sep"></span>
+        <button type="button" title="Undo (Ctrl or Cmd + Z)" disabled=${!past.length} onClick=${go(true)}>↶ Undo</button>
+        <button type="button" title="Redo (Ctrl or Cmd + Shift + Z)" disabled=${!future.length} onClick=${go(false)}>↷ Redo</button>
+        <span class="oik-sep"></span>
+        <div class="oik-slot" ref=${mounted}></div>
+        <span class="oik-sep"></span>
+        ${extra || null}
+        <button type="button" aria-pressed=${phone[0]} onClick=${function (e) { showPhone(e.currentTarget.ownerDocument, !phone[0]); }}>Phone view</button>
+        <span class="oik-hint">${formOpen[0] ? "Everything on the page is also here in the form." : hint}</span>
       </div>`;
     }
     return { d: d, part: part, addAt: addAt, delAt: delAt, onPageClick: onPageClick, awayFromDate: awayFromDate, pic: pic, choosePicture: choosePicture, toggleHidden: toggleHidden, rowBar: rowBar, addBtn: addBtn, when: when, bar: bar };
@@ -888,12 +1309,38 @@
     function toggleVeg(path, want) {
       return function (e) {
         var doc = e.currentTarget.ownerDocument;
-        enqueue(function () {
-          return commitToggle(doc, null, path, want);
-        });
+        change(doc, null, "toggle", path, !want, want);
       };
     }
     var SECTION_CHIPS = SECTION_TYPES;
+    // In the top bar: add a section where the screen is, or go to one.
+    function addHere(e) {
+      var doc = e.currentTarget.ownerDocument;
+      var all = Array.prototype.slice.call(doc.querySelectorAll("[data-oik-section]"));
+      var at = all.findIndex(function (x) {
+        return x.getBoundingClientRect().top > doc.defaultView.innerHeight / 2;
+      });
+      if (at < 0) at = all.length;
+      addAt[1](at);
+      delAt[1](null);
+      var strip = doc.querySelectorAll(".oik-add")[at];
+      if (strip) strip.scrollIntoView({ block: "center" });
+    }
+    function jump(e) {
+      var el = e.target.ownerDocument.querySelector('[data-oik-section="' + e.target.value + '"]');
+      e.target.value = "";
+      if (el) el.scrollIntoView({ block: "start" });
+    }
+    function sectionTools() {
+      return html`<button type="button" onClick=${addHere}>+ Section</button>
+        <select aria-label="Jump to a section" value="" onChange=${jump}>
+          <option value="">Jump to…</option>
+          ${sections.map(function (s, i) {
+            var name = String(s.heading || typeLabel(s.type)).replace(/[*_]|\{\/?\w+\}/g, "");
+            return html`<option key=${i} value=${i}>${name}</option>`;
+          })}
+        </select>`;
+    }
     function addStrip(i) {
       var open = addAt[0] === i;
       return html`<div key=${"a" + i} class=${"oik-add" + (open ? " open" : "")}>
@@ -930,10 +1377,10 @@
         ${s.hidden ? html`<span class="oik-hidtag">Hidden</span>` : null}
         ${asking
           ? html`<span>Remove this section?</span>
-              <button type="button" class="oik-danger" onClick=${run(function (doc) { return removeItem(doc, "sections", i); })}>Yes, remove</button>
+              <button type="button" class="oik-danger" onClick=${run(function (doc) { return deleteRow(doc, "sections", i); })}>Yes, remove</button>
               <button type="button" onClick=${function () { delAt[1](null); }}>Keep</button>`
-          : html`<button type="button" title="Move up" disabled=${i === 0} onClick=${run(function (doc) { return pressItem(doc, "sections", i, "[data-action=move-up]"); })}>↑</button>
-              <button type="button" title="Move down" disabled=${i === sections.length - 1} onClick=${run(function (doc) { return pressItem(doc, "sections", i, "[data-action=move-down]"); })}>↓</button>
+          : html`<button type="button" title="Move up" disabled=${i === 0} onClick=${run(function (doc) { return moveRow(doc, "sections", i, -1); })}>↑</button>
+              <button type="button" title="Move down" disabled=${i === sections.length - 1} onClick=${run(function (doc) { return moveRow(doc, "sections", i, 1); })}>↓</button>
               <button type="button" title=${s.hidden ? "Show on the website" : "Hide from the website"} onClick=${toggleHidden("sections." + i + ".hidden", !s.hidden)}>${s.hidden ? "Show" : "Hide"}</button>
               <button type="button" title="Remove this section" onClick=${function () { delAt[1](i); }}>✕</button>`}
       </div>`;
@@ -1234,7 +1681,7 @@
         out.push(addStrip(sections.length));
         return out;
       })()}
-      ${page.bar("Click any text to edit it. Hover a picture, a section or a dish for more.")}
+      ${page.bar("Click any text to edit it. Hover a picture, a section or a dish for more.", sectionTools())}
     </article>`;
   }
 
@@ -1278,9 +1725,10 @@
     function setIcon(path, value) {
       return function (e) {
         var doc = e.currentTarget.ownerDocument;
-        enqueue(function () {
-          return commitChoice(doc, path, value);
-        }, doc);
+        var before = path.split(".").reduce(function (o, k) {
+          return o && o[k];
+        }, d);
+        change(doc, null, "choice", path, before, value);
       };
     }
     var w = words(page);
