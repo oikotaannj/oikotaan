@@ -278,6 +278,7 @@ const home = defineCollection({
         icon: z.enum(["flame", "book", "heart"]),
         title: z.string(),
         description: z.string(),
+        ...hide,
       }),
     ),
 
@@ -285,6 +286,7 @@ const home = defineCollection({
       z.object({
         image: z.string(),
         alt: z.string(),
+        ...hide,
       }),
     ),
 
@@ -353,6 +355,7 @@ const impact = defineCollection({
         z.object({
           image: z.string(),
           alt: z.string(),
+          ...hide,
         }),
       )
       .optional(),

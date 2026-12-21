@@ -7,10 +7,11 @@ import EventCard from "../EventCard.astro";
 import ContactSection from "./ContactSection.astro";
 import { site } from "../../site.config";
 import { formatDateRange, isUpcoming } from "../../lib/dates";
+import { withoutHidden } from "../../lib/visibility";
 
 const homeEntry = await getEntry("home", "home");
 if (!homeEntry) throw new Error("src/content/home.yaml is missing");
-const home = homeEntry.data;
+const home = withoutHidden(homeEntry.data);
 
 const programIcons: Record<string, string> = {
   flame: `<path d="M12 2c1.5 2.5 2 4 2 5.5a2 2 0 1 1-4 0C10 5.5 10.5 4.5 12 2Z"/><path d="M5 14c0-3.5 3-5 7-5s7 1.5 7 5c0 4-3 7-7 7s-7-3-7-7Z"/>`,

@@ -4,6 +4,7 @@ import { getCollection, render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Container from "../../components/Container.astro";
 import { formatDateRange, isoDate } from "../../lib/dates";
+import { withoutHidden } from "../../lib/visibility";
 
 const entries = await getCollection("impact", ({ data }) => !data.draft);
 const sorted = entries.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
@@ -38,7 +39,7 @@ const items = await Promise.all(
               image,
               imageAlt,
               gallery,
-            } = entry.data;
+            } = withoutHidden(entry.data);
             return (
               <article class="overflow-hidden rounded-[2rem] border border-sindoor-100 bg-paper shadow-card">
                 {image && (
