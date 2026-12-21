@@ -75,6 +75,7 @@
       ".oik-panel button{height:32px;padding:0 12px;font-weight:600}",
       ".oik-busy:after{content:'Working on it…';position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:90;padding:8px 16px;border-radius:999px;background:#f59e0b;color:#2a1a12;font:700 13px Manrope,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)}",
       ".oik-part{position:relative}",
+      ".oik-part.absolute{position:absolute}",
       ".oik-eye{position:absolute;top:-12px;right:0;z-index:35;opacity:0;cursor:pointer;border:0;border-radius:999px;padding:3px 10px;background:#2a1a12;color:#fff;font:700 11px Manrope,system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25)}",
       ".oik-part:hover:not(:has(.oik-part:hover))>.oik-eye,.oik-part[data-hid]>.oik-eye,.oik-eye:focus{opacity:1}",
       ".oik-part[data-hid]>*:not(.oik-eye){opacity:.3;filter:grayscale(1)}",
@@ -1784,6 +1785,13 @@
             : null}
         </div>
       </header>
+      <div class="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8 sm:py-10">
+        <div class="prose prose-lg max-w-3xl prose-headings:font-serif prose-headings:font-normal prose-headings:text-ink prose-a:text-sindoor-700">
+          ${plainEnough(d.body)
+            ? rich(d.body, "", "body", "Write about the event here")
+            : html`<div data-key-path="body" title="Click to edit in the form" dangerouslySetInnerHTML=${{ __html: DOMPurify.sanitize(marked.parse(String(d.body))) }}></div>`}
+        </div>
+      </div>
       ${(function () {
         var out = [];
         for (var i = 0; i < sections.length; i++) {
@@ -1854,46 +1862,52 @@
     return frame(
       page,
       html`<section class="alpona-wash overflow-hidden border-b border-sindoor-100 bg-cream">
-          <div class="mx-auto grid w-full max-w-5xl items-center gap-10 px-5 py-16 lg:grid-cols-[1.05fr_.95fr]">
-            <div>
+          <div class="mx-auto grid min-h-[680px] w-full max-w-5xl items-center gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1.05fr_.95fr] lg:gap-20 lg:py-24">
+            <div class="relative z-10">
               ${w.part("eyebrow", "small line", w.text("eyebrow", "p", "eyebrow", "Small line"))}
               ${w.part("kicker", "Bengali name", line("p", "mt-3 text-xl text-sindoor-700", hero.kicker, "hero.kicker", "Bengali name"))}
-              ${line("h1", "display-heading mt-3 text-5xl text-ink sm:text-6xl", hero.heading, "hero.heading", "Headline")}
-              ${w.part("description", "introduction", line("p", "mt-7 text-lg leading-relaxed text-ink-soft", hero.description, "hero.description", "Introduction"))}
+              ${line("h1", "display-heading mt-3 max-w-3xl text-5xl text-ink sm:text-6xl lg:text-7xl", hero.heading, "hero.heading", "Headline")}
+              ${w.part("description", "introduction", line("p", "mt-7 max-w-xl text-lg leading-relaxed text-ink-soft", hero.description, "hero.description", "Introduction"))}
               <div class="mt-9 flex flex-wrap gap-3">
                 ${w.part("primaryButton", "button", w.text("primaryButton", "span", "inline-block rounded-full bg-sindoor-600 px-6 py-3.5 font-semibold text-white", "Button text"))}
                 ${w.part("secondaryButton", "button", w.text("secondaryButton", "span", "inline-block rounded-full border border-sindoor-200 bg-paper px-6 py-3.5 font-semibold text-sindoor-700", "Button text"))}
               </div>
             </div>
-            <div>
-              ${w.part("image", "main photo", page.pic("hero.image", hero.image, "hero.imageAlt", hero.imageAlt, "aspect-[4/5] w-full rounded-[2.5rem] object-cover shadow-card"))}
-              ${w.part("featured", "featured event card", html`<div class="mt-4 rounded-2xl border border-dashed border-sindoor-200 bg-paper p-5">
+            <div class="relative mx-auto w-full max-w-lg pb-10 lg:pb-0">
+              ${w.part("image", "main photo", html`<div>
+                <div class="absolute -top-6 -right-6 h-48 w-48 rounded-full border border-marigold-400/50" aria-hidden="true"></div>
+                <div class="absolute -top-10 -right-10 h-56 w-56 rounded-full border border-sindoor-300/40" aria-hidden="true"></div>
+                ${page.pic("hero.image", hero.image, "hero.imageAlt", hero.imageAlt, "relative aspect-[4/5] w-full rounded-[2.5rem] object-cover shadow-card")}
+              </div>`)}
+              ${w.part("featured", "featured event card", html`<div class="rounded-2xl border border-dashed border-sindoor-200 bg-paper/95 p-5 shadow-card">
                 ${w.text("nextGathering", "p", "eyebrow", "Label")}
                 <p class="mt-2 text-sm text-ink-soft">The featured event appears here on its own, from Events.</p>
-              </div>`)}
+              </div>`, "absolute -bottom-2 left-4 right-4 sm:right-auto sm:left-[-2rem] sm:w-[22rem]")}
             </div>
           </div>
         </section>
-        ${w.part("programs", "boxes section", html`<section class="bg-paper py-16">
-          <div class="mx-auto w-full max-w-5xl px-5">
-            ${w.part("programsTitle", "title", html`<div>
+        ${w.part("programs", "boxes section", html`<section class="bg-paper py-16 sm:py-20">
+          <div class="mx-auto w-full max-w-5xl px-5 sm:px-8">
+            ${w.part("programsTitle", "title", html`<div class="max-w-2xl">
               ${w.text("programsEyebrow", "p", "eyebrow", "Small line")}
-              ${w.text("programsHeading", "h2", "display-heading mt-3 text-4xl text-ink", "Heading")}
+              ${w.text("programsHeading", "h2", "display-heading mt-3 text-4xl text-ink sm:text-5xl", "Heading")}
             </div>`)}
-            <div class="mt-12 grid gap-4 sm:grid-cols-3">
+            <div class="mt-12 grid gap-px overflow-hidden rounded-[2rem] border border-sindoor-100 bg-sindoor-100 sm:grid-cols-3">
               ${programs.map(
-                (p, i) => html`<article key=${i} class="oik-row rounded-2xl border border-sindoor-100 bg-paper p-7">
+                (p, i) => html`<article key=${i} class="oik-row bg-paper p-7 sm:p-8">
                   ${page.rowBar("programs", i, programs)}
-                  <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-start justify-between gap-4">
                     <span class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-sindoor-50 text-sindoor-600">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6" dangerouslySetInnerHTML=${{ __html: ICONS[p.icon] || "" }}></svg>
                     </span>
-                    <span class="flex gap-1">
+                    <span class="font-serif text-3xl text-marigold-500/70">0${i + 1}</span>
+                    
+                  </div>
+                  <span class="absolute right-3 bottom-3 flex gap-1">
                       ${Object.keys(ICONS).map(
                         (k) => html`<button key=${k} type="button" class=${"oik-icon" + (p.icon === k ? " on" : "")} title=${"Use the " + k + " icon"} onClick=${setIcon("programs." + i + ".icon", k)}>${k}</button>`,
                       )}
                     </span>
-                  </div>
                   ${line("h3", "display-heading mt-8 text-2xl text-ink", p.title, "programs." + i + ".title", "Title")}
                   ${line("p", "mt-3 text-sm leading-relaxed text-ink-soft", p.description, "programs." + i + ".description", "Description")}
                 </article>`,
@@ -1902,22 +1916,26 @@
             ${page.addBtn("programs", "Add a box")}
           </div>
         </section>`)}
-        ${w.part("events", "events section", html`<section class="py-16">
-          <div class="mx-auto w-full max-w-5xl px-5">
-            ${w.part("eventsTitle", "small line and link", html`<div class="flex items-end justify-between gap-4">
-              ${w.text("eventsEyebrow", "p", "eyebrow", "Small line")}
-              ${w.text("eventsLink", "span", "font-semibold text-sindoor-700", "Link text")}
-            </div>`)}
-            ${w.text("eventsHeading", "h2", "display-heading mt-3 text-4xl text-ink", "Heading")}
-            <p class="mt-6 rounded-2xl border border-dashed border-sindoor-200 bg-paper p-8 text-ink-soft">Upcoming events appear here on their own, from Events.</p>
+        ${w.part("events", "events section", html`<section class="py-16 sm:py-20">
+          <div class="mx-auto w-full max-w-5xl px-5 sm:px-8">
+            <div class="flex items-end justify-between gap-4">
+              <div>
+                ${w.part("eventsTitle", "small line", w.text("eventsEyebrow", "p", "eyebrow", "Small line"))}
+                ${w.text("eventsHeading", "h2", "display-heading mt-3 text-4xl text-ink sm:text-5xl", "Heading")}
+              </div>
+              ${w.text("eventsLink", "span", "hidden font-semibold text-sindoor-700 sm:block", "Link text")}
+            </div>
+            <p class="mt-9 rounded-2xl border border-dashed border-sindoor-200 bg-paper p-8 text-ink-soft">Upcoming events appear here on their own, from Events.</p>
           </div>
         </section>`)}
-        ${w.part("gallery", "photos section", html`<section class="bg-leaf py-16 text-paper">
-          <div class="mx-auto w-full max-w-5xl px-5">
+        ${w.part("gallery", "photos section", html`<section class="bg-leaf py-16 text-paper sm:py-20">
+          <div class="mx-auto w-full max-w-5xl px-5 sm:px-8">
             ${w.part("galleryTitle", "title", html`<div>
               ${w.text("galleryEyebrow", "p", "text-xs font-extrabold tracking-[.14em] text-marigold-300 uppercase", "Small line")}
-              ${w.text("galleryHeading", "h2", "display-heading mt-3 text-4xl", "Heading")}
-              ${w.text("galleryIntro", "p", "mt-2 max-w-md text-sm leading-relaxed opacity-70", "A sentence about the photos")}
+              <div class="mt-3 flex items-end justify-between gap-6">
+                ${w.text("galleryHeading", "h2", "display-heading text-4xl sm:text-5xl", "Heading")}
+                ${w.text("galleryIntro", "p", "hidden max-w-md text-sm leading-relaxed text-cream/70 md:block", "A sentence about the photos")}
+              </div>
             </div>`)}
             <div class="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
               ${gallery.map((g, i) =>
@@ -1928,11 +1946,14 @@
             <p class="mt-3 text-sm opacity-70">The homepage shows the first five photos that are not hidden.</p>
           </div>
         </section>`)}
-        ${w.part("contact", "contact invitation", html`<div class="py-16">
-          <div class="mx-auto w-full max-w-5xl px-5">
-            <div class="rounded-2xl border border-sindoor-100 bg-white p-8">
+        ${w.part("contact", "contact invitation", html`<div class="pt-16">
+          <div class="mx-auto w-full max-w-5xl px-5 pb-16 sm:px-8">
+            <div class="rounded-2xl border border-sindoor-100 bg-white p-8 sm:p-10">
               ${line("h2", "text-2xl font-bold text-ink", contact.heading, "contact.heading", "Heading")}
+              <span class="mt-2 block h-1 w-12 rounded-full bg-marigold-500" aria-hidden="true"></span>
               ${line("p", "mt-4 leading-relaxed text-ink-soft", contact.body, "contact.body", "Message")}
+              <span class=${"mt-6 inline-block rounded-md bg-sindoor-600 px-6 py-3 font-semibold text-white " + FIXED}>Email us</span>
+              <p class=${"mt-4 text-sm text-ink-soft " + FIXED}>Or write directly to the committee email.</p>
             </div>
           </div>
         </div>`)}`,
@@ -1945,16 +1966,20 @@
     var w = words(page);
     return frame(
       page,
-      html`<div class="mx-auto w-full max-w-5xl px-5 py-12">
+      html`<div class="mx-auto w-full max-w-5xl px-5 py-12 sm:px-8 sm:py-16">
         ${w.part("eyebrow", "small line", w.text("eyebrow", "p", "eyebrow", "Small line"))}
-        ${w.text("title", "h1", "display-heading mt-3 text-5xl text-ink", "Page title")}
+        ${w.text("title", "h1", "display-heading mt-3 text-5xl text-ink sm:text-6xl", "Page title")}
         ${w.part("mission", "mission", html`<section class="mt-10">
           ${line("h2", "display-heading text-3xl text-ink", mission.heading, "mission.heading", "Heading")}
           ${line("p", "mt-4 text-lg leading-relaxed text-ink-soft", mission.body, "mission.body", "Mission statement")}
         </section>`)}
-        ${w.part("status", "nonprofit box", html`<section class="mt-14 rounded-[2rem] border border-sindoor-100 bg-paper p-8">
+        ${w.part("status", "nonprofit box", html`<section class="mt-14 rounded-[2rem] border border-sindoor-100 bg-paper p-8 shadow-card sm:p-10">
           ${w.text("statusHeading", "h2", "text-xl font-bold text-ink", "Heading")}
-          <p class=${"mt-2 text-sm text-ink-soft " + FIXED}>The legal name, EIN, dates and address appear here. They are not edited here.</p>
+          <p class=${"mt-2 text-sm text-ink-soft " + FIXED}>The charity's tax-exempt status. The legal name, EIN, dates and address below are not edited here.</p>
+          <dl class=${"mt-6 grid gap-6 sm:grid-cols-2 " + FIXED}>
+            ${["Legal name", "EIN", "Incorporated", "Tax-exempt status"].map((x) => html`<div key=${x}><dt class="text-xs font-semibold tracking-wide text-ink-soft uppercase">${x}</dt><dd class="mt-1 font-medium text-ink">Shown on the live page</dd></div>`)}
+            <div class="sm:col-span-2"><dt class="text-xs font-semibold tracking-wide text-ink-soft uppercase">Registered address</dt><dd class="mt-1 font-medium text-ink">Shown on the live page</dd></div>
+          </dl>
         </section>`)}
         ${w.part("contact", "email line", html`<div class="mt-10 text-ink-soft">
           ${w.text("question", "p", "", "Question")}
@@ -1967,7 +1992,7 @@
   function impactHeader(w) {
     return html`<div>
       ${w.part("eyebrow", "small line", w.text("eyebrow", "p", "eyebrow", "Small line"))}
-      ${w.text("title", "h1", "display-heading mt-3 text-5xl text-ink", "Page title")}
+      ${w.text("title", "h1", "display-heading mt-3 text-5xl text-ink sm:text-6xl", "Page title")}
       ${w.part("intro", "introduction", w.text("intro", "p", "mt-4 text-lg leading-relaxed text-ink-soft", "Introduction"))}
     </div>`;
   }
@@ -1975,9 +2000,9 @@
     var page = usePage(props);
     return frame(
       page,
-      html`<div class="mx-auto w-full max-w-5xl px-5 py-12">
+      html`<div class="mx-auto w-full max-w-5xl px-5 py-12 sm:px-8 sm:py-16">
         ${impactHeader(words(page))}
-        <p class="mt-10 rounded-2xl border border-dashed border-sindoor-200 bg-paper p-8 text-ink-soft">The entries appear here, newest first. Edit them under Community Impact.</p>
+        <p class="mt-12 rounded-2xl border border-dashed border-sindoor-200 bg-paper p-8 text-ink-soft">The entries appear here, newest first. Edit them under Community Impact.</p>
       </div>`,
     );
   }
@@ -1994,14 +2019,14 @@
     var gallery = d.gallery || [];
     return frame(
       page,
-      html`<div class="mx-auto w-full max-w-5xl px-5 py-12">
+      html`<div class="mx-auto w-full max-w-5xl px-5 py-12 sm:px-8 sm:py-16">
         <p class=${"text-sm text-ink-soft " + FIXED}>The page's own title and introduction are under Pages, Community Impact page.</p>
         ${d.draft ? html`<p class="mt-4 rounded-xl bg-marigold-300/40 px-5 py-3 font-medium text-ink">This entry is hidden from the website. Turn that off in the full form to publish it.</p>` : null}
-        <article class="mt-10 overflow-hidden rounded-[2rem] border border-sindoor-100 bg-paper shadow-card">
+        <article class="mt-12 overflow-hidden rounded-[2rem] border border-sindoor-100 bg-paper shadow-card">
           ${d.image
             ? page.pic("image", d.image, "imageAlt", d.imageAlt, "aspect-[16/9] w-full object-cover")
             : html`<div class="p-6"><button type="button" class="oik-addrow" onClick=${page.choosePicture("image")}>Choose a main photo</button></div>`}
-          <div class="p-8">
+          <div class="p-6 sm:p-8">
             <div class="relative text-sm font-semibold text-sindoor-600">${page.when(d)}</div>
             ${line("h2", "display-heading mt-2 text-3xl text-ink", d.title, "title", "Title")}
             ${line("p", "text-sm text-ink-soft", d.titleBengali, "titleBengali", "Bengali title (optional)")}
@@ -2010,7 +2035,7 @@
               <span>In partnership with</span>
               ${line("span", "font-medium text-ink", d.partner, "partner", "Partner (optional)")}
             </div>
-            <div class="prose prose-sm mt-4 max-w-none text-ink-soft">
+            <div class="prose prose-sm mt-4 max-w-none text-ink-soft prose-headings:text-ink prose-a:text-sindoor-700">
               ${plainEnough(d.body)
                 ? rich(d.body, "", "body", "Tell what happened")
                 : html`<div data-key-path="body" title="Click to edit in the form" dangerouslySetInnerHTML=${{ __html: DOMPurify.sanitize(marked.parse(String(d.body))) }}></div>`}
