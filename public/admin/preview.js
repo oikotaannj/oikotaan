@@ -41,10 +41,12 @@
       ".oik-bar button:hover:not(:disabled){background:rgba(255,255,255,.3)}",
       ".oik-bar button:disabled{opacity:.3;cursor:default}",
       ".oik-bar button[aria-pressed=true]{background:#fff;color:#2a1a12}",
+      ".oik-sec{scroll-margin-top:70px}",
       ".oik-bar .oik-main{background:#f59e0b;color:#2a1a12}",
       ".oik-bar .oik-hint{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8;font-weight:500}",
       ".oik-sep{width:1px;height:20px;background:rgba(255,255,255,.25)}",
-      ".oik-tools{display:flex;align-items:center;gap:4px}",
+      ".oik-tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px}",
+      ".oik-slot{max-width:100%}",
       ".oik-tools:not([data-on]) button{opacity:.3;pointer-events:none}",
       ".oik-sec{position:relative}",
       ".oik-sbar{position:absolute;top:10px;right:12px;z-index:30;display:none;align-items:center;gap:4px;padding:4px 4px 4px 12px;border-radius:10px;background:#2a1a12;color:#fff;font:600 12px Manrope,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)}",
@@ -92,7 +94,10 @@
       ".oik-datebox{position:absolute;z-index:40;margin-top:8px;padding:12px;border-radius:12px;background:#2a1a12;color:#fff;font:600 12px Manrope,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);display:grid;gap:8px}",
       ".oik-datebox input{height:32px;border-radius:7px;border:0;padding:0 8px;font:500 13px Manrope,system-ui,sans-serif}",
       ".oik-datebox button{cursor:pointer;height:30px;border:0;border-radius:8px;background:#f59e0b;color:#2a1a12;font:700 12px Manrope,system-ui,sans-serif}",
-      ".oik-tools[data-inline] button:nth-child(n+3){opacity:.3;pointer-events:none}",
+      ".oik-tools[data-inline] button:nth-child(n+3):not(.oik-clear){opacity:.3;pointer-events:none}",
+      ".oik-tools .oik-look-red{color:#fca5a5}",
+      ".oik-tools .oik-look-mark{background:#e8b75b;color:#2a1a12}",
+      ".oik-bar select{height:32px;max-width:150px;border:0;border-radius:7px;background:#4a372e;color:#fff;font:700 13px Manrope,system-ui,sans-serif}",
       "@media (max-width:600px){.oik-bar .oik-hint{display:none}}",
       ".oik-tools input{width:220px;height:32px;border-radius:7px;border:0;padding:0 10px;font:500 13px Manrope,system-ui,sans-serif}",
     ].join(""),
@@ -119,6 +124,29 @@
   function React() {
     return CMS.React;
   }
+
+  // Colours and sizes are kept in the text as {red}words{/red}. The site reads
+  // the same marks in src/lib/markdown.ts.
+  var LOOKS = { red: "colour", mark: "colour", small: "size", large: "size" };
+  marked.use({
+    extensions: [
+      {
+        name: "styled",
+        level: "inline",
+        start: function (src) {
+          var m = src.match(/\{(?:red|mark|small|large)\}/);
+          return m ? m.index : undefined;
+        },
+        tokenizer: function (src) {
+          var m = /^\{(red|mark|small|large)\}([\s\S]+?)\{\/\1\}/.exec(src);
+          if (m) return { type: "styled", raw: m[0], look: m[1], tokens: this.lexer.inlineTokens(m[2]) };
+        },
+        renderer: function (token) {
+          return '<span class="tc-' + token.look + '">' + this.parser.parseInline(token.tokens) + "</span>";
+        },
+      },
+    ],
+  });
 
   /* ---- copying what is typed on the page into the form ---- */
 
@@ -249,7 +277,7 @@
       // Pasting over words keeps their list or link, so empty the box first.
       // The box takes Backspace as a key press: once for the words, again for
       // a bullet or number left behind.
-      for (var n = 0; n < 4 && (n === 0 || box.querySelector("ul, ol, a")); n++) {
+      for (var n = 0; n < 4 && (n === 0 || box.querySelector("ul, ol, a, strong, em")); n++) {
         box.dispatchEvent(new KeyboardEvent("keydown", { key: "Backspace", code: "Backspace", keyCode: 8, bubbles: true, cancelable: true }));
         await sleep(200);
       }
@@ -658,7 +686,7 @@
   // Whatever the browser's editing left behind, reduce it to the tags the rich
   // text boxes understand, with every loose line inside a paragraph.
   function cleanRich(raw) {
-    var clean = DOMPurify.sanitize(raw, { ALLOWED_TAGS: ["p", "br", "strong", "b", "em", "i", "a", "ul", "ol", "li", "div"], ALLOWED_ATTR: ["href"] });
+    var clean = DOMPurify.sanitize(raw, { ALLOWED_TAGS: ["p", "br", "strong", "b", "em", "i", "a", "ul", "ol", "li", "div", "span"], ALLOWED_ATTR: ["href", "class"] });
     var box = document.createElement("div");
     box.innerHTML = clean;
     box.querySelectorAll("b").forEach(function (n) {
@@ -675,6 +703,18 @@
       var p = document.createElement("p");
       p.innerHTML = n.innerHTML;
       n.replaceWith(p);
+    });
+    // Coloured and sized words go to the form as marks around them.
+    box.querySelectorAll("span").forEach(function (n) {
+      var look = (n.className.match(/(?:^| )tc-(red|mark|small|large)(?: |$)/) || [])[1];
+      if (look) {
+        n.prepend("{" + look + "}");
+        n.append("{/" + look + "}");
+      }
+      n.replaceWith.apply(n, Array.prototype.slice.call(n.childNodes));
+    });
+    box.querySelectorAll("[class]").forEach(function (n) {
+      n.removeAttribute("class");
     });
     var out = document.createElement("div");
     var run = null;
@@ -694,7 +734,65 @@
     out.querySelectorAll("p").forEach(function (p) {
       if (!p.textContent.trim() && !p.querySelector("br")) p.remove();
     });
-    return out.innerHTML;
+    return out.innerHTML.replace(/\{\/(red|mark|small|large)\}\{\1\}/g, "").replace(/\{(red|mark|small|large)\}\{\/\1\}/g, "");
+  }
+
+  // Gives the selected words a colour or size, or takes it off again. With no
+  // name it clears everything: bold, italic, links, colour and size.
+  function restyle(doc, box, name) {
+    var sel = doc.getSelection();
+    if (!box || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0);
+    if (range.collapsed || !box.contains(range.commonAncestorContainer)) return;
+    if (!name) {
+      doc.execCommand("removeFormat");
+      doc.execCommand("unlink");
+      range = sel.getRangeAt(0);
+    }
+    var same = Object.keys(LOOKS)
+      .filter(function (k) {
+        return !name || LOOKS[k] === LOOKS[name];
+      })
+      .map(function (k) {
+        return "span.tc-" + k;
+      })
+      .join(",");
+    // Note the selected text before anything moves.
+    var pieces = [];
+    var walker = doc.createTreeWalker(box, 4);
+    for (var node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!range.intersectsNode(node)) continue;
+      var from = node === range.startContainer ? range.startOffset : 0;
+      var to = node === range.endContainer ? range.endOffset : node.length;
+      if (to > from) pieces.push({ node: node, from: from, to: to });
+    }
+    if (!pieces.length) return;
+    var first = pieces[0].node.parentElement.closest(same);
+    var off = !name || !!(first && first.classList.contains("tc-" + name));
+    box.querySelectorAll(same).forEach(function (span) {
+      var touched = pieces.some(function (p) {
+        return span.contains(p.node);
+      });
+      if (touched) span.replaceWith.apply(span, Array.prototype.slice.call(span.childNodes));
+    });
+    var chosen = pieces.map(function (p) {
+      var text = p.node;
+      if (p.to < text.length) text.splitText(p.to);
+      if (p.from > 0) text = text.splitText(p.from);
+      if (!off) {
+        var span = doc.createElement("span");
+        span.className = "tc-" + name;
+        text.replaceWith(span);
+        span.appendChild(text);
+      }
+      return text;
+    });
+    sel.removeAllRanges();
+    var again = doc.createRange();
+    again.setStart(chosen[0], 0);
+    again.setEnd(chosen[chosen.length - 1], chosen[chosen.length - 1].length);
+    sel.addRange(again);
+    box.setAttribute("data-dirty", "1");
   }
 
   /* ---- editable pieces of the page ---- */
@@ -838,6 +936,18 @@
       }
     });
     el.appendChild(input);
+    [
+      ["Red", "Red text (click again to take it off)", "red"],
+      ["Highlight", "Marigold highlight (click again to take it off)", "mark"],
+      ["A−", "Smaller words", "small"],
+      ["A+", "Larger words", "large"],
+      ["Clear", "Clear formatting: bold, italic, links, colour and size", null],
+    ].forEach(function (x) {
+      var b = btn(x[0], x[1], function () {
+        restyle(doc, tools.target, x[2]);
+      });
+      b.className = x[2] ? "oik-look-" + x[2] : "oik-clear";
+    });
     (slot || doc.body).appendChild(el);
     tools = { doc: doc, el: el, input: input, target: null };
     return tools;
@@ -1146,10 +1256,19 @@
     }
     function mounted(el) {
       if (!el) return;
-      ensureTools(el.ownerDocument);
-      el.ownerDocument.onkeydown = keys;
+      var doc = el.ownerDocument;
+      ensureTools(doc);
+      doc.onkeydown = keys;
+      // The bar wraps on a narrow screen, so make room for however tall it is.
+      var whole = el.parentElement;
+      if (!whole.oikSized) {
+        whole.oikSized = new doc.defaultView.ResizeObserver(function () {
+          doc.body.style.paddingTop = whole.offsetHeight + "px";
+        });
+        whole.oikSized.observe(whole);
+      }
     }
-    function bar(hint) {
+    function bar(hint, extra) {
       var go = function (back) {
         return function (e) {
           step(e.currentTarget.ownerDocument, back);
@@ -1163,6 +1282,7 @@
         <span class="oik-sep"></span>
         <div class="oik-slot" ref=${mounted}></div>
         <span class="oik-sep"></span>
+        ${extra || null}
         <button type="button" aria-pressed=${phone[0]} onClick=${function (e) { showPhone(e.currentTarget.ownerDocument, !phone[0]); }}>Phone view</button>
         <span class="oik-hint">${formOpen[0] ? "Everything on the page is also here in the form." : hint}</span>
       </div>`;
@@ -1193,6 +1313,34 @@
       };
     }
     var SECTION_CHIPS = SECTION_TYPES;
+    // In the top bar: add a section where the screen is, or go to one.
+    function addHere(e) {
+      var doc = e.currentTarget.ownerDocument;
+      var all = Array.prototype.slice.call(doc.querySelectorAll("[data-oik-section]"));
+      var at = all.findIndex(function (x) {
+        return x.getBoundingClientRect().top > doc.defaultView.innerHeight / 2;
+      });
+      if (at < 0) at = all.length;
+      addAt[1](at);
+      delAt[1](null);
+      var strip = doc.querySelectorAll(".oik-add")[at];
+      if (strip) strip.scrollIntoView({ block: "center" });
+    }
+    function jump(e) {
+      var el = e.target.ownerDocument.querySelector('[data-oik-section="' + e.target.value + '"]');
+      e.target.value = "";
+      if (el) el.scrollIntoView({ block: "start" });
+    }
+    function sectionTools() {
+      return html`<button type="button" onClick=${addHere}>+ Section</button>
+        <select aria-label="Jump to a section" value="" onChange=${jump}>
+          <option value="">Jump to…</option>
+          ${sections.map(function (s, i) {
+            var name = String(s.heading || typeLabel(s.type)).replace(/[*_]|\{\/?\w+\}/g, "");
+            return html`<option key=${i} value=${i}>${name}</option>`;
+          })}
+        </select>`;
+    }
     function addStrip(i) {
       var open = addAt[0] === i;
       return html`<div key=${"a" + i} class=${"oik-add" + (open ? " open" : "")}>
@@ -1533,7 +1681,7 @@
         out.push(addStrip(sections.length));
         return out;
       })()}
-      ${page.bar("Click any text to edit it. Hover a picture, a section or a dish for more.")}
+      ${page.bar("Click any text to edit it. Hover a picture, a section or a dish for more.", sectionTools())}
     </article>`;
   }
 

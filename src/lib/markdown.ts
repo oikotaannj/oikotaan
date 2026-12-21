@@ -1,4 +1,4 @@
-import { Marked } from "marked";
+import { Marked, type RendererThis, type TokenizerThis, type Tokens } from "marked";
 
 /**
  * Turns what editors write in the CMS rich text boxes into HTML.
@@ -13,6 +13,22 @@ const escapeHtml = (s: string) =>
 
 // Web, mail, phone and on-site addresses only. A javascript: link is dropped.
 const safeHref = (href: string) => /^(https?:\/\/|mailto:|tel:|\/|#)/i.test(href.trim());
+
+// A colour or size the editor gave some words, kept in the text as
+// {red}words{/red}. public/admin/preview.js reads the same marks.
+const styled = {
+  name: "styled",
+  level: "inline" as const,
+  start: (src: string) => src.match(/\{(?:red|mark|small|large)\}/)?.index,
+  tokenizer(this: TokenizerThis, src: string) {
+    const m = /^\{(red|mark|small|large)\}([\s\S]+?)\{\/\1\}/.exec(src);
+    if (!m) return undefined;
+    return { type: "styled", raw: m[0], look: m[1], tokens: this.lexer.inlineTokens(m[2]) };
+  },
+  renderer(this: RendererThis, token: Tokens.Generic) {
+    return `<span class="tc-${token.look}">${this.parser.parseInline(token.tokens ?? [])}</span>`;
+  },
+};
 
 const md = new Marked({
   gfm: true,
@@ -33,6 +49,8 @@ const md = new Marked({
     },
   },
 });
+
+md.use({ extensions: [styled] });
 
 export function renderMarkdown(text: string | undefined): string {
   if (!text) return "";
