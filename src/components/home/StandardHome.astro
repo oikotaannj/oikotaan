@@ -12,6 +12,7 @@ import { withoutHidden } from "../../lib/visibility";
 const homeEntry = await getEntry("home", "home");
 if (!homeEntry) throw new Error("src/content/home.yaml is missing");
 const home = withoutHidden(homeEntry.data);
+const { headings, hide } = home;
 
 const programIcons: Record<string, string> = {
   flame: `<path d="M12 2c1.5 2.5 2 4 2 5.5a2 2 0 1 1-4 0C10 5.5 10.5 4.5 12 2Z"/><path d="M5 14c0-3.5 3-5 7-5s7 1.5 7 5c0 4-3 7-7 7s-7-3-7-7Z"/>`,
@@ -24,36 +25,54 @@ const upcoming = events
   .filter(({ data }) => isUpcoming(data.date, data.endDate))
   .sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
 const featured = upcoming.find(({ data }) => data.featured);
+const side = !hide.image || (!hide.featured && featured);
 const cards = upcoming.filter((event) => event.id !== featured?.id).slice(0, 3);
 ---
 
 <BaseLayout title={site.name} description={site.description}>
   <section class="alpona-wash overflow-hidden border-b border-sindoor-100 bg-cream">
     <Container
-      class="grid min-h-[680px] items-center gap-12 py-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-20 lg:py-24"
+      class:list={[
+        "grid min-h-[680px] items-center gap-12 py-16 lg:gap-20 lg:py-24",
+        side && "lg:grid-cols-[1.05fr_.95fr]",
+      ]}
     >
       <div class="relative z-10">
-        <p class="eyebrow">Bengali culture · New Jersey</p>
-        <p lang="bn" class="mt-3 text-xl text-sindoor-700"><Inline text={home.hero.kicker} /></p>
+        {!hide.eyebrow && <p class="eyebrow">{headings.eyebrow}</p>}
+        {!hide.kicker && <p lang="bn" class="mt-3 text-xl text-sindoor-700"><Inline text={home.hero.kicker} /></p>}
         <h1 class="display-heading mt-3 max-w-3xl text-5xl text-ink sm:text-6xl lg:text-7xl">
           <Inline text={home.hero.heading} />
         </h1>
-        <p class="mt-7 max-w-xl text-lg leading-relaxed text-ink-soft"><Inline text={home.hero.description} /></p>
+        {!hide.description && <p class="mt-7 max-w-xl text-lg leading-relaxed text-ink-soft"><Inline text={home.hero.description} /></p>}
         <div class="mt-9 flex flex-wrap gap-3">
-          <a
-            href="/events/"
-            class="rounded-full bg-sindoor-600 px-6 py-3.5 font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-sindoor-700"
-            >Explore upcoming events</a
-          >
-          <a
-            href="/about/"
-            class="rounded-full border border-sindoor-200 bg-paper px-6 py-3.5 font-semibold text-sindoor-700 transition-colors hover:bg-sindoor-50"
-            >Discover our story</a
-          >
+          {
+            !hide.primaryButton && (
+              <a
+                href="/events/"
+                class="rounded-full bg-sindoor-600 px-6 py-3.5 font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-sindoor-700"
+              >
+                {headings.primaryButton}
+              </a>
+            )
+          }
+          {
+            !hide.secondaryButton && (
+              <a
+                href="/about/"
+                class="rounded-full border border-sindoor-200 bg-paper px-6 py-3.5 font-semibold text-sindoor-700 transition-colors hover:bg-sindoor-50"
+              >
+                {headings.secondaryButton}
+              </a>
+            )
+          }
         </div>
       </div>
 
-      <div class="relative mx-auto w-full max-w-lg pb-10 lg:pb-0">
+      {
+        side && (
+          <div class="relative mx-auto w-full max-w-lg pb-10 lg:pb-0">
+            {!hide.image && (
+              <Fragment>
         <div
           class="absolute -top-6 -right-6 h-48 w-48 rounded-full border border-marigold-400/50"
           aria-hidden="true"
@@ -71,14 +90,20 @@ const cards = upcoming.filter((event) => event.id !== featured?.id).slice(0, 3);
           height="1100"
           class="relative aspect-[4/5] w-full rounded-[2.5rem] object-cover shadow-card"
         />
+              </Fragment>
+            )}
         {
-          featured && (
+          !hide.featured && featured && (
             <a
               href={`/events/${featured.id}/`}
-              class="absolute -bottom-2 left-4 right-4 rounded-2xl border border-white/60 bg-paper/95 p-5 shadow-card backdrop-blur sm:left-[-2rem] sm:right-auto sm:w-[22rem]"
+              class:list={[
+                "rounded-2xl border border-white/60 bg-paper/95 p-5 shadow-card backdrop-blur",
+                !hide.image && "absolute -bottom-2 left-4 right-4 sm:left-[-2rem] sm:right-auto sm:w-[22rem]",
+                hide.image && "block",
+              ]}
             >
               <p class="eyebrow">
-                Next gathering · {formatDateRange(featured.data.date, featured.data.endDate)}
+                {headings.nextGathering} · {formatDateRange(featured.data.date, featured.data.endDate)}
               </p>
               <h2 class="display-heading mt-2 text-2xl text-ink"><Inline text={featured.data.title} /></h2>
               <p class="mt-1 text-sm text-ink-soft"><Inline text={featured.data.venue} /></p>
@@ -86,19 +111,21 @@ const cards = upcoming.filter((event) => event.id !== featured?.id).slice(0, 3);
             </a>
           )
         }
-      </div>
+          </div>
+        )
+      }
     </Container>
   </section>
 
+  {!hide.programs && (
   <section class="bg-paper py-16 sm:py-20">
     <Container>
-      <div class="max-w-2xl">
-        <p class="eyebrow">What brings us together</p><h2
-          class="display-heading mt-3 text-4xl text-ink sm:text-5xl"
-        >
-          Culture is something we practice together.
-        </h2>
-      </div>
+      {!hide.programsTitle && (
+        <div class="max-w-2xl">
+          <p class="eyebrow">{headings.programsEyebrow}</p>
+          <h2 class="display-heading mt-3 text-4xl text-ink sm:text-5xl">{headings.programsHeading}</h2>
+        </div>
+      )}
       <div
         class="mt-12 grid gap-px overflow-hidden rounded-[2rem] border border-sindoor-100 bg-sindoor-100 sm:grid-cols-3"
       >
@@ -130,20 +157,19 @@ const cards = upcoming.filter((event) => event.id !== featured?.id).slice(0, 3);
       </div>
     </Container>
   </section>
+  )}
 
+  {!hide.events && (
   <section class="py-16 sm:py-20">
     <Container>
       <div class="flex items-end justify-between gap-4">
         <div>
-          <p class="eyebrow">Gather with us</p><h2
-            class="display-heading mt-3 text-4xl text-ink sm:text-5xl"
-          >
-            Coming up
-          </h2>
-        </div><a
-          href="/events/"
-          class="hidden font-semibold text-sindoor-700 hover:underline sm:block"
-          >See all events →</a>
+          {!hide.eventsTitle && <p class="eyebrow">{headings.eventsEyebrow}</p>}
+          <h2 class="display-heading mt-3 text-4xl text-ink sm:text-5xl">{headings.eventsHeading}</h2>
+        </div>
+        {!hide.eventsTitle && (
+          <a href="/events/" class="hidden font-semibold text-sindoor-700 hover:underline sm:block">{headings.eventsLink}</a>
+        )}
       </div>
       {
         cards.length > 0 ? (
@@ -162,22 +188,21 @@ const cards = upcoming.filter((event) => event.id !== featured?.id).slice(0, 3);
       }
     </Container>
   </section>
+  )}
 
   {
-    home.gallery.length > 0 && (
+    !hide.gallery && home.gallery.length > 0 && (
       <section class="bg-leaf py-16 text-paper sm:py-20">
         <Container>
-          <p class="text-xs font-extrabold tracking-[.14em] text-marigold-300 uppercase">
-            From our community
-          </p>
-          <div class="mt-3 flex items-end justify-between gap-6">
-            <>
-              <h2 class="display-heading text-4xl sm:text-5xl">Moments worth sharing.</h2>
-              <p class="hidden max-w-md text-sm leading-relaxed text-cream/70 md:block">
-                Pujas, performances, volunteering and the small moments between them.
-              </p>
-            </>
-          </div>
+          {!hide.galleryTitle && (
+            <Fragment>
+              <p class="text-xs font-extrabold tracking-[.14em] text-marigold-300 uppercase">{headings.galleryEyebrow}</p>
+              <div class="mt-3 flex items-end justify-between gap-6">
+                <h2 class="display-heading text-4xl sm:text-5xl">{headings.galleryHeading}</h2>
+                <p class="hidden max-w-md text-sm leading-relaxed text-cream/70 md:block">{headings.galleryIntro}</p>
+              </div>
+            </Fragment>
+          )}
           <div class="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {home.gallery.slice(0, 5).map((photo, index) => (
               <img
@@ -197,7 +222,9 @@ const cards = upcoming.filter((event) => event.id !== featured?.id).slice(0, 3);
     )
   }
 
-  <div class="pt-16">
-    <ContactSection heading={home.contact.heading} body={home.contact.body} />
-  </div>
+  {!hide.contact && (
+    <div class="pt-16">
+      <ContactSection heading={home.contact.heading} body={home.contact.body} />
+    </div>
+  )}
 </BaseLayout>

@@ -1,10 +1,14 @@
 ---
 import Inline from "../../components/Inline.astro";
-import { getCollection, render } from "astro:content";
+import { getCollection, getEntry, render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Container from "../../components/Container.astro";
 import { formatDateRange, isoDate } from "../../lib/dates";
 import { withoutHidden } from "../../lib/visibility";
+
+const page = await getEntry("impactPage", "impact-page");
+if (!page) throw new Error("src/content/impact-page.yaml is missing");
+const { headings, hide } = page.data;
 
 const entries = await getCollection("impact", ({ data }) => !data.draft);
 const sorted = entries.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
@@ -18,12 +22,9 @@ const items = await Promise.all(
   description="Food drives, mutual aid and volunteering Oikotaan has done in the community."
 >
   <Container class="py-12 sm:py-16">
-    <p class="eyebrow">Care in action</p>
-    <h1 class="display-heading mt-3 text-5xl text-ink sm:text-6xl">Community Impact</h1>
-    <p class="mt-4 text-lg leading-relaxed text-ink-soft">
-      Beyond pujas and cultural programs, this is what the community has done together — food
-      drives, mutual aid and volunteering.
-    </p>
+    {!hide.eyebrow && <p class="eyebrow">{headings.eyebrow}</p>}
+    <h1 class="display-heading mt-3 text-5xl text-ink sm:text-6xl">{headings.title}</h1>
+    {!hide.intro && <p class="mt-4 text-lg leading-relaxed text-ink-soft">{headings.intro}</p>}
 
     {
       items.length > 0 ? (

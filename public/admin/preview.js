@@ -67,6 +67,10 @@
       ".oik-panel{position:absolute;top:26px;left:50%;transform:translateX(-50%);z-index:40;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:min(560px,92vw);padding:10px;border-radius:12px;background:#2a1a12;box-shadow:0 10px 30px rgba(0,0,0,.35)}",
       ".oik-panel button{height:32px;padding:0 12px;font-weight:600}",
       ".oik-busy:after{content:'Working on it…';position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:90;padding:8px 16px;border-radius:999px;background:#f59e0b;color:#2a1a12;font:700 13px Manrope,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)}",
+      ".oik-part{position:relative}",
+      ".oik-eye{position:absolute;top:-12px;right:0;z-index:35;opacity:0;cursor:pointer;border:0;border-radius:999px;padding:3px 10px;background:#2a1a12;color:#fff;font:700 11px Manrope,system-ui,sans-serif;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25)}",
+      ".oik-part:hover:not(:has(.oik-part:hover))>.oik-eye,.oik-part[data-hid]>.oik-eye,.oik-eye:focus{opacity:1}",
+      ".oik-part[data-hid]>*:not(.oik-eye){opacity:.3;filter:grayscale(1)}",
       ".oik-pic{position:relative}",
       ".oik-picbar{position:absolute;left:10px;right:10px;bottom:10px;z-index:20;display:none;align-items:center;gap:8px;padding:6px;border-radius:12px;background:rgba(42,26,18,.93);color:#fff;font:600 12px Manrope,system-ui,sans-serif}",
       ".oik-pic:hover>.oik-picbar,.oik-picbar:focus-within{display:flex}",
@@ -182,11 +186,12 @@
       function () {
         var f = findField(path);
         if (f) return f;
-        // A row's first box can sit above the part of the form on screen, and
-        // the editor only draws what is on screen, so show the top of the row.
+        // The first box of a row or a group can sit above the part of the form
+        // on screen, and the editor only draws what is on screen, so show the
+        // top of whichever holds it.
         var m = path.match(/^(.*)\.(\d+)\.[^.]+$/);
         var l = m && listOf(m[1]);
-        var row = l && l.children[+m[2]];
+        var row = l ? l.children[+m[2]] : findField(path.replace(/\.[^.]+$/, ""));
         return row && { scrollIntoView: function () { row.scrollIntoView({ block: "start" }); } };
       },
     );
@@ -836,6 +841,13 @@
       }}>+ ${label}</button>`;
     }
 
+    // Any part of a page that can be left off the site: hover it for Hide.
+    function part(path, hid, what, body, cls) {
+      return html`<div class=${"oik-part " + (cls || "")} data-hid=${hid ? "1" : null}>
+        <button type="button" class="oik-eye" onClick=${toggleHidden(path, !hid)}>${(hid ? "Show " : "Hide ") + what}</button>
+        ${body}
+      </div>`;
+    }
     // The date as the page shows it, with its own small box for changing it.
     function when(d) {
       return html`<span data-oik-when="1" class="cursor-pointer rounded-md hover:bg-white/60" tabindex="0" title="Click to change the date" onClick=${function () { dateOpen[1](!dateOpen[0]); }}>${dateText(d.date, d.endDate) || "Pick a date"}</span>
@@ -853,7 +865,7 @@
         <span>${formOpen[0] ? "Everything on the page is also here in the form." : hint}</span>
       </div>`;
     }
-    return { d: d, addAt: addAt, delAt: delAt, onPageClick: onPageClick, awayFromDate: awayFromDate, pic: pic, choosePicture: choosePicture, toggleHidden: toggleHidden, rowBar: rowBar, addBtn: addBtn, when: when, bar: bar };
+    return { d: d, part: part, addAt: addAt, delAt: delAt, onPageClick: onPageClick, awayFromDate: awayFromDate, pic: pic, choosePicture: choosePicture, toggleHidden: toggleHidden, rowBar: rowBar, addBtn: addBtn, when: when, bar: bar };
   }
 
   function EventPreview(props) {
@@ -928,7 +940,7 @@
       if (s.type === "story") {
         return html`<section key=${key} class="border-t border-sindoor-100 bg-white py-10">
           <div class="mx-auto w-full max-w-5xl px-5">
-            <p class="eyebrow">Our story</p>
+            ${page.part(p + ".hideEyebrow", s.hideEyebrow, "small line", t("p", "eyebrow", s.eyebrow === undefined ? "Our story" : s.eyebrow, p + ".eyebrow", "Small line"))}
             ${line("h2", "display-heading mt-3 text-3xl text-ink", s.heading, p + ".heading", "Section heading")}
             ${rich(s.body, "mt-5 text-lg leading-relaxed text-ink-soft", p + ".body", "Write the story here")}
             ${pic(p + ".image", s.image, p + ".imageAlt", s.imageAlt, "aspect-[4/3] w-full rounded-[2rem] object-cover shadow-card", null, "mt-6")}
@@ -1213,15 +1225,27 @@
 
   /* ---- the homepage, the About page and Community Impact ---- */
 
-  // Words that are part of the site itself, not of any entry, are drawn but
-  // cannot be typed over. Events shown on the homepage come from the events.
+  // Text that lives in code, such as the legal details, is drawn greyed.
   function frame(page, body) {
     return html`<div onClickCapture=${page.onPageClick} onMouseDownCapture=${page.awayFromDate}>
       ${body}
-      ${page.bar("Click any text to edit it. Hover a picture or a box for more. Greyed headings are fixed.")}
+      ${page.bar("Click any text to edit it. Hover any part for Hide, a picture or a box for more.")}
     </div>`;
   }
   var FIXED = "opacity-60";
+  // The headings and hide switches of a page, and two ways of drawing with them.
+  function words(page) {
+    var h = page.d.headings || {};
+    var off = page.d.hide || {};
+    return {
+      text: function (key, tag, cls, ph) {
+        return t(tag, cls, h[key], "headings." + key, ph);
+      },
+      part: function (key, what, body, cls) {
+        return page.part("hide." + key, !!off[key], what, body, cls);
+      },
+    };
+  }
 
   var ICONS = {
     flame: '<path d="M12 2c1.5 2.5 2 4 2 5.5a2 2 0 1 1-4 0C10 5.5 10.5 4.5 12 2Z"/><path d="M5 14c0-3.5 3-5 7-5s7 1.5 7 5c0 4-3 7-7 7s-7-3-7-7Z"/>',
@@ -1244,27 +1268,36 @@
         }, doc);
       };
     }
+    var w = words(page);
     return frame(
       page,
       html`<section class="alpona-wash overflow-hidden border-b border-sindoor-100 bg-cream">
           <div class="mx-auto grid w-full max-w-5xl items-center gap-10 px-5 py-16 lg:grid-cols-[1.05fr_.95fr]">
             <div>
-              <p class=${"eyebrow " + FIXED}>Bengali culture · New Jersey</p>
-              ${line("p", "mt-3 text-xl text-sindoor-700", hero.kicker, "hero.kicker", "Bengali name")}
+              ${w.part("eyebrow", "small line", w.text("eyebrow", "p", "eyebrow", "Small line"))}
+              ${w.part("kicker", "Bengali name", line("p", "mt-3 text-xl text-sindoor-700", hero.kicker, "hero.kicker", "Bengali name"))}
               ${line("h1", "display-heading mt-3 text-5xl text-ink sm:text-6xl", hero.heading, "hero.heading", "Headline")}
-              ${line("p", "mt-7 text-lg leading-relaxed text-ink-soft", hero.description, "hero.description", "Introduction")}
-              <div class=${"mt-9 flex flex-wrap gap-3 " + FIXED}>
-                <span class="rounded-full bg-sindoor-600 px-6 py-3.5 font-semibold text-white">Explore upcoming events</span>
-                <span class="rounded-full border border-sindoor-200 bg-paper px-6 py-3.5 font-semibold text-sindoor-700">Discover our story</span>
+              ${w.part("description", "introduction", line("p", "mt-7 text-lg leading-relaxed text-ink-soft", hero.description, "hero.description", "Introduction"))}
+              <div class="mt-9 flex flex-wrap gap-3">
+                ${w.part("primaryButton", "button", w.text("primaryButton", "span", "inline-block rounded-full bg-sindoor-600 px-6 py-3.5 font-semibold text-white", "Button text"))}
+                ${w.part("secondaryButton", "button", w.text("secondaryButton", "span", "inline-block rounded-full border border-sindoor-200 bg-paper px-6 py-3.5 font-semibold text-sindoor-700", "Button text"))}
               </div>
             </div>
-            ${page.pic("hero.image", hero.image, "hero.imageAlt", hero.imageAlt, "aspect-[4/5] w-full rounded-[2.5rem] object-cover shadow-card")}
+            <div>
+              ${w.part("image", "main photo", page.pic("hero.image", hero.image, "hero.imageAlt", hero.imageAlt, "aspect-[4/5] w-full rounded-[2.5rem] object-cover shadow-card"))}
+              ${w.part("featured", "featured event card", html`<div class="mt-4 rounded-2xl border border-dashed border-sindoor-200 bg-paper p-5">
+                ${w.text("nextGathering", "p", "eyebrow", "Label")}
+                <p class="mt-2 text-sm text-ink-soft">The featured event appears here on its own, from Events.</p>
+              </div>`)}
+            </div>
           </div>
         </section>
-        <section class="bg-paper py-16">
+        ${w.part("programs", "boxes section", html`<section class="bg-paper py-16">
           <div class="mx-auto w-full max-w-5xl px-5">
-            <p class=${"eyebrow " + FIXED}>What brings us together</p>
-            <h2 class=${"display-heading mt-3 text-4xl text-ink " + FIXED}>Culture is something we practice together.</h2>
+            ${w.part("programsTitle", "title", html`<div>
+              ${w.text("programsEyebrow", "p", "eyebrow", "Small line")}
+              ${w.text("programsHeading", "h2", "display-heading mt-3 text-4xl text-ink", "Heading")}
+            </div>`)}
             <div class="mt-12 grid gap-4 sm:grid-cols-3">
               ${programs.map(
                 (p, i) => html`<article key=${i} class="oik-row rounded-2xl border border-sindoor-100 bg-paper p-7">
@@ -1286,16 +1319,24 @@
             </div>
             ${page.addBtn("programs", "Add a box")}
           </div>
-        </section>
-        <section class="py-16">
+        </section>`)}
+        ${w.part("events", "events section", html`<section class="py-16">
           <div class="mx-auto w-full max-w-5xl px-5">
-            <h2 class=${"display-heading text-4xl text-ink " + FIXED}>Coming up</h2>
-            <p class="mt-6 rounded-2xl border border-dashed border-sindoor-200 bg-paper p-8 text-ink-soft">Upcoming events appear here on their own, from Events. The one marked as featured also sits on the main photo.</p>
+            ${w.part("eventsTitle", "small line and link", html`<div class="flex items-end justify-between gap-4">
+              ${w.text("eventsEyebrow", "p", "eyebrow", "Small line")}
+              ${w.text("eventsLink", "span", "font-semibold text-sindoor-700", "Link text")}
+            </div>`)}
+            ${w.text("eventsHeading", "h2", "display-heading mt-3 text-4xl text-ink", "Heading")}
+            <p class="mt-6 rounded-2xl border border-dashed border-sindoor-200 bg-paper p-8 text-ink-soft">Upcoming events appear here on their own, from Events.</p>
           </div>
-        </section>
-        <section class="bg-leaf py-16 text-paper">
+        </section>`)}
+        ${w.part("gallery", "photos section", html`<section class="bg-leaf py-16 text-paper">
           <div class="mx-auto w-full max-w-5xl px-5">
-            <h2 class=${"display-heading text-4xl " + FIXED}>Moments worth sharing.</h2>
+            ${w.part("galleryTitle", "title", html`<div>
+              ${w.text("galleryEyebrow", "p", "text-xs font-extrabold tracking-[.14em] text-marigold-300 uppercase", "Small line")}
+              ${w.text("galleryHeading", "h2", "display-heading mt-3 text-4xl", "Heading")}
+              ${w.text("galleryIntro", "p", "mt-2 max-w-md text-sm leading-relaxed opacity-70", "A sentence about the photos")}
+            </div>`)}
             <div class="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
               ${gallery.map((g, i) =>
                 page.pic("gallery." + i + ".image", g.image, "gallery." + i + ".alt", g.alt, "aspect-square w-full rounded-2xl object-cover", "g" + i, i === 0 ? "col-span-2 row-span-2" : "", page.rowBar("gallery", i, gallery)),
@@ -1304,31 +1345,57 @@
             ${page.addBtn("gallery", "Add a photo")}
             <p class="mt-3 text-sm opacity-70">The homepage shows the first five photos that are not hidden.</p>
           </div>
-        </section>
-        <div class="py-16">
+        </section>`)}
+        ${w.part("contact", "contact invitation", html`<div class="py-16">
           <div class="mx-auto w-full max-w-5xl px-5">
             <div class="rounded-2xl border border-sindoor-100 bg-white p-8">
               ${line("h2", "text-2xl font-bold text-ink", contact.heading, "contact.heading", "Heading")}
               ${line("p", "mt-4 leading-relaxed text-ink-soft", contact.body, "contact.body", "Message")}
             </div>
           </div>
-        </div>`,
+        </div>`)}`,
     );
   }
 
   function AboutPreview(props) {
     var page = usePage(props);
     var mission = page.d.mission || {};
+    var w = words(page);
     return frame(
       page,
       html`<div class="mx-auto w-full max-w-5xl px-5 py-12">
-        <p class=${"eyebrow " + FIXED}>Our story</p>
-        <h1 class=${"display-heading mt-3 text-5xl text-ink " + FIXED}>About Oikotaan</h1>
-        <section class="mt-10">
+        ${w.part("eyebrow", "small line", w.text("eyebrow", "p", "eyebrow", "Small line"))}
+        ${w.text("title", "h1", "display-heading mt-3 text-5xl text-ink", "Page title")}
+        ${w.part("mission", "mission", html`<section class="mt-10">
           ${line("h2", "display-heading text-3xl text-ink", mission.heading, "mission.heading", "Heading")}
           ${line("p", "mt-4 text-lg leading-relaxed text-ink-soft", mission.body, "mission.body", "Mission statement")}
-        </section>
-        <p class="mt-14 rounded-[2rem] border border-dashed border-sindoor-200 bg-paper p-8 text-ink-soft">The nonprofit status box and contact line appear here. They hold legal details and are not edited here.</p>
+        </section>`)}
+        ${w.part("status", "nonprofit box", html`<section class="mt-14 rounded-[2rem] border border-sindoor-100 bg-paper p-8">
+          ${w.text("statusHeading", "h2", "text-xl font-bold text-ink", "Heading")}
+          <p class=${"mt-2 text-sm text-ink-soft " + FIXED}>The legal name, EIN, dates and address appear here. They are not edited here.</p>
+        </section>`)}
+        ${w.part("contact", "email line", html`<div class="mt-10 text-ink-soft">
+          ${w.text("question", "p", "", "Question")}
+          <p class=${FIXED}>The email address follows.</p>
+        </div>`)}
+      </div>`,
+    );
+  }
+
+  function impactHeader(w) {
+    return html`<div>
+      ${w.part("eyebrow", "small line", w.text("eyebrow", "p", "eyebrow", "Small line"))}
+      ${w.text("title", "h1", "display-heading mt-3 text-5xl text-ink", "Page title")}
+      ${w.part("intro", "introduction", w.text("intro", "p", "mt-4 text-lg leading-relaxed text-ink-soft", "Introduction"))}
+    </div>`;
+  }
+  function ImpactPagePreview(props) {
+    var page = usePage(props);
+    return frame(
+      page,
+      html`<div class="mx-auto w-full max-w-5xl px-5 py-12">
+        ${impactHeader(words(page))}
+        <p class="mt-10 rounded-2xl border border-dashed border-sindoor-200 bg-paper p-8 text-ink-soft">The entries appear here, newest first. Edit them under Community Impact.</p>
       </div>`,
     );
   }
@@ -1346,8 +1413,7 @@
     return frame(
       page,
       html`<div class="mx-auto w-full max-w-5xl px-5 py-12">
-        <p class=${"eyebrow " + FIXED}>Care in action</p>
-        <h1 class=${"display-heading mt-3 text-5xl text-ink " + FIXED}>Community Impact</h1>
+        <p class=${"text-sm text-ink-soft " + FIXED}>The page's own title and introduction are under Pages, Community Impact page.</p>
         ${d.draft ? html`<p class="mt-4 rounded-xl bg-marigold-300/40 px-5 py-3 font-medium text-ink">This entry is hidden from the website. Turn that off in the full form to publish it.</p>` : null}
         <article class="mt-10 overflow-hidden rounded-[2rem] border border-sindoor-100 bg-paper shadow-card">
           ${d.image
@@ -1383,4 +1449,5 @@
   CMS.registerPreviewTemplate("home", HomePreview);
   CMS.registerPreviewTemplate("about", AboutPreview);
   CMS.registerPreviewTemplate("impact", ImpactPreview);
+  CMS.registerPreviewTemplate("impactPage", ImpactPagePreview);
 })();
