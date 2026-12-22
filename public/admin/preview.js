@@ -92,6 +92,8 @@
       ".oik-row:hover .oik-icon{opacity:1}",
       ".oik-vegbtn{cursor:pointer;margin-left:6px;border:1px dashed #c2410c;border-radius:6px;background:transparent;color:#9a3412;padding:0 6px;font:600 11px Manrope,system-ui,sans-serif;opacity:0}",
       "li:hover>span>.oik-vegbtn{opacity:1}",
+      // The event hero clips its overflow, which cut the date box off at its bottom edge.
+      ".alpona-wash:has(.oik-datebox){overflow:visible}",
       ".oik-datebox{position:absolute;z-index:40;margin-top:8px;padding:12px;border-radius:12px;background:#2a1a12;color:#fff;font:600 12px Manrope,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);display:grid;gap:8px}",
       ".oik-datebox input{height:32px;border-radius:7px;border:0;padding:0 8px;font:500 13px Manrope,system-ui,sans-serif}",
       ".oik-datebox button{cursor:pointer;height:30px;border:0;border-radius:8px;background:#f59e0b;color:#2a1a12;font:700 12px Manrope,system-ui,sans-serif}",
