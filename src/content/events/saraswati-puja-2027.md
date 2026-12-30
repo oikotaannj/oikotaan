@@ -12,8 +12,19 @@ imageAlt: Devi Saraswati in white and gold, holding a book and prayer beads and 
 ticketUrl: ''
 featured: true
 draft: false
+hide:
+  titleBengali: false
+  summary: false
+  time: false
+  venue: false
+  address: false
+  image: false
 sections:
   - type: story
+    hideHeading: false
+    hideImage: false
+    eyebrow: Our story
+    hideEyebrow: false
     heading: A day for learning, music and the arts
     body: |-
       Saraswati Puja is the morning we remember most fondly from childhood- books and instruments laid at the Goddess’s feet for a guilt-free pause from study, the dowat and kolom placed carefully beside the idol, vibrant palash and marigolds in the offerings, everyone draped in basanti yellow, and the playful restraint of waiting until after puja to taste the season's first kul (Indian jujube).
@@ -23,8 +34,10 @@ sections:
     imageAlt: Illustration of a veena resting on an open book beside an ink pot, a quill and marigolds, with a swan behind
     hidden: false
   - type: highlights
+    hideHeading: false
     heading: What to expect
     hidden: false
+    hideIntro: false
     intro: Devotion, culture, and seriously good food—everyone is welcome, member or not!
     items:
       - kicker: অঞ্জলি
@@ -52,13 +65,17 @@ sections:
         imageAlt: Illustration of a festive plate of yellow khichuri, fried vegetables and papad, with a bowl of dessert
         hidden: false
   - type: schedule
+    hideHeading: false
     heading: Schedule
     hidden: false
+    hideIntro: false
     note: Coming soon. We are putting the day together and will share timings here.
     days: []
   - type: programs
+    hideHeading: false
     heading: Cultural programs
     hidden: false
+    hideIntro: false
     intro: |-
       Program Lineup Dropping Soon!
       Behind the scenes, our community is gearing up for a show-stopping evening-from adorable kids’ drama and witty adult plays to high-energy dances, singing, and much more. 
@@ -66,106 +83,114 @@ sections:
       Got talent to share? Email oikotaanassociationofusa@gmail.com and claim your spot on stage!
     groups: []
   - type: menu
+    hideHeading: false
     heading: Food
     hidden: false
+    hideIntro: false
     note: Have food allergies or dietary restrictions? Let us know when you register so we can plan accordingly.
     meals:
       - name: Lunch
         time: ''
-        note: '**_অঞ্জলি হোক ভক্তিভরে, পেটপুজো হোক মনভরে!_**'
+        note: ''
         items:
-          - name: খিচুড়ির খিচিরমিচির - Khichudi
+          - name: Prasad (Fruits/Sweets)
+            note: ''
+            nonVeg: false
+            hidden: false
+          - name: Khichudi
             note: Adults
             nonVeg: false
             hidden: false
-          - name: ফুলকো সুখ - Luchi
+          - name: Luchi
             note: Kids
             nonVeg: false
             hidden: false
-          - name: পাঁচমিশালি পাঁচলি - Labda
+          - name:  Labda
             note: ''
             nonVeg: false
             hidden: false
-          - name: ভাজাভুজির ভেলকিবাজি - Mixed Veg Bhaja
+          - name: Mixed Veg Bhaja
             note: ''
             nonVeg: false
             hidden: false
-          - name: শেষ পাতের টক-ঝাল-মিষ্টি প্রেম - Chutney
+          - name:  Chutney
             note: ''
             nonVeg: false
             hidden: false
-          - name: পাপড়ের প্যাঁচাল - Papad
-            note: ''
-            nonVeg: false
-            hidden: false
-          - name: মায়ের আশীর্বাদের ঝুলি- Prasad (Fruits/Sweets)
+          - name: Papad
             note: ''
             nonVeg: false
             hidden: false
         hidden: false
       - name: Dinner for adults
         time: ''
-        note: '**_ডায়েট শুরু হবে আগামীকাল, আজ শুধু খাওয়ার হালচাল!_**'
+        note: ''
         items:
-          - name: কাশ্মীর কি কলি - Kashmiri Pulao
+          - name: Kashmiri Pulao
             note: ''
             nonVeg: false
             hidden: false
-          - name: শীতের সেরা জুটি - Alu Fulkopi
+          - name: Alu Fulkopi
             note: ''
             nonVeg: false
             hidden: false
-          - name: জামাই আদরের কালিয়া - Fish Kaliya
+          - name: Fish Kaliya
             note: ''
             nonVeg: true
             hidden: false
-          - name: ছানার ছলাকলা - Chanar Dalna
+          - name: Chanar Dalna
             note: vegetarian choice instead of the fish
             nonVeg: false
             hidden: false
-          - name: পাঁঠার প্যাঁচে পেটের নাচন - Mutton Curry
+          - name: Mutton Curry
             note: ''
             nonVeg: true
             hidden: false
-          - name: মুরগির কষাকষি - Chicken Kosha
+          - name: Chicken Kosha
             note: if there is no mutton
             nonVeg: true
             hidden: false
-          - name: গাছ-পাঁঠার রাজকাহিনী - Echor er Dalna
+          - name: Echor er Dalna
             note: vegetarian choice instead of the meat
             nonVeg: false
             hidden: false
-          - name: গোল্লায় গেল ডায়েট - Mishti
+          - name: Mishti
             note: ''
             nonVeg: false
             hidden: false
         hidden: false
       - name: Dinner for kids
         time: ''
-        note: '**_ছোটদের জন্য আজ চিনে পাড়ার ডাক, প্লেট খালি করে সবাই দিয়ো হাঁক!_**'
+        note: ''
         items:
-          - name: ট্যাংরার জাদু - Chicken Hakka Noodles
+          - name: Chicken Hakka Noodles
             note: ''
             nonVeg: true
             hidden: false
-          - name: সবজির চিনে পাড়ি - Veg Hakka Noodles
+          - name: Veg Hakka Noodles
             note: ''
             nonVeg: false
             hidden: false
-          - name: চিনেপাড়ার দুষ্টু মুরগি - Chicken Manchurian
+          - name: Chicken Manchurian
             note: ''
             nonVeg: true
             hidden: false
-          - name: পনিরবাবুর চিনে বিয়ে - Paneer Manchurian
+          - name: Paneer Manchurian
             note: ''
             nonVeg: false
             hidden: false
         hidden: false
   - type: registration
+    hideHeading: false
     heading: Registration
     hidden: false
+    hideIntro: false
     intro: Register once per family and list everyone attending, then pay by Zelle to confirm your registration. Non-members pay per person, by age. Members pay one flat price for the family or for a single person.
     note: Nobody is turned away for not being able to contribute. Write to us quietly and we will sort it out.
+    hideDeadline: false
+    hideButton: false
+    hideNote: false
+    hideQr: false
     deadline: ''
     url: /register/saraswati-puja-2027/
     urlLabel: Register your family
@@ -221,8 +246,10 @@ sections:
         highlight: false
         hidden: false
   - type: gallery
+    hideHeading: false
     heading: Moments from our celebrations
     hidden: false
+    hideIntro: false
     intro: A look at past Oikotaan gatherings.
     photos:
       - image: https://res.cloudinary.com/yxpsjuuc/image/upload/v1790012667/oikotaan/gallery-saraswati.jpg
@@ -241,6 +268,7 @@ sections:
         alt: Two members sharing a moment at a live music performance
         hidden: false
   - type: faq
+    hideHeading: false
     heading: Good to know
     hidden: false
     items:
