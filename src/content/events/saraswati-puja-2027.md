@@ -98,11 +98,11 @@ sections:
             note: ''
             nonVeg: false
             hidden: false
-          - name: মায়ের আশীর্বাদের ঝুলি- Prasad
+          - name: মায়ের আশীর্বাদের ঝুলি- Prasad (Fruits/Sweets)
             note: ''
             nonVeg: false
             hidden: false
-        hidden: true
+        hidden: false
       - name: Dinner for adults
         time: ''
         note: '**_ডায়েট শুরু হবে আগামীকাল, আজ শুধু খাওয়ার হালচাল!_**'
@@ -135,11 +135,11 @@ sections:
             note: vegetarian choice instead of the meat
             nonVeg: false
             hidden: false
-          - name: গোল্লায় গেল ডায়েট - Sweet
+          - name: গোল্লায় গেল ডায়েট - Mishti
             note: ''
             nonVeg: false
             hidden: false
-        hidden: true
+        hidden: false
       - name: Dinner for kids
         time: ''
         note: '**_ছোটদের জন্য আজ চিনে পাড়ার ডাক, প্লেট খালি করে সবাই দিয়ো হাঁক!_**'
@@ -160,7 +160,7 @@ sections:
             note: ''
             nonVeg: false
             hidden: false
-        hidden: true
+        hidden: false
   - type: registration
     heading: Registration
     hidden: false
