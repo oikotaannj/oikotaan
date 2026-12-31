@@ -8,7 +8,7 @@ const current = Astro.url.pathname.replace(/\/+$/, "") || "/";
 ---
 
 <header class="sticky top-0 z-40 border-b border-sindoor-100/80 bg-paper/95 backdrop-blur-xl">
-  <Container class="relative flex items-center justify-between gap-3 py-3 sm:gap-4">
+  <Container class="relative flex items-center justify-between gap-3 py-2 sm:gap-4">
     <!-- The checkbox is the toggle for the mobile menu panel below: no
          JavaScript needed, just the peer-checked variant on that panel. It has
          to be a sibling of the panel (both direct children of this row) for
@@ -24,7 +24,7 @@ const current = Astro.url.pathname.replace(/\/+$/, "") || "/";
         alt=""
         width="512"
         height="511"
-        class="h-12 w-12 shrink-0 rounded-full bg-white object-contain shadow-sm ring-1 ring-sindoor-100"
+        class="h-16 w-16 shrink-0 sm:h-20 sm:w-20 rounded-full bg-white object-contain shadow-sm ring-1 ring-sindoor-100"
       />
       <span class="min-w-0 leading-tight">
         <!-- The full name does not fit beside the nav on a 375px screen, so
