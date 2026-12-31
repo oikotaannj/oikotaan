@@ -50,16 +50,31 @@ jobs:
           }
           status in_progress "Cloudflare is building this draft"
 
+          # Publishing deletes the draft branch, and Cloudflare may then never
+          # build the draft commit. Without this the job waited out its retries
+          # and failed, emailing an editor whose change was already live.
+          draft_gone() {
+            local found
+            found=$(gh api "repos/$REPO/git/matching-refs/heads/$BRANCH" \
+              --jq '[.[] | select(.ref == "refs/heads/" + env.BRANCH)] | length')
+            [ "$found" = "0" ]
+          }
+
           # Wait for Cloudflare's own check on this exact commit to finish.
           conclusion=""
           for _ in $(seq 1 90); do
             conclusion=$(gh api "repos/$REPO/commits/$SHA/check-runs" \
               --jq "[.check_runs[] | select(.name == env.CHECK_NAME and .status == \"completed\")][0].conclusion // \"\"")
             [ -n "$conclusion" ] && break
+            if draft_gone; then break; fi
             sleep 10
           done
 
           if [ "$conclusion" != "success" ]; then
+            if draft_gone; then
+              status inactive "The draft was published or deleted before its preview was ready"
+              exit 0
+            fi
             status failure "The Cloudflare build did not pass (${conclusion:-timed out})"
             exit 1
           fi
