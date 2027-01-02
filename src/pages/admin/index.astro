@@ -48,6 +48,22 @@ import siteCss from "../../styles/global.css?url";
          the console that loading it as a module causes "unexpected behavior
          when using the JavaScript API". It was carrying that attribute from
          the day it was written. -->
+    <!-- Sveltia closes the editor after every save unless this preference is
+         off, which dropped people back on the list mid-edit. It is stored per
+         browser and already saved as "on" wherever the editor has been opened,
+         so it is switched off once, and whoever turns it back on keeps it. -->
+    <script is:inline>
+      try {
+        if (!localStorage.getItem("oikotaan.stay-after-save")) {
+          const prefs = JSON.parse(localStorage.getItem("sveltia-cms.prefs")) || {};
+          prefs.closeOnSave = false;
+          localStorage.setItem("sveltia-cms.prefs", JSON.stringify(prefs));
+          localStorage.setItem("oikotaan.stay-after-save", "1");
+        }
+      } catch {
+        // Storage blocked: the editor still works, it just closes on save.
+      }
+    </script>
     <script is:inline src={`https://unpkg.com/@sveltia/cms@${SVELTIA_VERSION}/dist/sveltia-cms.js`}
     ></script>
     <!-- The live preview beside the event form. It needs the site stylesheet's
