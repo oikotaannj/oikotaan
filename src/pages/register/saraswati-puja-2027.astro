@@ -25,7 +25,7 @@ const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py
     <span class="mt-4 block h-1 w-16 rounded-full bg-marigold-500" aria-hidden="true"></span>
     <p class="mt-6 max-w-2xl text-lg leading-relaxed text-ink-soft">
       One registration per family. Add a row for each person attending, with their age group and
-      meal choice. Your total updates as you go, and we email it to you after you submit.
+      meal choice. We email your family total to you after you submit.
     </p>
 
     {
@@ -47,14 +47,10 @@ const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py
       }
     </ul>
     <p class="mt-4 text-sm font-semibold tracking-wide text-ink-soft uppercase">Members</p>
-    <ul class="mt-2 flex flex-wrap gap-3 text-sm text-ink-soft">
-      <li class="rounded-full border border-sindoor-100 bg-white px-4 py-1.5">
-        Family, any number of people: <strong class="text-ink">{money(prices.memberFamily)}</strong>
-      </li>
-      <li class="rounded-full border border-sindoor-100 bg-white px-4 py-1.5">
-        Single, one person: <strong class="text-ink">{money(prices.memberSingle)}</strong>
-      </li>
-    </ul>
+    <p class="mt-2 max-w-2xl text-sm text-ink-soft">
+      One flat price, for the whole family or for a single person. We email your total after you
+      submit.
+    </p>
 
     <form
       id="reg-form"
@@ -62,10 +58,6 @@ const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py
       novalidate
       data-endpoint={registration.endpoint}
       data-bands={JSON.stringify(bands)}
-      data-member-prices={JSON.stringify({
-        "member-family": prices.memberFamily,
-        "member-single": prices.memberSingle,
-      })}
     >
       <p class="text-sm text-ink-soft">
         Fields marked <span class="font-semibold text-sindoor-600" aria-hidden="true">*</span><span
@@ -142,7 +134,7 @@ const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py
             <span class="text-ink"
               ><strong>Member family</strong>
               <span class="block text-sm text-ink-soft"
-                >{money(prices.memberFamily)} for the whole family, however many are coming.</span
+                >One flat price for the whole family, however many are coming.</span
               ></span
             >
           </label>
@@ -152,9 +144,7 @@ const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py
             <input type="radio" name="membership" value="member-single" class="mt-1" />
             <span class="text-ink"
               ><strong>Single member</strong>
-              <span class="block text-sm text-ink-soft"
-                >{money(prices.memberSingle)} for one person.</span
-              ></span
+              <span class="block text-sm text-ink-soft">One flat price for one person.</span></span
             >
           </label>
         </div>
@@ -181,7 +171,12 @@ const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py
 
       <div class="rounded-2xl border border-sindoor-100 bg-white p-5" aria-live="polite">
         <p class="text-sm text-ink-soft" id="summary"></p>
-        <p class="mt-1 text-2xl font-bold text-sindoor-700">Total: <span id="total">$0</span></p>
+        <p class="mt-1 text-2xl font-bold text-sindoor-700" id="total-line">
+          Total: <span id="total">$0</span>
+        </p>
+        <p class="mt-1 hidden font-semibold text-sindoor-700" id="member-total">
+          We will email your member total after you submit.
+        </p>
       </div>
 
       <p
@@ -297,7 +292,6 @@ const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py
   const bands: { id: string; min: number; max: number; price: number }[] = JSON.parse(
     form.dataset.bands!,
   );
-  const memberPrices: Record<string, number> = JSON.parse(form.dataset.memberPrices!);
   const endpoint = form.dataset.endpoint ?? "";
   const MAX = 20;
   const contactInput = document.getElementById("contact") as HTMLInputElement;
@@ -321,12 +315,11 @@ const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py
     let veg = 0;
     let nonVeg = 0;
     for (const m of list) {
-      // Members pay one flat price for everyone, so a row adds nothing.
+      // Members pay one flat price, which the page never shows.
       const band = bands.find((b) => b.id === m.group);
       if (kind === "non-member" && band) total += band.price;
       m.meal === "veg" ? veg++ : nonVeg++;
     }
-    if (kind !== "non-member") total = memberPrices[kind];
     const single = kind === "member-single";
     const summary = document.getElementById("summary")!;
     summary.textContent =
@@ -335,6 +328,9 @@ const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py
         ? ". A single membership covers one person: remove the others, or choose Member family."
         : "");
     document.getElementById("total")!.textContent = `$${total}`;
+    const isMember = kind !== "non-member";
+    document.getElementById("total-line")!.classList.toggle("hidden", isMember);
+    document.getElementById("member-total")!.classList.toggle("hidden", !isMember);
     rows.querySelectorAll<HTMLButtonElement>("[data-remove]").forEach((b) => {
       b.disabled = list.length === 1;
     });
@@ -441,9 +437,14 @@ const input = "mt-1 w-full rounded-md border border-sindoor-200 bg-white px-3 py
       }
       form.classList.add("hidden");
       document.getElementById("done")!.classList.remove("hidden");
-      document.getElementById("done-text")!.textContent = endpoint
-        ? `Please make the payment to confirm your registration. Your family total is ${total}. We are emailing the details to ${email}. If nothing arrives in a few minutes, check spam or write to us.`
-        : `Preview only: nothing was sent. Please make the payment to confirm your registration. Your family total would be ${total}.`;
+      const member = payload.membership !== "non-member";
+      document.getElementById("done-text")!.textContent = !endpoint
+        ? `Preview only: nothing was sent. Please make the payment to confirm your registration.${member ? "" : ` Your family total would be ${total}.`}`
+        : `${
+            member
+              ? `We are emailing your total and the payment details to ${email}. Please pay that amount to confirm your registration.`
+              : `Please make the payment to confirm your registration. Your family total is ${total}. We are emailing the details to ${email}.`
+          } If nothing arrives in a few minutes, check spam or write to us.`;
     } catch {
       submit.disabled = false;
       document.getElementById("spinner")!.classList.add("hidden");

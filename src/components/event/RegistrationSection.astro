@@ -19,16 +19,15 @@ const tierPrice = (t: (typeof tiers)[number]) =>
   t.price?.trim() || (t.amount === undefined ? "" : t.amount === 0 ? "Free" : `$${t.amount}`);
 const hasPayment = Boolean(data.qrImage || data.zelleEmail);
 
-// Once any price is a member price, label the two audiences so a visitor sees
-// which row is theirs. Without member prices the list stays one unlabelled run.
+// Member prices are for the sign-up form only, so the event page leaves them out.
+// Where an event has them, the rest are labelled as the non-member prices.
 const isMember = (t: (typeof tiers)[number]) => t.group?.startsWith("member") ?? false;
-const hasMembers = tiers.some(isMember);
-const tierGroups = hasMembers
-  ? [
-      { label: "Non-members", tiers: tiers.filter((t) => !isMember(t)) },
-      { label: "Members", tiers: tiers.filter(isMember) },
-    ].filter((g) => g.tiers.length > 0)
-  : [{ label: undefined, tiers }];
+const tierGroups = [
+  {
+    label: tiers.some(isMember) ? "Non-members" : undefined,
+    tiers: tiers.filter((t) => !isMember(t)),
+  },
+].filter((g) => g.tiers.length > 0);
 ---
 
 <SectionShell id="registration" heading={data.heading} intro={data.intro} tone="white">
