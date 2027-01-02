@@ -185,7 +185,7 @@ sections:
     heading: Registration
     hidden: false
     hideIntro: false
-    intro: Register once per family and list everyone attending, then pay by Zelle to confirm your registration. Non-members pay per person, by age. Members pay one flat price for the family or for a single person.
+    intro: Register once per family and list everyone attending, then pay by Zelle to confirm your registration. Non-members pay per person, by age.
     note: Nobody is turned away for not being able to contribute. Write to us quietly and we will sort it out.
     hideDeadline: false
     hideButton: false

@@ -419,7 +419,7 @@ collections:
                       value_type: float,
                       min: 0,
                       required: false,
-                      hint: "Type 40 for $40, or 0 for free. If this tier is one of the family registration age groups, this also sets what the sign-up form charges.",
+                      hint: "Type 40 for $40, or 0 for free. Member prices are not shown on the website; the sign-up form still charges them. If this tier is one of the family registration age groups, this also sets what the sign-up form charges.",
                     }
                   - {
                       name: group,

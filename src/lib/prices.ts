@@ -6,7 +6,8 @@
  * one flat price: memberFamily for a whole family of any size, memberSingle for
  * one person.
  *
- * The form page uses these at build time to show and total prices. The Apps
+ * The form page uses these at build time to show and total non-member prices
+ * (member amounts are never shown on a page). The Apps
  * Script reads the same numbers from /register/saraswati-puja-2027/prices.json
  * and recalculates every total itself, so a price that was edited in a browser
  * is never what a family is charged.

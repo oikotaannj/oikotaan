@@ -860,11 +860,11 @@
     var before = !amount ? orig : /^free$/i.test(orig) ? "0" : orig.replace(/[$,\s]/g, "");
     change(doc, keep, "text", path, before, value);
   }
-  function money(text, path, mode) {
+  function money(text, path, mode, cls) {
     return React().createElement(
       "span",
       {
-        className: "text-3xl font-bold text-sindoor-700",
+        className: cls || "text-3xl font-bold text-sindoor-700",
         "data-key-path": path,
         "data-mode": mode,
         "data-orig": text,
@@ -1580,6 +1580,8 @@
         var price = function (x) {
           return (x.price && x.price.trim()) || (x.amount === undefined || x.amount === null || x.amount === "" ? "" : x.amount === 0 ? "Free" : "$" + x.amount);
         };
+        // Member amounts are charged but never shown on the website.
+        var amountText = function (x) { return price({ amount: x.amount }); };
         var tiers = s.tiers || [];
         var all = tiers.map(function (x, j) { return j; });
         var isMember = function (j) { return /^member/.test(tiers[j].group || ""); };
@@ -1587,7 +1589,7 @@
         var tierGroups = all.some(isMember)
           ? [
               { label: "Non-members", at: all.filter(function (j) { return !isMember(j); }) },
-              { label: "Members", at: all.filter(isMember) },
+              { label: "Members (not shown on the event page, used by the sign-up form)", at: all.filter(isMember) },
             ].filter(function (g) { return g.at.length > 0; })
           : [{ label: null, at: all }];
         var hasPay = !!(s.qrImage || s.zelleEmail);
@@ -1611,9 +1613,16 @@
                           ${rowBar(p + ".tiers", j, tiers)}
                           ${line("h4", "font-bold text-ink", x.name, p + ".tiers." + j + ".name", "Ticket name")}
                           <p class="mt-3 flex flex-wrap items-baseline gap-x-1.5">
-                            ${x.price && x.price.trim() ? money(price(x), p + ".tiers." + j + ".price", "text") : money(price(x), p + ".tiers." + j + ".amount", "amount")}
+                            ${x.price && x.price.trim()
+                              ? money(price(x), p + ".tiers." + j + ".price", "text")
+                              : isMember(j) ? null : money(price(x), p + ".tiers." + j + ".amount", "amount")}
                             ${line("span", "text-sm text-ink-soft", x.unit, p + ".tiers." + j + ".unit", "per person (optional)")}
                           </p>
+                          ${isMember(j)
+                            ? html`<p class="mt-2 rounded-md border border-dashed border-sindoor-300 px-2 py-1 text-xs text-ink-soft">
+                                Not shown on the website. The form charges ${money(amountText(x), p + ".tiers." + j + ".amount", "amount", "font-bold text-ink")}
+                              </p>`
+                            : null}
                           ${rich(x.description, "mt-3 text-sm leading-relaxed text-ink-soft", p + ".tiers." + j + ".description", "What the ticket includes (optional)")}
                           ${(x.includes || []).length
                             ? html`<ul class="mt-4 space-y-2 text-sm text-ink-soft">
